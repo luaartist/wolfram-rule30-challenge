@@ -881,4 +881,152 @@ theorem not_eventuallyWord_dali_cross_31_families
     · exact not_eventuallyWord_zeroSplit_family 12 42 17 suffix110001 (by decide) (by decide)
         (by decide) (zeroSplitFamilyCert_of_witness suffix110001_witness) q (by omega)
 
+/-! ### Part 4: The 32nd Family (`0^q ++ 10101`) — Effective-Boundary Zero Reduction & Non-Zero Attractor -/
+
+/-- The 32nd canonical suffix of length `≤ 6`: the strictly alternating suffix `10101`. -/
+def suffix10101 : List Bool := [true, false, true, false, true]
+
+/-- All 32 canonical suffix families of length `≤ 6`. -/
+def daliCrossSuffixes32 : List (List Bool) :=
+  daliCrossSuffixes31 ++ [suffix10101]
+
+/-- The 7-state non-zero attractor `{64, 192, 320, 576, 704, 832, 960}` for `suffix10101` at `K = 10`. -/
+def S0_K10_10101 : Nat := 0x1000000000000000000000000000000010000000000000000000000000000000100000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000001000000000000000000000000000000010000000000000000
+
+/-- Witness check for `suffix10101` on `W_init_K10` at `K = 10, q0 = 36`. -/
+theorem suffix10101_fast_witness :
+    ((applyWord 10 suffix10101 W_init_K10 == S0_K10_10101) &&
+     (iterWhite 10 36 S0_K10_10101 == W_init_K10) &&
+     allWhiteStepsConst 10 36 S0_K10_10101 &&
+     (List.range suffix10101.length).all (fun j =>
+       suffix10101.getD j false || colConstAny 10 (applyWord 10 (suffix10101.take j) W_init_K10))) = true := by
+  decide +kernel
+
+/-- At `K = 10, q0 = 36`, the non-zero attractor `W_init_K10 = iterWhite 10 36 (eraseZero (fullSet 10))`
+contracts under `suffix10101` to the 7-state invariant set `S0_K10_10101` where column `1` is
+constant `false` at every white phase. -/
+theorem suffix10101_nonzero_cert :
+    whiteFamilySuffixCert 10 36 W_init_K10 suffix10101 = true := by
+  have hw := suffix100001_witness
+  unfold zeroSplitFamilyWitnessCert at hw
+  simp only [Bool.and_eq_true, beq_iff_eq] at hw
+  rcases hw with ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨_, _⟩, _⟩, _⟩, hfixW⟩, _⟩, _⟩, _⟩, _⟩, _⟩, _⟩, _⟩, _⟩
+  have hf := suffix10101_fast_witness
+  simp only [Bool.and_eq_true, beq_iff_eq] at hf
+  rcases hf with ⟨⟨⟨hS0, hmid⟩, hwhite⟩, hu⟩
+  unfold whiteFamilySuffixCert
+  dsimp only
+  rw [hS0, hmid, hS0]
+  simp only [Bool.and_eq_true, beq_iff_eq]
+  exact ⟨⟨⟨hfixW, hmid⟩, hwhite⟩, hu⟩
+
+/-- Helper: `suffix10101` has no two adjacent `true` entries. -/
+theorem suffix10101_getD_and_next (j : Nat) :
+    (suffix10101.getD j false && suffix10101.getD (j + 1) false) = false := by
+  match j with
+  | 0 => rfl
+  | 1 => rfl
+  | 2 => rfl
+  | 3 => rfl
+  | 4 => rfl
+  | n + 5 => rfl
+
+theorem getD_replicate_append_of_lt (a d : Bool) : ∀ (n r : Nat) (u : List Bool),
+    r < n → (List.replicate n a ++ u).getD r d = a
+  | 0, _, _, h => absurd h (Nat.not_lt_zero _)
+  | n + 1, 0, u, _ => rfl
+  | n + 1, r + 1, u, h => by
+    simp only [List.replicate_succ, List.cons_append, List.getD_cons_succ]
+    exact getD_replicate_append_of_lt a d n r u (by omega)
+
+theorem replicate_append_10101_no_adj_ones (q : Nat) (hq : 1 ≤ q) (i : Nat) :
+    ((List.replicate q false ++ suffix10101).getD (i % (List.replicate q false ++ suffix10101).length) false &&
+     (List.replicate q false ++ suffix10101).getD ((i + 1) % (List.replicate q false ++ suffix10101).length) false) = false := by
+  let w := List.replicate q false ++ suffix10101
+  change (w.getD (i % w.length) false && w.getD ((i + 1) % w.length) false) = false
+  have hlen : w.length = q + 5 := by
+    show (List.replicate q false ++ suffix10101).length = q + 5
+    simp [suffix10101]
+  have hpos : 0 < w.length := by omega
+  have hmod_lt : i % w.length < w.length := Nat.mod_lt i hpos
+  let r := i % w.length
+  have hr : r < q + 5 := by omega
+  by_cases hlt : r < q
+  · have h1 : w.getD r false = false :=
+      getD_replicate_append_of_lt false false q r suffix10101 hlt
+    change (w.getD r false && w.getD ((i + 1) % w.length) false) = false
+    rw [h1, Bool.false_and]
+  · let j := r - q
+    have hrj : r = q + j := by omega
+    have hj : j < 5 := by omega
+    have h1 : w.getD r false = suffix10101.getD j false := by
+      change (List.replicate q false ++ suffix10101).getD r false = _
+      rw [hrj]
+      exact getD_replicate_append_add false false q j suffix10101
+    have hmod_step : (i + 1) % w.length = (r + 1) % w.length := by
+      conv => lhs; rw [← Nat.mod_add_mod i w.length 1]
+    by_cases hj4 : j = 4
+    · have hnext : (i + 1) % w.length = 0 := by
+        rw [hmod_step, hrj, hj4, hlen, show q + 4 + 1 = q + 5 by omega, Nat.mod_self]
+      have h0 : w.getD 0 false = false :=
+        getD_replicate_append_of_lt false false q 0 suffix10101 (by omega)
+      change (w.getD r false && w.getD ((i + 1) % w.length) false) = false
+      rw [hnext, h0, Bool.and_false]
+    · have hnext : (i + 1) % w.length = q + (j + 1) := by
+        rw [hmod_step, hrj, hlen, show q + j + 1 = q + (j + 1) by omega]
+        exact Nat.mod_eq_of_lt (by omega)
+      have h2 : w.getD ((i + 1) % w.length) false = suffix10101.getD (j + 1) false := by
+        rw [hnext]
+        exact getD_replicate_append_add false false q (j + 1) suffix10101
+      change (w.getD r false && w.getD ((i + 1) % w.length) false) = false
+      rw [h1, h2]
+      exact suffix10101_getD_and_next j
+
+/-- **Effective-Boundary Zero Reduction for the 32nd Family (`0^q ++ 10101`)**:
+Because `10101` has no adjacent `11`s, for every `q ≥ 1`, if the center column eventually follows
+`0^q ++ 10101` from time `T`, then for all `t ≥ T`:
+1. `center t && center (t + 1) = false` (the effective boundary of the left half-plane is identically white), and
+2. `cell (t + 1) (-1) = rule (cell t (-2)) (cell t (-1)) false` (column `-1` evolves as the Zero-Boundary Left Half). -/
+theorem eventuallyWord_10101_effective_boundary_zero
+    (q : Nat) (hq : 1 ≤ q) {T : Nat}
+    (hT : ∀ t, T ≤ t → cell t 0 = (List.replicate q false ++ suffix10101).getD ((t - T) % (List.replicate q false ++ suffix10101).length) false)
+    (t : Nat) (ht : T ≤ t) :
+    (center t && center (t + 1)) = false ∧
+    cell (t + 1) (-1) = rule (cell t (-2)) (cell t (-1)) false := by
+  have hc0 := hT t ht
+  have hc1 := hT (t + 1) (by omega)
+  have hsub : t + 1 - T = (t - T) + 1 := by omega
+  rw [hsub] at hc1
+  have hand : (center t && center (t + 1)) = false := by
+    unfold center
+    rw [hc0, hc1]
+    exact replicate_append_10101_no_adj_ones q hq (t - T)
+  refine ⟨hand, ?_⟩
+  have hstep := effective_step t
+  rw [hand] at hstep
+  exact hstep
+
+/-- **Complete 32/32 Length `≤ 6` Family Classification Theorem**:
+Every canonical suffix `u ∈ daliCrossSuffixes32` (`|u| ≤ 6`) and every `q ≥ 43` is either:
+- Unconditionally excluded (`¬ EventuallyWord (0^q ++ u)`) via the 31 Dalí Cross strip/tube
+  certificates (`u ∈ daliCrossSuffixes31`), or
+- The sole `11`-free family `u = suffix10101`, which simultaneously satisfies the `K = 10`
+  non-zero right-strip certificate (`whiteFamilySuffixCert 10 36 W_init_K10 suffix10101 = true`)
+  and reduces the left half-plane to the Zero-Boundary Left Half (`center t && center (t + 1) = false`). -/
+theorem dali_cross_32_families_classification
+    (u : List Bool) (hu : u ∈ daliCrossSuffixes32) (q : Nat) (hq : 43 ≤ q) :
+    ¬ EventuallyWord (List.replicate q false ++ u) ∨
+    (u = suffix10101 ∧
+     whiteFamilySuffixCert 10 36 W_init_K10 u = true ∧
+     ∀ T, (∀ t, T ≤ t → cell t 0 = (List.replicate q false ++ u).getD ((t - T) % (List.replicate q false ++ u).length) false) →
+       ∀ t, T ≤ t → (center t && center (t + 1)) = false ∧
+         cell (t + 1) (-1) = rule (cell t (-2)) (cell t (-1)) false) := by
+  unfold daliCrossSuffixes32 at hu
+  rcases List.mem_append.mp hu with h31 | h10101
+  · exact Or.inl (not_eventuallyWord_dali_cross_31_families u h31 q hq)
+  · simp only [List.mem_singleton] at h10101
+    subst h10101
+    exact Or.inr ⟨rfl, suffix10101_nonzero_cert, fun T hT t ht =>
+      eventuallyWord_10101_effective_boundary_zero q (by omega) hT t ht⟩
+
 end Rule30Submission
