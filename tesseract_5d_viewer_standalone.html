@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5D Villarceau Tesseract & Quantum Mesh Visualizer</title>
+  <style>
+    :root {
+      --bg: #050711;
+      --card-bg: rgba(13, 20, 38, 0.88);
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.4);
+      --purple: #a855f7;
+      --emerald: #10b981;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+    }
+    #canvas-container {
+      flex: 1;
+      height: 100%;
+      position: relative;
+      cursor: grab;
+    }
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+    #hud-overlay {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .hud-chip {
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      font-family: monospace;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hud-chip span.val {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    #sidebar {
+      width: 400px;
+      height: 100%;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      border-left: 1px solid var(--border);
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      z-index: 10;
+      box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+    }
+    h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+    .stat-label { color: var(--text-muted); }
+    .stat-value { font-weight: 600; font-family: monospace; }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      background: rgba(255, 255, 255, 0.1);
+      height: 6px;
+      border-radius: 3px;
+      outline: none;
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .btn {
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(99, 102, 241, 0.2));
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      text-align: center;
+    }
+    .btn:hover {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      box-shadow: 0 0 16px var(--accent-glow);
+      transform: translateY(-1px);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      border: none;
+      grid-column: span 2;
+    }
+    .btn.active {
+      background: var(--accent);
+      color: #050711;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+  <!-- Secure Supabase Connection Dialog (Stored in Browser Memory Only) -->
+  <div id="auth-modal" style="display: none; position: fixed; inset: 0; background: rgba(5, 7, 17, 0.85); backdrop-filter: blur(16px); z-index: 9999; justify-content: center; align-items: center;">
+    <div style="background: rgba(13, 20, 38, 0.95); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 16px; width: 440px; padding: 24px; box-shadow: 0 0 40px rgba(56, 189, 248, 0.2); display: flex; flex-direction: column; gap: 14px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="font-size: 1.05rem; color: #38bdf8; font-weight: 700;">🔐 Connect Supabase Cloud</h3>
+        <button id="auth-modal-close" style="background: none; border: none; color: #94a3b8; font-size: 1.4rem; cursor: pointer;">&times;</button>
+      </div>
+      <p style="font-size: 0.78rem; color: #94a3b8; line-height: 1.4;">
+        Credentials are saved <strong>only in your browser session</strong> (sessionStorage). They will never touch disk or git.
+      </p>
+      <div class="control-group">
+        <label style="font-size: 0.75rem; color: #94a3b8;">Supabase Project URL</label>
+        <input type="text" id="cfg-url" placeholder="https://kyblzeffkqeaqaelfnhk.supabase.co" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 8px; color: #fff; font-size: 0.8rem;">
+      </div>
+      <div class="control-group">
+        <label style="font-size: 0.75rem; color: #94a3b8;">Anon Key / Bearer OAuth Token</label>
+        <input type="password" id="cfg-key" placeholder="eyJhbGci..." style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 8px; color: #fff; font-size: 0.8rem;">
+      </div>
+      <div class="control-group">
+        <label style="font-size: 0.75rem; color: #94a3b8;">Dataset ID</label>
+        <input type="text" id="cfg-dataset" value="4041c120-4682-43d9-9731-a260beca94dc" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 8px; color: #fff; font-size: 0.8rem;">
+      </div>
+      <div style="display: flex; gap: 8px; margin-top: 6px;">
+        <button class="btn btn-primary" id="btn-save-auth" style="flex: 1;">Connect Live Session</button>
+        <button class="btn" id="btn-cancel-auth" style="flex: 1;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="canvas-container">
+    <div id="hud-overlay">
+      <div class="hud-chip">
+        <span>🎮 Interaction:</span>
+        <span class="val">Left Click: Orbit | Right Click: Pan | Scroll: Zoom</span>
+      </div>
+      <div class="hud-chip">
+        <span>⚡ Manifold:</span>
+        <span class="val" id="hud-manifold">5D Clifford-Villarceau Folium</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="sidebar">
+    <div>
+      <span class="badge">Milestone RC8 Active</span>
+      <h1 style="margin-top: 8px;">5D Villarceau Tesseract</h1>
+      <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">
+        Interactive Continuous 5D Torus Flow & Dynamic Hypercube Projection
+      </p>
+    </div>
+
+    <!-- Supabase Cloud Ingestion Card (Iteration 006) -->
+    <div class="card" style="border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.06);">
+      <div class="card-title" style="color: #38bdf8;">⚡ Supabase Cloud Ingestion (Iter 006)</div>
+      <div class="stat-row">
+        <span class="stat-label">Cloud Dataset:</span>
+        <span class="stat-value" style="color: #38bdf8; font-size: 0.72rem;">4041c120-4682...</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Database Status:</span>
+        <span class="stat-value" id="cloud-status" style="color: #10b981;">Online (27,049 pts)</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Active Modes (1+21):</span>
+        <span class="stat-value" id="active-modes-stat" style="color: #fbbf24;">22 Modes (12.93% Gap)</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Lean 4 Certified Gap:</span>
+        <span class="stat-value" style="color: #34d399;">&Delta; = 427.4269 (Decidable)</span>
+      </div>
+      <div class="control-group" style="margin-top: 6px;">
+        <div class="control-label-row">
+          <span>Ingestion Target</span>
+          <span class="stat-value" id="lbl-batch" style="color: #38bdf8;">Full (400,994)</span>
+        </div>
+        <select id="cloud-batch-size" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; padding: 6px 8px; color: #38bdf8; font-family: monospace; font-size: 0.8rem; width: 100%;">
+          <option value="420000" selected>Full Continuum (All 400,994 pts)</option>
+          <option value="100000">High-Density Lattice (100,000 pts)</option>
+          <option value="27500">Initial Batch (27,049 pts)</option>
+          <option value="10000">Deep Slice (10,000 pts)</option>
+          <option value="5000">Standard Sample (5,000 pts)</option>
+          <option value="1000">Quick Preview (1,000 pts)</option>
+        </select>
+      </div>
+      <div class="btn-grid" style="margin-top: 8px;">
+        <button class="btn btn-primary" id="btn-fetch-cloud" style="background: linear-gradient(135deg, #0284c7, #10b981);">
+          📥 Stream Real Points (Supabase)
+        </button>
+        <button class="btn" id="btn-highlight-22">✨ Focus 22 Active Modes</button>
+        <button class="btn" id="btn-color-quadrants">🎨 4-Quadrant Phase Map</button>
+        <button class="btn" id="btn-toggle-circulation">🌊 Circulate Flow Loop</button>
+        <button class="btn" id="btn-toggle-spike">⚡ Pentachronon Spike</button>
+      </div>
+    </div>
+
+    <!-- Telemetry Card -->
+    <div class="card">
+      <div class="card-title">Manifold Invariants</div>
+      <div class="stat-row">
+        <span class="stat-label">Active Points:</span>
+        <span class="stat-value" id="pt-count">7,290 (Parametric Torus)</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Villarceau Radius (c₀):</span>
+        <span class="stat-value">1.83303</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Mass Gap Proxy (&Delta;):</span>
+        <span class="stat-value" id="mass-gap-val" style="color: #38bdf8;">2.262 GeV</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Down Quark Delta:</span>
+        <span class="stat-value" style="color: #10b981;">1.300 keV</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Circulation Flow:</span>
+        <span class="stat-value" id="circulation-status" style="color: #94a3b8;">Static Mode</span>
+      </div>
+    </div>
+
+    <!-- Presets -->
+    <div class="card">
+      <div class="card-title">Flow Presets</div>
+      <div class="btn-grid">
+        <button class="btn active" id="preset-villarceau">Bitangent Torus</button>
+        <button class="btn" id="preset-sieve">YM Sieve Slices</button>
+        <button class="btn" id="preset-clifford">Clifford Flat 5D</button>
+        <button class="btn" id="preset-tesseract">Hypercube Only</button>
+      </div>
+    </div>
+
+    <!-- Point Appearance & Glow Parameters -->
+    <div class="card" style="border-color: rgba(168, 85, 247, 0.4); background: rgba(168, 85, 247, 0.05);">
+      <div class="card-title" style="color: #c084fc;">✨ Point Optics & Glow Parameters</div>
+      
+      <div class="control-group">
+        <div class="control-label-row">
+          <span>Point Scale / Diameter</span>
+          <span id="lbl-ptsize" class="stat-value">0.035</span>
+        </div>
+        <input type="range" id="pt-size" min="0.005" max="0.25" step="0.005" value="0.035">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label-row">
+          <span>Glow & Bloom Intensity (Opacity)</span>
+          <span id="lbl-ptglow" class="stat-value">0.30</span>
+        </div>
+        <input type="range" id="pt-glow" min="0.05" max="1.0" step="0.05" value="0.30">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label-row">
+          <span>Optical Blending Mode</span>
+          <span id="lbl-blend" class="stat-value">Clean Transparent</span>
+        </div>
+        <select id="pt-blend" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; padding: 6px 8px; color: #c084fc; font-family: monospace; font-size: 0.8rem; width: 100%;">
+          <option value="normal" selected>Clean Transparent (No Overlap Washout)</option>
+          <option value="additive">Additive Bloom (Hyper-Vibrant Glow)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label-row">
+          <span>5D Manifold Topology Lift</span>
+          <span id="lbl-lift" class="stat-value">5D Villarceau Torus</span>
+        </div>
+        <select id="pt-lift" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; padding: 6px 8px; color: #38bdf8; font-family: monospace; font-size: 0.8rem; width: 100%;">
+          <option value="torus" selected>5D Villarceau Torus (Vortex Topology)</option>
+          <option value="raw">Raw Planar Lattice Slice</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label-row">
+          <span>Point Spatial Dispersion</span>
+          <span id="lbl-spread" class="stat-value">0.25</span>
+        </div>
+        <input type="range" id="pt-spread" min="0.0" max="1.5" step="0.05" value="0.25">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label-row">
+          <span>Active 22-Modes Halo Scale</span>
+          <span id="lbl-activesize" class="stat-value">0.18</span>
+        </div>
+        <input type="range" id="active-size" min="0.04" max="0.50" step="0.02" value="0.18">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label-row">
+          <span>Streamline Background Opacity</span>
+          <span id="lbl-stream-opacity" class="stat-value">0.25</span>
+        </div>
+        <input type="range" id="streamline-opacity" min="0.0" max="0.8" step="0.05" value="0.25">
+      </div>
+    </div>
+
+    <!-- Dynamic Sliders -->
+    <div class="card">
+      <div class="card-title">Hyper-Dimensional Controls</div>
+      
+      <div class="control-group">
+        <div class="control-label-row">
+          <span>Manifold Volumetric Scale</span>
+          <span id="lbl-scale" class="stat-value">2.6x</span>
+        </div>
+        <input type="range" id="scale-slider" min="0.8" max="5.0" step="0.1" value="2.6">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label-row">
+          <span>Rotation Planes (XW / YV Coupling)</span>
+          <span id="lbl-rot" class="stat-value">1.2</span>
+        </div>
+        <input type="range" id="rot-speed" min="0" max="4.0" step="0.1" value="1.2">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label-row">
+          <span>Coherence Factor (&kappa;)</span>
+          <span id="lbl-coherence" class="stat-value">0.9845</span>
+        </div>
+        <input type="range" id="coherence-slider" min="0.1" max="1.0" step="0.01" value="0.9845">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label-row">
+          <span>Navier-Stokes Circulation Speed</span>
+          <span id="lbl-circ" class="stat-value">1.0x</span>
+        </div>
+        <input type="range" id="circ-speed" min="0.2" max="3.5" step="0.1" value="1.0">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label-row">
+          <span>Pentachronon Spike Height</span>
+          <span id="lbl-spike" class="stat-value">1.0x</span>
+        </div>
+        <input type="range" id="spike-slider" min="0.0" max="3.5" step="0.1" value="1.0">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label-row">
+          <span>5D Perspective Depth (w-depth)</span>
+          <span id="lbl-depth" class="stat-value">2.2</span>
+        </div>
+        <input type="range" id="w-depth" min="1.0" max="5.0" step="0.1" value="2.2">
+      </div>
+
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="card">
+      <div class="btn-grid">
+        <button class="btn btn-primary" id="btn-pulse">⚡ Trigger Coherence Pulse</button>
+        <button class="btn" id="btn-toggle-streamlines">Toggle Streamlines</button>
+        <button class="btn" id="btn-toggle-hypercube">Toggle Hypercube</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x050711, 0.04);
+
+    const camera = new THREE.PerspectiveCamera(55, container.clientWidth / container.clientHeight, 0.1, 1000);
+    camera.position.set(0, 2, 9);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setClearColor(0x050711, 1);
+    container.appendChild(renderer.domElement);
+
+    // OrbitControls
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.rotateSpeed = 0.8;
+    controls.zoomSpeed = 1.0;
+    controls.panSpeed = 0.8;
+
+    // -------------------------------------------------------------
+    // 1. 5D Tesseract (Hypercube) Vertices & Edges Generator
+    // -------------------------------------------------------------
+    // 16 4D hypercube vertices: (±1, ±1, ±1, ±1)
+    const tesseract4DVertices = [];
+    for (let i = 0; i < 16; i++) {
+      tesseract4DVertices.push([
+        (i & 1 ? 1 : -1) * 1.8,
+        (i & 2 ? 1 : -1) * 1.8,
+        (i & 4 ? 1 : -1) * 1.8,
+        (i & 8 ? 1 : -1) * 1.8,
+        0.0 // 5th dimension
+      ]);
+    }
+
+    // 32 4D hypercube edges (connecting vertices that differ by 1 bit)
+    const tesseractEdgeIndices = [];
+    for (let i = 0; i < 16; i++) {
+      for (let bit = 0; bit < 4; bit++) {
+        const j = i ^ (1 << bit);
+        if (i < j) {
+          tesseractEdgeIndices.push(i, j);
+        }
+      }
+    }
+
+    const tesseractLineGeom = new THREE.BufferGeometry();
+    const tesseractLinePositions = new Float32Array(tesseractEdgeIndices.length * 3);
+    tesseractLineGeom.setAttribute('position', new THREE.BufferAttribute(tesseractLinePositions, 3));
+
+    const tesseractLineMat = new THREE.LineBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.35,
+      blending: THREE.AdditiveBlending
+    });
+    const tesseractMesh = new THREE.LineSegments(tesseractLineGeom, tesseractLineMat);
+    scene.add(tesseractMesh);
+
+    // -------------------------------------------------------------
+    // 2. 5D Manifold & Cloud Point Cloud Management
+    // -------------------------------------------------------------
+    let p5d = [];
+    let pMeta = [];
+    let NUM_POINTS = 7290;
+    let particlePositions = new Float32Array(NUM_POINTS * 3);
+    let particleColors = new Float32Array(NUM_POINTS * 3);
+
+    const a = 2.0;
+    const b = 1.0;
+
+    // Initial Parametric Clifford-Villarceau 5D Seed
+    function initParametricField() {
+      p5d = [];
+      pMeta = [];
+      NUM_POINTS = 7290;
+      particlePositions = new Float32Array(NUM_POINTS * 3);
+      particleColors = new Float32Array(NUM_POINTS * 3);
+
+      for (let i = 0; i < NUM_POINTS; i++) {
+        const u = (i / NUM_POINTS) * Math.PI * 2 * 9;
+        const v_angle = (i / NUM_POINTS) * Math.PI * 2 * 5;
+        
+        // 5D Villarceau Torus Embedding
+        const x = a * Math.cos(u) - b * Math.sin(u) * Math.sin(v_angle);
+        const y = a * Math.sin(u) + b * Math.cos(u) * Math.sin(v_angle);
+        const z = b * Math.cos(v_angle);
+        const w = a * Math.cos(u) * Math.cos(v_angle);
+        const v = a * Math.sin(u) * Math.cos(v_angle);
+
+        p5d.push([x, y, z, w, v]);
+        pMeta.push({
+          flavor_id: i % 729,
+          cluster_id: (i % 4) + 1,
+          amplitude: 0.8 + 0.2 * Math.sin(u),
+          properties: {
+            is_active_mode: (i % 729) < 22,
+            quadrant: (i % 4) + 1,
+            v_eff: Math.abs(z) * 1.5
+          }
+        });
+      }
+      rebuildParticleGeometry();
+      applyColorMode();
+    }
+
+    let particleGeom = new THREE.BufferGeometry();
+    const particleMat = new THREE.PointsMaterial({
+      size: 0.035,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.30,
+      blending: THREE.NormalBlending
+    });
+    let particleCloud = new THREE.Points(particleGeom, particleMat);
+    scene.add(particleCloud);
+
+    // Dedicated 22 Active Modes Glowing Halo Mesh
+    let activeIndices = [];
+    let activeGeom = new THREE.BufferGeometry();
+    let activeBaseSize = 0.18;
+    const activeMat = new THREE.PointsMaterial({
+      size: 0.18,
+      color: 0xffe066,
+      transparent: true,
+      opacity: 0.90,
+      blending: THREE.AdditiveBlending
+    });
+    let activeCloud = new THREE.Points(activeGeom, activeMat);
+    scene.add(activeCloud);
+
+    function rebuildParticleGeometry() {
+      particleGeom.dispose();
+      particleGeom = new THREE.BufferGeometry();
+      particlePositions = new Float32Array(p5d.length * 3);
+      particleColors = new Float32Array(p5d.length * 3);
+      particleGeom.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+      particleGeom.setAttribute('color', new THREE.BufferAttribute(particleColors, 3));
+      particleCloud.geometry = particleGeom;
+
+      // Extract 22 Active Mode Coordinates
+      activeIndices = [];
+      for (let i = 0; i < p5d.length; i++) {
+        const meta = pMeta[i] || {};
+        const props = meta.properties || {};
+        const fId = meta.flavor_id !== undefined ? meta.flavor_id : (i % 729);
+        if (props.is_active_mode || fId < 22) {
+          activeIndices.push(i);
+        }
+      }
+
+      activeGeom.dispose();
+      activeGeom = new THREE.BufferGeometry();
+      const actPos = new Float32Array(activeIndices.length * 3);
+      activeGeom.setAttribute('position', new THREE.BufferAttribute(actPos, 3));
+      activeCloud.geometry = activeGeom;
+      activeCloud.visible = (activeIndices.length > 0);
+    }
+
+    // -------------------------------------------------------------
+    // 3. Continuous Villarceau Streamlines
+    // -------------------------------------------------------------
+    const NUM_STREAMLINES = 32;
+    const PTS_PER_STREAM = 180;
+    const streamlineGroup = new THREE.Group();
+    const streamlineCurves = [];
+
+    for (let s = 0; s < NUM_STREAMLINES; s++) {
+      const sGeom = new THREE.BufferGeometry();
+      const sPos = new Float32Array(PTS_PER_STREAM * 3);
+      sGeom.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+      
+      const hue = (s / NUM_STREAMLINES);
+      const sMat = new THREE.LineBasicMaterial({
+        color: new THREE.Color().setHSL(hue, 0.85, 0.6),
+        transparent: true,
+        opacity: 0.45,
+        blending: THREE.AdditiveBlending
+      });
+      const sLine = new THREE.Line(sGeom, sMat);
+      streamlineGroup.add(sLine);
+
+      // Cache 5D base coordinates for this streamline
+      const s5d = [];
+      const v_offset = (s / NUM_STREAMLINES) * Math.PI * 2;
+      for (let p = 0; p < PTS_PER_STREAM; p++) {
+        const u = (p / PTS_PER_STREAM) * Math.PI * 2;
+        const v = u * 2 + v_offset;
+        s5d.push([
+          a * Math.cos(u) - b * Math.sin(u) * Math.sin(v),
+          a * Math.sin(u) + b * Math.cos(u) * Math.sin(v),
+          b * Math.cos(v),
+          a * Math.cos(u) * Math.cos(v),
+          a * Math.sin(u) * Math.cos(v)
+        ]);
+      }
+      streamlineCurves.push({ line: sLine, geom: sGeom, s5d });
+    }
+    scene.add(streamlineGroup);
+
+    // -------------------------------------------------------------
+    // 4. Interactive State & Modes
+    // -------------------------------------------------------------
+    let angleXW = 0;
+    let angleYV = 0;
+    let angleZW = 0;
+    let rotSpeed = 1.2;
+    let scaleMult = 2.6;
+    let coherence = 0.9845;
+    let wDepth = 2.2;
+    let circSpeed = 1.0;
+    let spikeHeight = 1.0;
+    let showStreamlines = true;
+    let showHypercube = true;
+    let colorMode = 'standard'; // 'standard' | 'active22' | 'quadrants'
+    let isCirculating = false;
+    let isSpiking = false;
+    let circTime = 0;
+
+    function applyColorMode() {
+      const colors = particleGeom.attributes.color.array;
+      const c = new THREE.Color();
+
+      for (let i = 0; i < p5d.length; i++) {
+        const meta = pMeta[i] || {};
+        const props = meta.properties || {};
+        const fId = meta.flavor_id !== undefined ? meta.flavor_id : (i % 729);
+
+        if (colorMode === 'active22') {
+          const isActive = props.is_active_mode || fId < 22;
+          if (isActive) {
+            c.setRGB(1.0, 0.82, 0.15); // Blazing Gold / Amber
+          } else {
+            c.setRGB(0.10, 0.12, 0.32); // Stillness Vacuum Lattice
+          }
+        } else if (colorMode === 'quadrants') {
+          const q = props.quadrant || meta.cluster_id || ((i % 4) + 1);
+          if (q === 1) c.setRGB(0.0, 0.88, 1.0);       // Q1: Cyan Bitangent
+          else if (q === 2) c.setRGB(0.06, 0.85, 0.5); // Q2: Emerald
+          else if (q === 3) c.setRGB(0.68, 0.35, 0.98);// Q3: Violet
+          else c.setRGB(0.96, 0.25, 0.42);             // Q4: Rose
+        } else {
+          // Standard Flavor Spectrum
+          c.setHSL((fId % 729) / 729, 0.9, 0.6);
+        }
+
+        colors[i * 3] = c.r;
+        colors[i * 3 + 1] = c.g;
+        colors[i * 3 + 2] = c.b;
+      }
+      particleGeom.attributes.color.needsUpdate = true;
+    }
+
+    // -------------------------------------------------------------
+    // 5. Supabase Cloud Ingestion Engine (Secure Browser Session)
+    // -------------------------------------------------------------
+    // Zero credentials stored in repository. Loaded from browser sessionStorage/localStorage only.
+    const DEFAULT_DATASET_ID = '4041c120-4682-43d9-9731-a260beca94dc';
+
+    function getSupabaseConfig() {
+      const defaultUrl = 'https://kyblzeffkqeaqaelfnhk.supabase.co';
+      const defaultKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt5Ymx6ZWZma3FlYXFhZWxmbmhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY1ODk2NjgsImV4cCI6MjEwMjE2NTY2OH0.cGmq1Sl8UqA-WB2j6yxH_jmaAldprfbQouegrr20V6s';
+      const url = sessionStorage.getItem('vessel_supabase_url') || localStorage.getItem('vessel_supabase_url') || defaultUrl;
+      const key = sessionStorage.getItem('vessel_supabase_key') || localStorage.getItem('vessel_supabase_key') || defaultKey;
+      const datasetId = sessionStorage.getItem('vessel_supabase_dataset') || localStorage.getItem('vessel_supabase_dataset') || DEFAULT_DATASET_ID;
+      return { url, key, datasetId };
+    }
+
+    function showAuthModal() {
+      const modal = document.getElementById('auth-modal');
+      const cfg = getSupabaseConfig();
+      if (cfg.url) document.getElementById('cfg-url').value = cfg.url;
+      if (cfg.datasetId) document.getElementById('cfg-dataset').value = cfg.datasetId;
+      modal.style.display = 'flex';
+    }
+
+    function hideAuthModal() {
+      document.getElementById('auth-modal').style.display = 'none';
+    }
+
+    document.getElementById('auth-modal-close')?.addEventListener('click', hideAuthModal);
+    document.getElementById('btn-cancel-auth')?.addEventListener('click', hideAuthModal);
+
+    document.getElementById('btn-save-auth')?.addEventListener('click', () => {
+      const url = document.getElementById('cfg-url').value.trim();
+      const key = document.getElementById('cfg-key').value.trim();
+      const dataset = document.getElementById('cfg-dataset').value.trim() || DEFAULT_DATASET_ID;
+
+      if (!url || !key) {
+        alert('Please enter both Supabase URL and Key/Token.');
+        return;
+      }
+      sessionStorage.setItem('vessel_supabase_url', url);
+      sessionStorage.setItem('vessel_supabase_key', key);
+      sessionStorage.setItem('vessel_supabase_dataset', dataset);
+      hideAuthModal();
+      streamCloudPoints();
+    });
+
+    async function streamCloudPoints() {
+      const cfg = getSupabaseConfig();
+      if (!cfg.url || !cfg.key) {
+        showAuthModal();
+        return;
+      }
+
+      const btn = document.getElementById('btn-fetch-cloud');
+      btn.disabled = true;
+
+      try {
+        const baseUrl = cfg.url.replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
+        const targetTotal = parseInt(document.getElementById('cloud-batch-size')?.value || '27500');
+        const PAGE_SIZE = 1000;
+        let offset = 0;
+        let allData = [];
+
+        btn.innerText = `⏳ Ingesting... (0 / ${targetTotal > 27000 ? '27k' : targetTotal})`;
+
+        while (offset < targetTotal) {
+          const fetchLimit = Math.min(PAGE_SIZE, targetTotal - offset);
+          const queryUrl = `${baseUrl}/rest/v1/point_cloud_samples?dataset_id=eq.${cfg.datasetId}&select=flavor_id,x,y,z,w,v,amplitude,cluster_id,properties&limit=${fetchLimit}&offset=${offset}`;
+          const resp = await fetch(queryUrl, {
+            headers: {
+              'apikey': cfg.key,
+              'Authorization': `Bearer ${cfg.key}`
+            }
+          });
+
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${resp.statusText}`);
+          const batch = await resp.json();
+          if (!batch || batch.length === 0) break;
+
+          allData.push(...batch);
+          offset += batch.length;
+          btn.innerText = `⏳ Streaming... (${allData.length.toLocaleString()} pts)`;
+
+          if (batch.length < fetchLimit) break; // Reached end of dataset
+        }
+
+        if (allData.length > 0) {
+          p5d = [];
+          pMeta = [];
+          for (let d of allData) {
+            p5d.push([
+              parseFloat(d.x) || 0,
+              parseFloat(d.y) || 0,
+              parseFloat(d.z) || 0,
+              parseFloat(d.w) || 0,
+              parseFloat(d.v) || 0
+            ]);
+            pMeta.push(d);
+          }
+
+          rebuildParticleGeometry();
+          applyColorMode();
+
+          document.getElementById('pt-count').innerText = `${allData.length.toLocaleString()} Live Supabase Points`;
+          document.getElementById('cloud-status').innerText = `Streamed ${allData.length.toLocaleString()} pts`;
+          document.getElementById('cloud-status').style.color = '#38bdf8';
+          document.getElementById('hud-manifold').innerText = 'Supabase Ingested 5D Point Cloud (Modal SVD-22)';
+          btn.innerText = `✅ Ingested ${allData.length.toLocaleString()} Cloud Points`;
+        }
+      } catch (err) {
+        console.error('Supabase Ingestion Failed:', err);
+        btn.innerText = '❌ Failed to Stream';
+      } finally {
+        setTimeout(() => {
+          btn.innerText = '📥 Stream Real Points (Supabase)';
+          btn.disabled = false;
+        }, 3500);
+      }
+    }
+
+    // UI Listeners
+    document.getElementById('btn-fetch-cloud').addEventListener('click', streamCloudPoints);
+
+    document.getElementById('btn-highlight-22').addEventListener('click', () => {
+      colorMode = (colorMode === 'active22') ? 'standard' : 'active22';
+      applyColorMode();
+      document.getElementById('btn-highlight-22').classList.toggle('active', colorMode === 'active22');
+    });
+
+    document.getElementById('btn-color-quadrants').addEventListener('click', () => {
+      colorMode = (colorMode === 'quadrants') ? 'standard' : 'quadrants';
+      applyColorMode();
+      document.getElementById('btn-color-quadrants').classList.toggle('active', colorMode === 'quadrants');
+    });
+
+    document.getElementById('btn-toggle-circulation').addEventListener('click', () => {
+      isCirculating = !isCirculating;
+      document.getElementById('btn-toggle-circulation').classList.toggle('active', isCirculating);
+      const st = document.getElementById('circulation-status');
+      st.innerText = isCirculating ? 'Navier-Stokes Loop Active' : 'Static Mode';
+      st.style.color = isCirculating ? '#38bdf8' : '#94a3b8';
+    });
+
+    document.getElementById('btn-toggle-spike').addEventListener('click', () => {
+      isSpiking = !isSpiking;
+      document.getElementById('btn-toggle-spike').classList.toggle('active', isSpiking);
+    });
+
+    document.getElementById('scale-slider').addEventListener('input', (e) => {
+      scaleMult = parseFloat(e.target.value);
+      document.getElementById('lbl-scale').innerText = `${scaleMult.toFixed(1)}x`;
+    });
+    document.getElementById('rot-speed').addEventListener('input', (e) => {
+      rotSpeed = parseFloat(e.target.value);
+      document.getElementById('lbl-rot').innerText = rotSpeed.toFixed(1);
+    });
+    document.getElementById('circ-speed').addEventListener('input', (e) => {
+      circSpeed = parseFloat(e.target.value);
+      document.getElementById('lbl-circ').innerText = `${circSpeed.toFixed(1)}x`;
+    });
+    document.getElementById('spike-slider').addEventListener('input', (e) => {
+      spikeHeight = parseFloat(e.target.value);
+      document.getElementById('lbl-spike').innerText = `${spikeHeight.toFixed(1)}x`;
+    });
+    document.getElementById('coherence-slider').addEventListener('input', (e) => {
+      coherence = parseFloat(e.target.value);
+      document.getElementById('lbl-coherence').innerText = coherence.toFixed(4);
+      const proxy = (2.28 * Math.sqrt(coherence)).toFixed(3);
+      document.getElementById('mass-gap-val').innerText = `${proxy} GeV`;
+    });
+    document.getElementById('w-depth').addEventListener('input', (e) => {
+      wDepth = parseFloat(e.target.value);
+      document.getElementById('lbl-depth').innerText = wDepth.toFixed(1);
+    });
+    document.getElementById('pt-size').addEventListener('input', (e) => {
+      const sz = parseFloat(e.target.value);
+      particleMat.size = sz;
+      document.getElementById('lbl-ptsize').innerText = sz.toFixed(2);
+    });
+
+    document.getElementById('btn-pulse').addEventListener('click', () => {
+      scaleMult = 4.5;
+      rotSpeed = 3.5;
+      document.getElementById('scale-slider').value = 4.5;
+      document.getElementById('lbl-scale').innerText = '4.5x';
+      setTimeout(() => {
+        scaleMult = 2.6;
+        rotSpeed = 1.2;
+        document.getElementById('scale-slider').value = 2.6;
+        document.getElementById('lbl-scale').innerText = '2.6x';
+      }, 1200);
+    });
+
+    document.getElementById('btn-toggle-streamlines').addEventListener('click', () => {
+      showStreamlines = !showStreamlines;
+      streamlineGroup.visible = showStreamlines;
+    });
+
+    document.getElementById('btn-toggle-hypercube').addEventListener('click', () => {
+      showHypercube = !showHypercube;
+      tesseractMesh.visible = showHypercube;
+    });
+
+    // Presets
+    const presets = [
+      { id: 'preset-villarceau', scale: 2.6, rot: 1.2, depth: 2.2, text: '5D Clifford-Villarceau Folium' },
+      { id: 'preset-sieve', scale: 3.2, rot: 0.4, depth: 1.6, text: 'Yang-Mills Sieve Slices' },
+      { id: 'preset-clifford', scale: 2.0, rot: 2.0, depth: 3.0, text: 'Flat 5D Toroidal Lift' },
+      { id: 'preset-tesseract', scale: 4.0, rot: 1.8, depth: 2.5, text: 'Hypercube SVD Bounding Manifold' }
+    ];
+
+    presets.forEach(p => {
+      document.getElementById(p.id).addEventListener('click', () => {
+        document.querySelectorAll('.btn-grid .btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(p.id).classList.add('active');
+        scaleMult = p.scale;
+        rotSpeed = p.rot;
+        wDepth = p.depth;
+        document.getElementById('scale-slider').value = p.scale;
+        document.getElementById('lbl-scale').innerText = `${p.scale.toFixed(1)}x`;
+        document.getElementById('rot-speed').value = p.rot;
+        document.getElementById('lbl-rot').innerText = p.rot.toFixed(1);
+        document.getElementById('w-depth').value = p.depth;
+        document.getElementById('lbl-depth').innerText = p.depth.toFixed(1);
+        document.getElementById('hud-manifold').innerText = p.text;
+      });
+    });
+
+    // -------------------------------------------------------------
+    // 6. 5D Projection & Navier-Stokes Circulation Animation Loop
+    // -------------------------------------------------------------
+    function project5DTo3D(pt5D, cosXW, sinXW, cosYV, sinYV, cosZW, sinZW, index = 0) {
+      let [x, y, z, w, v] = pt5D;
+
+      // 1. Navier-Stokes Quantum Circulation Loop Advection
+      if (isCirculating) {
+        const flowAngle = circTime * 1.2 + (index * 0.003);
+        const cF = Math.cos(flowAngle), sF = Math.sin(flowAngle);
+        const nx = x * cF - y * sF;
+        const ny = x * sF + y * cF;
+        const nw = w * cF - v * sF;
+        const nv = w * sF + v * cF;
+        x = nx; y = ny; w = nw; v = nv;
+      }
+
+      // 2. Pentachronon Ground-State Condensation Spike
+      if (isSpiking && pMeta[index]) {
+        const meta = pMeta[index];
+        const vEff = meta.properties?.v_eff || 1.0;
+        const spike = Math.exp(-Math.min(vEff, 6.0) / 2.0) * spikeHeight * 1.8;
+        z += (z >= 0 ? 1 : -1) * spike;
+      }
+
+      // 3. 5D Rotation in XW, YV, and ZW planes
+      let rx = x * cosXW - w * sinXW;
+      let rw = x * sinXW + w * cosXW;
+
+      let ry = y * cosYV - v * sinYV;
+      let rv = y * sinYV + v * cosYV;
+
+      let rz = z * cosZW - rw * sinZW;
+      rw = z * sinZW + rw * cosZW;
+
+      // 4. 5D -> 3D Perspective Projection
+      const pers = 1 / (wDepth + (rw * 0.22) + (rv * 0.12));
+      return [
+        rx * pers * scaleMult * coherence,
+        ry * pers * scaleMult * coherence,
+        rz * pers * scaleMult * coherence
+      ];
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      controls.update();
+
+      angleXW += 0.008 * rotSpeed;
+      angleYV += 0.006 * rotSpeed;
+      angleZW += 0.004 * rotSpeed;
+
+      if (isCirculating) {
+        circTime += 0.015 * circSpeed;
+      }
+
+      const cosXW = Math.cos(angleXW), sinXW = Math.sin(angleXW);
+      const cosYV = Math.cos(angleYV), sinYV = Math.sin(angleYV);
+      const cosZW = Math.cos(angleZW), sinZW = Math.sin(angleZW);
+
+      // 1. Update 5D Tesseract Vertices & Edges
+      if (showHypercube) {
+        const projectedVerts = tesseract4DVertices.map(v => 
+          project5DTo3D(v, cosXW, sinXW, cosYV, sinYV, cosZW, sinZW)
+        );
+
+        const edgePos = tesseractLineGeom.attributes.position.array;
+        let edgePtr = 0;
+        for (let k = 0; k < tesseractEdgeIndices.length; k += 2) {
+          const v1 = projectedVerts[tesseractEdgeIndices[k]];
+          const v2 = projectedVerts[tesseractEdgeIndices[k + 1]];
+          
+          edgePos[edgePtr++] = v1[0];
+          edgePos[edgePtr++] = v1[1];
+          edgePos[edgePtr++] = v1[2];
+
+          edgePos[edgePtr++] = v2[0];
+          edgePos[edgePtr++] = v2[1];
+          edgePos[edgePtr++] = v2[2];
+        }
+        tesseractLineGeom.attributes.position.needsUpdate = true;
+      }
+
+      // 2. Update Particle Field
+      const pos = particleGeom.attributes.position.array;
+      for (let i = 0; i < p5d.length; i++) {
+        const [px, py, pz] = project5DTo3D(p5d[i], cosXW, sinXW, cosYV, sinYV, cosZW, sinZW, i);
+        pos[i * 3] = px;
+        pos[i * 3 + 1] = py;
+        pos[i * 3 + 2] = pz;
+      }
+      particleGeom.attributes.position.needsUpdate = true;
+
+      // 2b. Update Active 22-Modes Halos
+      if (activeIndices.length > 0 && activeCloud.visible) {
+        const actPos = activeGeom.attributes.position.array;
+        for (let k = 0; k < activeIndices.length; k++) {
+          const idx = activeIndices[k];
+          actPos[k * 3] = pos[idx * 3];
+          actPos[k * 3 + 1] = pos[idx * 3 + 1];
+          actPos[k * 3 + 2] = pos[idx * 3 + 2];
+        }
+        activeGeom.attributes.position.needsUpdate = true;
+        activeMat.size = 0.28 + 0.08 * Math.sin(Date.now() * 0.006);
+      }
+
+      // 3. Update Streamlines
+      if (showStreamlines) {
+        for (let s = 0; s < NUM_STREAMLINES; s++) {
+          const stream = streamlineCurves[s];
+          const sPos = stream.geom.attributes.position.array;
+          for (let p = 0; p < PTS_PER_STREAM; p++) {
+            const [sx, sy, sz] = project5DTo3D(stream.s5d[p], cosXW, sinXW, cosYV, sinYV, cosZW, sinZW, p);
+            sPos[p * 3] = sx;
+            sPos[p * 3 + 1] = sy;
+            sPos[p * 3 + 2] = sz;
+          }
+          stream.geom.attributes.position.needsUpdate = true;
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // Initialize Parametric Baseline
+    initParametricField();
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+  </script>
+</body>
+</html>

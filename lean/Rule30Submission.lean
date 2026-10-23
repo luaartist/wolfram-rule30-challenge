@@ -1029,4 +1029,573 @@ theorem dali_cross_32_families_classification
     exact Or.inr ⟨rfl, suffix10101_nonzero_cert, fun T hT t ht =>
       eventuallyWord_10101_effective_boundary_zero q (by omega) hT t ht⟩
 
+/-! ### Part 5: Unconditional Exclusion of the 32nd Family (`0^q ++ 10101`) & All 32/32 Families -/
+
+theorem xor_rule_cancel (p q r : Bool) : xor (rule p q r) (q || r) = p := by
+  cases p <;> cases q <;> cases r <;> rfl
+
+/-- Left-permutive reconstruction of bits `0 .. k` of `r` from `y = stripStep K a z r`,
+given `rk = r.testBit k` and `rkp1 = (if k + 1 = K then z else r.testBit (k + 1))`. -/
+def reconstructAux (y : Nat) : Nat → Bool → Bool → Nat
+  | 0, rk, _ => rk.toNat
+  | k + 1, rk, rkp1 =>
+    match xor (y.testBit (k + 1)) (rk || rkp1) with
+    | true  => reconstructAux y k true  rk ||| (rk.toNat <<< (k + 1))
+    | false => reconstructAux y k false rk ||| (rk.toNat <<< (k + 1))
+
+theorem reconstructAux_step (y k : Nat) (rk rkp1 : Bool) :
+    reconstructAux y (k + 1) rk rkp1 =
+      reconstructAux y k (xor (y.testBit (k + 1)) (rk || rkp1)) rk ||| (rk.toNat <<< (k + 1)) := by
+  conv => lhs; unfold reconstructAux
+  cases xor (y.testBit (k + 1)) (rk || rkp1) <;> rfl
+
+theorem testBit_reconstructAux {K : Nat} (a z : Bool) {r : Nat} (hr : r < 2 ^ K) :
+    ∀ k, k < K → ∀ i,
+      (reconstructAux (stripStep K a z r) k (r.testBit k)
+        (if k + 1 = K then z else r.testBit (k + 1))).testBit i =
+      (decide (i ≤ k) && r.testBit i)
+  | 0, _, i => by
+    unfold reconstructAux
+    rw [testBit_toNat]
+    cases i <;> simp
+  | k + 1, hk, i => by
+    rw [reconstructAux_step]
+    have hstep := testBit_stripStep K a z r hr (k + 1) hk
+    rw [ite_eq_right_iff.mpr (fun h => absurd h (by omega)), Nat.add_sub_cancel] at hstep
+    have hrkm1 : xor ((stripStep K a z r).testBit (k + 1))
+        (r.testBit (k + 1) || (if k + 1 + 1 = K then z else r.testBit (k + 1 + 1))) = r.testBit k := by
+      rw [hstep, xor_rule_cancel]
+    have hif : (if k + 1 = K then z else r.testBit (k + 1)) = r.testBit (k + 1) :=
+      ite_eq_right_iff.mpr (fun h => absurd h (by omega))
+    have ih := testBit_reconstructAux a z hr k (by omega) i
+    rw [hif] at ih
+    rw [hrkm1, Nat.testBit_or, ih, Nat.testBit_shiftLeft, testBit_toNat]
+    by_cases hik : i ≤ k
+    · simp [hik, show i ≤ k + 1 by omega, show ¬ (k + 1 ≤ i) by omega]
+    · by_cases hik1 : i = k + 1
+      · subst hik1; simp
+      · simp [hik, show ¬ (i ≤ k + 1) by omega, show i - (k + 1) ≠ 0 by omega]
+
+theorem reconstructAux_top {K : Nat} (hK : 1 ≤ K) (a z : Bool) {r : Nat} (hr : r < 2 ^ K) :
+    reconstructAux (stripStep K a z r) (K - 1) (r.testBit (K - 1)) z = r := by
+  apply Nat.eq_of_testBit_eq
+  intro i
+  have h := testBit_reconstructAux a z hr (K - 1) (by omega) i
+  rw [show K - 1 + 1 = K by omega] at h
+  simp only [↓reduceIte] at h
+  rw [h]
+  by_cases hi : i ≤ K - 1
+  · simp [hi]
+  · simp only [hi, decide_false, Bool.false_and]
+    symm
+    exact Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hr (Nat.pow_le_pow_right (by omega) (by omega)))
+
+def checkCand (K : Nat) (a z : Bool) (y x : Nat) (p : Nat → Bool) : Bool :=
+  match x with
+  | 0 => !(decide (0 < 2 ^ K) && (stripStep K a z 0 == y)) || p 0
+  | .succ n => !(decide (.succ n < 2 ^ K) && (stripStep K a z (.succ n) == y)) || p (.succ n)
+
+theorem checkCand_spec (K : Nat) (a z : Bool) (y x : Nat) (p : Nat → Bool)
+    (hx : x < 2 ^ K) (hstep : stripStep K a z x = y) (hc : checkCand K a z y x p = true) :
+    p x = true := by
+  cases x with
+  | zero =>
+    unfold checkCand at hc
+    simp [hx, hstep] at hc
+    exact hc
+  | succ n =>
+    unfold checkCand at hc
+    simp [hx, hstep] at hc
+    exact hc
+
+def allPreds (K : Nat) (a : Bool) (y : Nat) (p : Nat → Bool) : Bool :=
+  checkCand K a false y (reconstructAux y (K - 1) false false) p &&
+  checkCand K a true  y (reconstructAux y (K - 1) false true)  p &&
+  checkCand K a false y (reconstructAux y (K - 1) true  false) p &&
+  checkCand K a true  y (reconstructAux y (K - 1) true  true)  p
+
+theorem allPreds_spec {K : Nat} (hK : 1 ≤ K) (a z : Bool) {r y : Nat} {p : Nat → Bool}
+    (hr : r < 2 ^ K) (hstep : stripStep K a z r = y) (hall : allPreds K a y p = true) :
+    p r = true := by
+  unfold allPreds at hall
+  simp only [Bool.and_eq_true] at hall
+  rcases hall with ⟨⟨⟨h00, h01⟩, h10⟩, h11⟩
+  have hrec : reconstructAux y (K - 1) (r.testBit (K - 1)) z = r := by
+    rw [← hstep]
+    exact reconstructAux_top hK a z hr
+  cases hb : r.testBit (K - 1) <;> cases z
+  · rw [hb] at hrec; rw [hrec] at h00; exact checkCand_spec K a false y r p hr hstep h00
+  · rw [hb] at hrec; rw [hrec] at h01; exact checkCand_spec K a true  y r p hr hstep h01
+  · rw [hb] at hrec; rw [hrec] at h10; exact checkCand_spec K a false y r p hr hstep h10
+  · rw [hb] at hrec; rw [hrec] at h11; exact checkCand_spec K a true  y r p hr hstep h11
+
+def allPredsWord (K : Nat) : List Bool → (Nat → Bool) → Nat → Bool
+  | [], p, y => p y
+  | a :: u, p, y => allPredsWord K u (fun x => allPreds K a x p) y
+
+theorem enc_allPredsWord {K : Nat} (hK : 1 ≤ K) :
+    ∀ (u : List Bool) (t r : Nat) (p : Nat → Bool), Enc K t 0 r →
+      (∀ s, s < u.length → cell (t + s) 0 = u.getD s false) →
+      (∀ r', Enc K (t + u.length) 0 r' → allPredsWord K u p r' = true) →
+      p r = true
+  | [], t, r, p, he, _, hp => hp r (by simpa using he)
+  | a :: u, t, r, p, he, hu, hp => by
+    have ha : cell t 0 = a := by simpa using hu 0 (by simp)
+    have he1 := enc_step he
+    rw [ha] at he1
+    have ih := enc_allPredsWord hK u (t + 1) (stripStep K a (cell t (0 + 1 + K)) r)
+      (fun x => allPreds K a x p) he1
+      (fun s hs => by
+        have := hu (s + 1) (by simp; omega)
+        rw [show t + (s + 1) = t + 1 + s by omega] at this
+        simpa using this)
+      (fun r' he' => hp r' (by
+        rw [show t + (a :: u).length = t + 1 + u.length by simp; omega]
+        exact he'))
+    exact allPreds_spec hK a (cell t (0 + 1 + K)) he.1 rfl ih
+
+def diesWhite (K n : Nat) (y : Nat) : Bool :=
+  allPredsWord K (List.replicate n false) (fun _ => false) y
+
+def reach5Check (K : Nat) (nextSurv : List Nat) (y : Nat) : Bool :=
+  allPredsWord K (List.replicate 5 false) (fun x => nextSurv.elem x || diesWhite K 5 x) y
+
+theorem enc_unique {K t : Nat} {j : Int} {r1 r2 : Nat} (h1 : Enc K t j r1) (h2 : Enc K t j r2) :
+    r1 = r2 := by
+  apply Nat.eq_of_testBit_eq
+  intro i
+  by_cases hi : i < K
+  · rw [h1.2 i hi, h2.2 i hi]
+  · rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le h1.1 (Nat.pow_le_pow_right (by omega) (by omega))),
+        Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le h2.1 (Nat.pow_le_pow_right (by omega) (by omega)))]
+
+theorem not_enc_of_diesWhite5 {K : Nat} (hK : 1 ≤ K) (t : Nat)
+    (hwhite : ∀ s, s < 5 → cell (t + s) 0 = false)
+    {r' : Nat} (he' : Enc K (t + 5) 0 r') (hd : diesWhite K 5 r' = true) : False := by
+  have h := enc_allPredsWord hK (List.replicate 5 false) t (encRow t 0 K) (fun _ => false)
+    (enc_encRow K t 0)
+    (fun s hs => by
+      rw [List.length_replicate] at hs
+      rw [hwhite s hs]
+      have : (List.replicate 5 false).getD s false = false := by
+        revert s hs; decide
+      exact this.symm)
+    (fun r'' he'' => by
+      rw [List.length_replicate] at he''
+      rw [enc_unique he'' he']
+      exact hd)
+  exact Bool.noConfusion h
+
+theorem step5_elim {K : Nat} (hK : 1 ≤ K) (t : Nat) (curr next : List Nat)
+    (hwhite10 : ∀ s, s < 10 → cell (t + s) 0 = false)
+    (hall : curr.all (reach5Check K next) = true)
+    (hcurr : ∀ r', Enc K (t + 10) 0 r' → curr.elem r' = true) :
+    ∀ r, Enc K (t + 5) 0 r → next.elem r = true := by
+  intro r he
+  have hor : (next.elem r || diesWhite K 5 r) = true := by
+    refine enc_allPredsWord hK (List.replicate 5 false) (t + 5) r
+      (fun x => next.elem x || diesWhite K 5 x) he
+      (fun s hs => by
+        rw [List.length_replicate] at hs
+        rw [show t + 5 + s = t + (5 + s) by omega, hwhite10 (5 + s) (by omega)]
+        have : (List.replicate 5 false).getD s false = false := by revert s hs; decide
+        exact this.symm)
+      (fun r' he' => ?_)
+    rw [List.length_replicate, show t + 5 + 5 = t + 10 by omega] at he'
+    have hmem : r' ∈ curr := List.mem_of_elem_eq_true (hcurr r' he')
+    exact List.all_eq_true.mp hall r' hmem
+  rcases Bool.or_eq_true_iff.mp hor with hnext | hd
+  · exact hnext
+  · exfalso
+    exact not_enc_of_diesWhite5 hK t (fun s hs => hwhite10 s (by omega)) he hd
+
+theorem false_of_rule_false {q r : Bool} (h : false = rule false q r) : q = false ∧ r = false := by
+  cases q <;> cases r <;> revert h <;> decide
+
+theorem cell_step_one_zero (t : Nat) :
+    cell (t + 1) (1 + (0 : Int)) = rule (cell t 0) (cell t (1 + (0 : Int))) (cell t (1 + (1 : Int))) :=
+  rfl
+
+theorem cell_step_one_succ (t k : Nat) :
+    cell (t + 1) (1 + ((k + 1 : Nat) : Int)) =
+      rule (cell t (1 + (k : Int))) (cell t (1 + ((k + 1 : Nat) : Int)))
+        (cell t (1 + ((k + 1 + 1 : Nat) : Int))) := by
+  change rule (cell t (1 + ((k + 1 : Nat) : Int) - 1)) (cell t (1 + ((k + 1 : Nat) : Int)))
+    (cell t (1 + ((k + 1 : Nat) : Int) + 1)) = _
+  have h1 : 1 + ((k + 1 : Nat) : Int) - 1 = 1 + (k : Int) := by omega
+  have h2 : 1 + ((k + 1 : Nat) : Int) + 1 = 1 + ((k + 1 + 1 : Nat) : Int) := by omega
+  rw [h1, h2]
+
+theorem white_zero_cone_step (t K : Nat) (hc : cell t 0 = false)
+    (hnext : ∀ k, k < K + 1 → cell (t + 1) (1 + k) = false) :
+    ∀ k, k ≤ K → cell t (1 + k) = false ∧ cell t (1 + ((k + 1 : Nat) : Int)) = false
+  | 0, _ => by
+    have h0 := hnext 0 (by omega)
+    have hs := cell_step_one_zero t
+    simp only [Int.ofNat_zero] at h0
+    rw [h0, hc] at hs
+    exact false_of_rule_false hs
+  | k + 1, hk => by
+    have ⟨ih0, _⟩ := white_zero_cone_step t K hc hnext k (by omega)
+    have h0 := hnext (k + 1) (by omega)
+    have hs := cell_step_one_succ t k
+    rw [h0, ih0] at hs
+    exact false_of_rule_false hs
+
+theorem white_zero_cone_iter : ∀ (s t K : Nat),
+    (∀ i, i < s → cell (t + i) 0 = false) →
+    (∀ k, k < K + 1 → cell (t + s) (1 + k) = false) →
+    ∀ k, k < K + 1 + s → cell t (1 + k) = false
+  | 0, _, _, _, hnext, k, hk => hnext k hk
+  | s + 1, t, K, hc, hnext, k, hk => by
+    have ih : ∀ j, j < (K + s) + 1 → cell (t + 1) (1 + j) = false := by
+      intro j hj
+      exact white_zero_cone_iter s (t + 1) K
+        (fun i hi => by rw [show t + 1 + i = t + (i + 1) by omega]; exact hc (i + 1) (by omega))
+        (by rw [show t + 1 + s = t + (s + 1) by omega]; exact hnext)
+        j (by omega)
+    by_cases hle : k ≤ K + s
+    · exact (white_zero_cone_step t (K + s) (hc 0 (by omega)) ih k hle).1
+    · have hk_eq : k = K + s + 1 := by omega
+      subst hk_eq
+      exact (white_zero_cone_step t (K + s) (hc 0 (by omega)) ih (K + s) (Nat.le_refl _)).2
+
+theorem encRow_zero_propagate (s t K : Nat)
+    (hc : ∀ i, i < s → cell (t + i) 0 = false)
+    (hz : encRow (t + s) 0 (K + 1) = 0) :
+    encRow t 0 (K + 1 + s) = 0 := by
+  have hnext : ∀ k, k < K + 1 → cell (t + s) (1 + k) = false := by
+    intro k hk
+    have htb := testBit_encRow (t + s) 0 (K + 1) k
+    rw [hz, Nat.zero_testBit, decide_eq_true hk, Bool.true_and, Int.zero_add] at htb
+    exact htb.symm
+  have h0 := white_zero_cone_iter s t K hc hnext
+  apply Nat.eq_of_testBit_eq
+  intro k
+  rw [testBit_encRow, Nat.zero_testBit]
+  by_cases hk : k < K + 1 + s
+  · rw [decide_eq_true hk, Bool.true_and, Int.zero_add]
+    exact h0 k hk
+  · simp [hk]
+
+/-- The 4 checkpoint lists (63 states total) at white steps `0, 5, 10, 15` for `suffix10101` at `K = 19`. -/
+def c0_K19 : List Nat := [56693, 515445]
+def c5_K19 : List Nat := [2077, 10269, 62445, 69229, 95213, 126237, 133149, 206877, 226285, 231363, 239645, 259053, 269597, 272413, 308845, 357357, 387101, 395293, 488429, 501789, 518173, 521197]
+def c10_K19 : List Nat := [12403, 14924, 17105, 23116, 29599, 31259, 34739, 38515, 45983, 47643, 59315, 100275, 113179, 165811, 177055, 178715, 213713, 223155, 242591, 244251, 274547, 291743, 293403, 302156, 321459, 393681, 410139, 427955, 439199, 440859, 474035, 475857, 504735, 506395]
+def c15_K19 : List Nat := [122240, 139249, 277888, 417152, 449920]
+
+/-- **Width `K = 19` Vacuum Extinction Certificate for `0^25 ++ 10101`** (63 checkpoint states). -/
+theorem cert_K19_fast :
+    (allPredsWord 19 suffix10101 (fun x => c0_K19.elem x || diesWhite 19 5 x) 0 &&
+     c0_K19.all (reach5Check 19 c5_K19) &&
+     c5_K19.all (reach5Check 19 c10_K19) &&
+     c10_K19.all (reach5Check 19 c15_K19) &&
+     c15_K19.all (reach5Check 19 [])) = true := by
+  decide +kernel
+
+theorem encRow_K19_nonzero_of_10101 (t0 : Nat)
+    (hw25 : ∀ s, s < 25 → cell (t0 + s) 0 = false)
+    (hu5 : ∀ s, s < 5 → cell (t0 + 25 + s) 0 = suffix10101.getD s false) :
+    encRow (t0 + 30) 0 19 ≠ 0 := by
+  intro hz
+  have hcert := cert_K19_fast
+  simp only [Bool.and_eq_true] at hcert
+  rcases hcert with ⟨⟨⟨⟨hu0, hc0⟩, hc5⟩, hc10⟩, hc15⟩
+  have hK19 : 1 ≤ 19 := by decide
+  have hc0_mem : ∀ r, Enc 19 (t0 + 25) 0 r → c0_K19.elem r = true := by
+    intro r he
+    have hor : (c0_K19.elem r || diesWhite 19 5 r) = true := by
+      refine enc_allPredsWord hK19 suffix10101 (t0 + 25) r
+        (fun x => c0_K19.elem x || diesWhite 19 5 x) he
+        (fun s hs => hu5 s (by simpa [suffix10101] using hs))
+        (fun r' he' => ?_)
+      have hlen : t0 + 25 + suffix10101.length = t0 + 30 := rfl
+      rw [hlen] at he'
+      have he0 : Enc 19 (t0 + 30) 0 0 := by
+        have h := enc_encRow 19 (t0 + 30) 0
+        rwa [hz] at h
+      rw [enc_unique he' he0]
+      exact hu0
+    rcases Bool.or_eq_true_iff.mp hor with hmem | hd
+    · exact hmem
+    · exfalso
+      exact not_enc_of_diesWhite5 hK19 (t0 + 20)
+        (fun s hs => by rw [show t0 + 20 + s = t0 + (20 + s) by omega]; exact hw25 (20 + s) (by omega))
+        (by rw [show t0 + 20 + 5 = t0 + 25 by omega]; exact he) hd
+  have hc5_mem : ∀ r, Enc 19 (t0 + 20) 0 r → c5_K19.elem r = true :=
+    step5_elim hK19 (t0 + 15) c0_K19 c5_K19
+      (fun s hs => by rw [show t0 + 15 + s = t0 + (15 + s) by omega]; exact hw25 (15 + s) (by omega))
+      hc0 (by rw [show t0 + 15 + 10 = t0 + 25 by omega]; exact hc0_mem)
+  have hc10_mem : ∀ r, Enc 19 (t0 + 15) 0 r → c10_K19.elem r = true :=
+    step5_elim hK19 (t0 + 10) c5_K19 c10_K19
+      (fun s hs => by rw [show t0 + 10 + s = t0 + (10 + s) by omega]; exact hw25 (10 + s) (by omega))
+      hc5 (by rw [show t0 + 10 + 10 = t0 + 20 by omega]; exact hc5_mem)
+  have hc15_mem : ∀ r, Enc 19 (t0 + 10) 0 r → c15_K19.elem r = true :=
+    step5_elim hK19 (t0 + 5) c10_K19 c15_K19
+      (fun s hs => by rw [show t0 + 5 + s = t0 + (5 + s) by omega]; exact hw25 (5 + s) (by omega))
+      hc10 (by rw [show t0 + 5 + 10 = t0 + 15 by omega]; exact hc10_mem)
+  have hempty : ∀ r, Enc 19 (t0 + 5) 0 r → ([] : List Nat).elem r = true :=
+    step5_elim hK19 t0 c15_K19 []
+      (fun s hs => hw25 s (by omega))
+      hc15 hc15_mem
+  have hfalse := hempty (encRow (t0 + 5) 0 19) (enc_encRow 19 (t0 + 5) 0)
+  exact Bool.noConfusion hfalse
+
+/-- If `whiteFamilySuffixCert K q0 W_init u = true` on `W_init = iterWhite K q0 (eraseZero (fullSet K))`,
+then any periodic trajectory of `w = 0^(q0 + d) ++ u` that has a non-zero width-`K` strip state at some
+period boundary `T + m0 * w.length` is impossible. -/
+theorem not_eventuallyWord_of_nonzero_boundary {K q0 : Nat} {u : List Bool}
+    (hK : 1 ≤ K) (hu_len : 0 < u.length)
+    (hW_init : image K false (iterWhite K q0 (eraseZero (fullSet K))) = iterWhite K q0 (eraseZero (fullSet K)))
+    (hcert : whiteFamilySuffixCert K q0 (iterWhite K q0 (eraseZero (fullSet K))) u = true)
+    (d T : Nat)
+    (hT : ∀ t, T ≤ t → cell t 0 = (List.replicate (q0 + d) false ++ u).getD ((t - T) % (List.replicate (q0 + d) false ++ u).length) false)
+    (hnz : ∃ m0 r0, Enc K (T + m0 * (List.replicate (q0 + d) false ++ u).length) 0 r0 ∧ 0 < r0) :
+    False := by
+  let w := List.replicate (q0 + d) false ++ u
+  have hw : 0 < w.length := by show 0 < (List.replicate (q0 + d) false ++ u).length; simp; omega
+  unfold whiteFamilySuffixCert at hcert
+  simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at hcert
+  rcases hcert with ⟨⟨⟨hW_mid, hS0_mid⟩, hwhite⟩, hu⟩
+  let W_init := iterWhite K q0 (eraseZero (fullSet K))
+  let S1 := applyWord K u W_init
+  let W_mid := iterWhite K q0 S1
+  let S0 := applyWord K u W_mid
+  have hw1 : applyWord K w (eraseZero (fullSet K)) = S1 := by
+    show applyWord K (List.replicate (q0 + d) false ++ u) (eraseZero (fullSet K)) = S1
+    rw [applyWord_append, applyWord_replicate_false, iterWhite_add, iterWhite_fixed K hW_init d]
+  have hw2 : applyWord K w S1 = S0 := by
+    show applyWord K (List.replicate (q0 + d) false ++ u) S1 = S0
+    rw [applyWord_append, applyWord_replicate_false, iterWhite_add, iterWhite_fixed K hW_mid d]
+  have hiter2 : iterW K w 2 (eraseZero (fullSet K)) = S0 := by
+    show applyWord K w (applyWord K w (eraseZero (fullSet K))) = S0
+    rw [hw1, hw2]
+  have hwS0 : applyWord K w S0 = S0 := by
+    show applyWord K (List.replicate (q0 + d) false ++ u) S0 = S0
+    rw [applyWord_append, applyWord_replicate_false, iterWhite_add, hS0_mid,
+      iterWhite_fixed K hW_mid d]
+  have hforce_nz : (List.range w.length).all (fun φ => w.getD φ false ||
+      colConst K (applyWord K (w.take φ) S0) false ||
+      colConst K (applyWord K (w.take φ) S0) true) = true := by
+    have hlen : w.length = q0 + d + u.length := by
+      show (List.replicate (q0 + d) false ++ u).length = q0 + d + u.length
+      simp
+    refine List.all_eq_true.mpr (fun φ hφ => ?_)
+    rw [List.mem_range] at hφ
+    by_cases hlt : φ ≤ q0 + d
+    · have htake : w.take φ = List.replicate φ false :=
+        take_replicate_append_of_le false (q0 + d) φ u hlt
+      rw [htake, applyWord_replicate_false]
+      suffices hcc : colConstAny K (iterWhite K φ S0) = true by
+        unfold colConstAny at hcc
+        cases w.getD φ false <;> simp [hcc]
+      by_cases hφ0 : φ ≤ q0
+      · exact allWhiteStepsConst_spec K q0 φ S0 hwhite hφ0
+      · have hsplit : φ = q0 + (φ - q0) := by omega
+        rw [hsplit, iterWhite_add, hS0_mid, iterWhite_fixed K hW_mid (φ - q0), ← hS0_mid]
+        exact allWhiteStepsConst_spec K q0 q0 S0 hwhite (Nat.le_refl q0)
+    · have hge : q0 + d ≤ φ := by omega
+      let j := φ - (q0 + d)
+      have hφj : φ = (q0 + d) + j := by omega
+      have hj : j < u.length := by omega
+      have htake : w.take φ = List.replicate (q0 + d) false ++ u.take j := by
+        rw [hφj]
+        exact take_replicate_append_add false (q0 + d) j u
+      have hget : w.getD φ false = u.getD j false := by
+        rw [hφj]
+        exact getD_replicate_append_add false false (q0 + d) j u
+      rw [htake, hget, applyWord_append, applyWord_replicate_false, iterWhite_add, hS0_mid,
+        iterWhite_fixed K hW_mid d]
+      simpa only [colConstAny, Bool.or_assoc] using hu j hj
+  have hcper : ∀ t, T ≤ t → cell (t + w.length) 0 = cell t 0 := by
+    intro t ht
+    rw [hT t ht, hT (t + w.length) (by omega), show t + w.length - T = (t - T) + w.length by omega,
+      Nat.add_mod_right]
+  rcases hnz with ⟨m0, r0, he0, hr0⟩
+  let T0 := T + m0 * w.length
+  have hT0 : ∀ t, T0 ≤ t → cell t 0 = w.getD ((t - T0) % w.length) false := by
+    intro t ht
+    rw [hT t (by omega), show t - T = (t - T0) + m0 * w.length by omega,
+      Nat.add_mul_mod_self_right]
+  have hblock0 : ∀ m s, s < w.length → cell (T0 + m * w.length + s) 0 = w.getD s false := by
+    intro m s hs
+    rw [hT0 _ (by omega), show T0 + m * w.length + s - T0 = s + m * w.length by omega,
+      Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hs]
+  have hstart : ∃ r, Enc K (T0 + 2 * w.length) 0 r ∧ S0.testBit r = true := by
+    have he0_lt : r0 < 2 ^ K := he0.1
+    have hmem0 : (eraseZero (fullSet K)).testBit r0 = true := by
+      rw [testBit_eraseZero]
+      unfold fullSet
+      rw [Nat.testBit_two_pow_sub_one, decide_eq_true hr0, decide_eq_true he0_lt]; rfl
+    rw [← hiter2]
+    exact enc_iterW w 2 T0 r0 (eraseZero (fullSet K)) he0 hmem0 (fun m s _ hs => hblock0 m s hs)
+  have hinv : ∀ m, ∃ r, Enc K (T0 + (2 + m) * w.length) 0 r ∧ S0.testBit r = true := by
+    intro m
+    induction m with
+    | zero => simpa using hstart
+    | succ m ih =>
+      obtain ⟨r, he, hS⟩ := ih
+      obtain ⟨r', he', hS'⟩ := enc_applyWord w _ r S0 he hS (fun s hs => hblock0 (2 + m) s hs)
+      refine ⟨r', ?_, ?_⟩
+      · have hm : (2 + (m + 1)) * w.length = (2 + m) * w.length + w.length := by
+          rw [show 2 + (m + 1) = (2 + m) + 1 by omega, Nat.succ_mul]
+        rw [hm, ← Nat.add_assoc]
+        exact he'
+      · rwa [hwS0] at hS'
+  let g : Nat → Bool := fun φ => w.getD φ false || !colConst K (applyWord K (w.take φ) S0) false
+  have hform : ∀ t, T0 + 2 * w.length ≤ t → orCol 0 t = g ((t - T0) % w.length) := by
+    intro t ht
+    have hφ : (t - T0) % w.length < w.length := Nat.mod_lt _ hw
+    have hdec : t = T0 + (2 + ((t - T0) / w.length - 2)) * w.length + (t - T0) % w.length := by
+      have hd := Nat.div_add_mod (t - T0) w.length
+      have hq : 2 ≤ (t - T0) / w.length := (Nat.le_div_iff_mul_le hw).2 (by omega)
+      rw [show 2 + ((t - T0) / w.length - 2) = (t - T0) / w.length by omega, Nat.mul_comm]
+      omega
+    obtain ⟨r, he, hS⟩ := hinv ((t - T0) / w.length - 2)
+    obtain ⟨r', he', hS'⟩ := enc_applyWord (w.take ((t - T0) % w.length)) _ r S0 he hS
+      (fun s hs => by
+        rw [List.length_take] at hs
+        have hs' : s < (t - T0) % w.length := by omega
+        rw [hblock0 _ s (by omega)]
+        simp [List.getD_eq_getElem?_getD, hs'])
+    rw [List.length_take, Nat.min_eq_left (Nat.le_of_lt hφ), ← hdec] at he'
+    have hcell : cell t 1 = r'.testBit 0 := by rw [he'.2 0 (by omega)]; rfl
+    unfold orCol g
+    rw [hT0 t (by omega)]
+    simp only [Int.zero_add]
+    have hfφ := List.all_eq_true.mp hforce_nz ((t - T0) % w.length) (List.mem_range.mpr hφ)
+    cases hwφ : w.getD ((t - T0) % w.length) false
+    · rw [hwφ, Bool.false_or] at hfφ
+      simp only [Bool.false_or]
+      rw [hcell]
+      cases hc0 : colConst K (applyWord K (w.take ((t - T0) % w.length)) S0) false
+      · rw [hc0, Bool.false_or] at hfφ
+        have := allBelow_spec hfφ r' he'.1
+        rw [hS', Bool.not_true, Bool.false_or, beq_iff_eq] at this
+        rw [this]; rfl
+      · have := allBelow_spec hc0 r' he'.1
+        rw [hS', Bool.not_true, Bool.false_or, beq_iff_eq] at this
+        rw [this]; rfl
+    · rfl
+  refine orCol_not_eventuallyPeriodic 0 ⟨T, w.length, hw, hcper⟩
+    ⟨T0 + 2 * w.length, w.length, hw, fun t ht => ?_⟩
+  show orCol 0 (t + w.length) = orCol 0 t
+  rw [hform t ht, hform (t + w.length) (by omega),
+    show t + w.length - T0 = (t - T0) + w.length by omega, Nat.add_mod_right]
+
+theorem S0_K10_10101_testBit_zero : S0_K10_10101.testBit 0 = false := rfl
+
+/-- **Unconditional Exclusion of the 32nd Family (`0^q ++ 10101`)**:
+Combining width `K = 19` vacuum preimage extinction (`cert_K19_fast`), 9-step leftward front
+propagation (`encRow_zero_propagate`), and the width `K = 10` non-zero attractor certificate
+(`suffix10101_nonzero_cert`), every periodic center word `0^q ++ 10101` with `q ≥ 45` is
+unconditionally excluded for all transients `T ≥ 0`. -/
+theorem not_eventuallyWord_10101 (q : Nat) (hq : 45 ≤ q) :
+    ¬ EventuallyWord (List.replicate q false ++ suffix10101) := by
+  rintro ⟨T, hT⟩
+  have hw := suffix100001_witness
+  unfold zeroSplitFamilyWitnessCert at hw
+  simp only [Bool.and_eq_true, beq_iff_eq] at hw
+  rcases hw with ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hW_init_eq, _⟩, _⟩, _⟩, hW_init_fix⟩, _⟩, _⟩, _⟩, _⟩, _⟩, _⟩, _⟩, _⟩
+  have hf := suffix10101_fast_witness
+  simp only [Bool.and_eq_true, beq_iff_eq] at hf
+  rcases hf with ⟨⟨⟨hS0_eq, _⟩, _⟩, _⟩
+  let w := List.replicate q false ++ suffix10101
+  have hlen : w.length = q + 5 := by
+    show (List.replicate q false ++ suffix10101).length = q + 5
+    simp [suffix10101]
+  have hblock : ∀ m s, s < w.length → cell (T + m * w.length + s) 0 = w.getD s false := by
+    intro m s hs
+    rw [hT _ (by omega), show T + m * w.length + s - T = s + m * w.length by omega,
+      Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hs]
+  have hz19 : encRow (T + w.length) 0 19 ≠ 0 := by
+    have h30 : T + w.length = (T + (q - 25)) + 30 := by omega
+    rw [h30]
+    refine encRow_K19_nonzero_of_10101 (T + (q - 25)) (fun s hs => ?_) (fun s hs => ?_)
+    · have h0 := hblock 0 (q - 25 + s) (by omega)
+      simp only [Nat.zero_mul, Nat.add_zero] at h0
+      rw [show T + (q - 25) + s = T + (q - 25 + s) by omega, h0]
+      exact getD_replicate_append_of_lt false false q (q - 25 + s) suffix10101 (by omega)
+    · have h0 := hblock 0 (q + s) (by omega)
+      simp only [Nat.zero_mul, Nat.add_zero] at h0
+      rw [show T + (q - 25) + 25 + s = T + (q + s) by omega, h0]
+      exact getD_replicate_append_add false false q s suffix10101
+  have hz10 : encRow (T + w.length + 9) 0 10 ≠ 0 := by
+    intro hz
+    apply hz19
+    exact encRow_zero_propagate 9 (T + w.length) 9
+      (fun i hi => by
+        have h1 := hblock 1 i (by omega)
+        simp only [Nat.one_mul] at h1
+        rw [h1]
+        exact getD_replicate_append_of_lt false false q i suffix10101 (by omega))
+      hz
+  have hr9_pos : 0 < encRow (T + w.length + 9) 0 10 := Nat.pos_of_ne_zero hz10
+  have he9 : Enc 10 (T + w.length + 9) 0 (encRow (T + w.length + 9) 0 10) :=
+    enc_encRow 10 (T + w.length + 9) 0
+  have he9_lt : encRow (T + w.length + 9) 0 10 < 2 ^ 10 := he9.1
+  have hmem9 : (eraseZero (fullSet 10)).testBit (encRow (T + w.length + 9) 0 10) = true := by
+    rw [testBit_eraseZero]
+    unfold fullSet
+    rw [Nat.testBit_two_pow_sub_one, decide_eq_true hr9_pos, decide_eq_true he9_lt]; rfl
+  let w_rem := List.replicate (q - 9) false ++ suffix10101
+  obtain ⟨r2, he2, hS2⟩ := enc_applyWord w_rem (T + w.length + 9) _ (eraseZero (fullSet 10)) he9 hmem9
+    (fun s hs => by
+      have hlen_rem : w_rem.length = q - 9 + 5 := by
+        show (List.replicate (q - 9) false ++ suffix10101).length = q - 9 + 5
+        simp [suffix10101]
+      have h1 := hblock 1 (9 + s) (by omega)
+      simp only [Nat.one_mul] at h1
+      rw [show T + w.length + 9 + s = T + w.length + (9 + s) by omega, h1]
+      by_cases hlt : s < q - 9
+      · rw [getD_replicate_append_of_lt false false q (9 + s) suffix10101 (by omega)]
+        symm
+        exact getD_replicate_append_of_lt false false (q - 9) s suffix10101 hlt
+      · let j := s - (q - 9)
+        have hsj : s = (q - 9) + j := by omega
+        have h9s : 9 + s = q + j := by omega
+        rw [h9s, hsj]
+        change (List.replicate q false ++ suffix10101).getD (q + j) false =
+          (List.replicate (q - 9) false ++ suffix10101).getD ((q - 9) + j) false
+        rw [getD_replicate_append_add, getD_replicate_append_add])
+  have hw_rem_eq : applyWord 10 w_rem (eraseZero (fullSet 10)) = S0_K10_10101 := by
+    show applyWord 10 (List.replicate (q - 9) false ++ suffix10101) (eraseZero (fullSet 10)) = S0_K10_10101
+    have hq9 : q - 9 = 36 + (q - 45) := by omega
+    rw [hq9, applyWord_append, applyWord_replicate_false, iterWhite_add, hW_init_eq,
+      iterWhite_fixed 10 hW_init_fix (q - 45), hS0_eq]
+  rw [hw_rem_eq] at hS2
+  have hr2_pos : 0 < r2 := by
+    rcases Nat.eq_zero_or_pos r2 with rfl | hpos
+    · rw [S0_K10_10101_testBit_zero] at hS2
+      exact Bool.noConfusion hS2
+    · exact hpos
+  have hlen_rem : T + w.length + 9 + w_rem.length = T + 2 * w.length := by
+    have : w_rem.length = q - 9 + 5 := by
+      show (List.replicate (q - 9) false ++ suffix10101).length = q - 9 + 5
+      simp [suffix10101]
+    omega
+  rw [hlen_rem] at he2
+  change Enc 10 (T + 2 * (List.replicate q false ++ suffix10101).length) 0 r2 at he2
+  have hq36 : q = 36 + (q - 36) := by omega
+  rw [hq36] at hT he2
+  exact not_eventuallyWord_of_nonzero_boundary (K := 10) (q0 := 36) (u := suffix10101)
+    (by decide) (by decide)
+    (by rw [hW_init_eq]; exact hW_init_fix)
+    (by rw [hW_init_eq]; exact suffix10101_nonzero_cert)
+    (q - 36) T hT ⟨2, r2, he2, hr2_pos⟩
+
+/-- **Complete 32/32 Unconditional Exclusion Theorem for All Length `≤ 6` Infinite Families**:
+Every canonical suffix `u ∈ daliCrossSuffixes32` (all 32 out of 32 canonical infinite families of
+periodic center words with `|u| ≤ 6`) and every `q ≥ 45` is unconditionally excluded
+(`¬ EventuallyWord (List.replicate q false ++ u)`) for all transients `T ≥ 0`. -/
+theorem not_eventuallyWord_dali_cross_32_families
+    (u : List Bool) (hu : u ∈ daliCrossSuffixes32) (q : Nat) (hq : 45 ≤ q) :
+    ¬ EventuallyWord (List.replicate q false ++ u) := by
+  unfold daliCrossSuffixes32 at hu
+  rcases List.mem_append.mp hu with h31 | h10101
+  · exact not_eventuallyWord_dali_cross_31_families u h31 q (by omega)
+  · simp only [List.mem_singleton] at h10101
+    subst h10101
+    exact not_eventuallyWord_10101 q hq
+
 end Rule30Submission
