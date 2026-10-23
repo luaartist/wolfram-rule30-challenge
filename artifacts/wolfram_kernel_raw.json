@@ -1,0 +1,706 @@
+{
+	"engine_used":"wolframscript_local_kernel",
+	"wolfram_version":"14.2.0 for Microsoft Windows (64-bit) (January 7, 2025)",
+	"anf_equivalence_ok":true,
+	"leftward_bijectivity_ok":true,
+	"ternary_shielding_q1_ok":true,
+	"left_diagonal_periods_ok":true,
+	"symbolic_sideways_groebner":{
+		"depth":7,
+		"max_left_col_k":3,
+		"actual_right_col":[
+			0,
+			1,
+			0,
+			1,
+			0,
+			1,
+			0
+		],
+		"col_minus1_polys":[
+			"0",
+			"1",
+			"1 + r2",
+			"0",
+			"0",
+			"1",
+			"r6"
+		],
+		"col_minus2_polys":[
+			"0",
+			"r2",
+			"1 + r2",
+			"1",
+			"0",
+			"1 + r6"
+		],
+		"col_minus3_polys":[
+			"r2",
+			"r2",
+			"r2",
+			"1",
+			"1 + r6"
+		],
+		"groebner_basis_consistent":true,
+		"groebner_solved_polynomials":[
+			"r6",
+			"r2"
+		]
+	},
+	"period_obstruction_certificates":[
+		{
+			"transient_T":0,
+			"period_P":1,
+			"minimal_left_depth_k_star":1,
+			"minimal_time_horizon_t_star":2,
+			"unsat_contradiction_proved":true,
+			"contradiction_mechanism":"Direct1MaskCollision (k*=1)",
+			"minimal_unsat_core":[
+				{
+					"coord":"(t=1, i=-1)",
+					"boundary_type":"LeftWavefrontOne",
+					"equation":"0 == 1 (mod 2)"
+				}
+			]
+		},
+		{
+			"transient_T":0,
+			"period_P":2,
+			"minimal_left_depth_k_star":1,
+			"minimal_time_horizon_t_star":2,
+			"unsat_contradiction_proved":true,
+			"contradiction_mechanism":"Direct1MaskCollision (k*=1)",
+			"minimal_unsat_core":[
+				{
+					"coord":"(t=1, i=-1)",
+					"boundary_type":"LeftWavefrontOne",
+					"equation":"0 == 1 (mod 2)"
+				}
+			]
+		},
+		{
+			"transient_T":0,
+			"period_P":3,
+			"minimal_left_depth_k_star":2,
+			"minimal_time_horizon_t_star":11,
+			"unsat_contradiction_proved":true,
+			"contradiction_mechanism":"Direct1MaskCollision (k*=2)",
+			"minimal_unsat_core":[
+				{
+					"coord":"(t=3, i=-2)",
+					"boundary_type":"InteriorDiag1One",
+					"equation":"0 == 1 (mod 2)"
+				}
+			]
+		},
+		{
+			"transient_T":0,
+			"period_P":4,
+			"minimal_left_depth_k_star":4,
+			"minimal_time_horizon_t_star":12,
+			"unsat_contradiction_proved":true,
+			"contradiction_mechanism":"Direct1MaskCollision (k*=4)",
+			"minimal_unsat_core":[
+				{
+					"coord":"(t=4, i=-4)",
+					"boundary_type":"LeftWavefrontOne",
+					"equation":"0 == 1 (mod 2)"
+				}
+			]
+		},
+		{
+			"transient_T":0,
+			"period_P":5,
+			"minimal_left_depth_k_star":3,
+			"minimal_time_horizon_t_star":14,
+			"unsat_contradiction_proved":true,
+			"contradiction_mechanism":"Direct1MaskCollision (k*=3)",
+			"minimal_unsat_core":[
+				{
+					"coord":"(t=3, i=-3)",
+					"boundary_type":"LeftWavefrontOne",
+					"equation":"0 == 1 (mod 2)"
+				}
+			]
+		},
+		{
+			"transient_T":0,
+			"period_P":6,
+			"minimal_left_depth_k_star":3,
+			"minimal_time_horizon_t_star":14,
+			"unsat_contradiction_proved":true,
+			"contradiction_mechanism":"Direct1MaskCollision (k*=3)",
+			"minimal_unsat_core":[
+				{
+					"coord":"(t=3, i=-3)",
+					"boundary_type":"LeftWavefrontOne",
+					"equation":"0 == 1 (mod 2)"
+				}
+			]
+		},
+		{
+			"transient_T":0,
+			"period_P":7,
+			"minimal_left_depth_k_star":4,
+			"minimal_time_horizon_t_star":16,
+			"unsat_contradiction_proved":true,
+			"contradiction_mechanism":"Direct1MaskCollision (k*=4)",
+			"minimal_unsat_core":[
+				{
+					"coord":"(t=4, i=-4)",
+					"boundary_type":"LeftWavefrontOne",
+					"equation":"0 == 1 (mod 2)"
+				}
+			]
+		},
+		{
+			"transient_T":0,
+			"period_P":8,
+			"minimal_left_depth_k_star":6,
+			"minimal_time_horizon_t_star":14,
+			"unsat_contradiction_proved":true,
+			"contradiction_mechanism":"MultiEquationSyzygy (k*=6, 3 eqs)",
+			"minimal_unsat_core":[
+				{
+					"coord":"(t=4, i=-3)",
+					"boundary_type":"InteriorDiag1One",
+					"equation":"1 + r6 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=6, i=-5)",
+					"boundary_type":"InteriorDiag1One",
+					"equation":"1 + r10 + r6 + r7 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=6, i=-6)",
+					"boundary_type":"LeftWavefrontOne",
+					"equation":"r10 + r10*r6 + r10*r7 + r6*r7 == 1 (mod 2)"
+				}
+			]
+		},
+		{
+			"transient_T":0,
+			"period_P":9,
+			"minimal_left_depth_k_star":5,
+			"minimal_time_horizon_t_star":18,
+			"unsat_contradiction_proved":true,
+			"contradiction_mechanism":"MultiEquationSyzygy (k*=5, 2 eqs)",
+			"minimal_unsat_core":[
+				{
+					"coord":"(t=4, i=-3)",
+					"boundary_type":"InteriorDiag1One",
+					"equation":"1 + r6 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=5, i=-5)",
+					"boundary_type":"LeftWavefrontOne",
+					"equation":"r6 == 1 (mod 2)"
+				}
+			]
+		},
+		{
+			"transient_T":0,
+			"period_P":10,
+			"minimal_left_depth_k_star":5,
+			"minimal_time_horizon_t_star":16,
+			"unsat_contradiction_proved":true,
+			"contradiction_mechanism":"MultiEquationSyzygy (k*=5, 2 eqs)",
+			"minimal_unsat_core":[
+				{
+					"coord":"(t=4, i=-3)",
+					"boundary_type":"InteriorDiag1One",
+					"equation":"1 + r6 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=5, i=-5)",
+					"boundary_type":"LeftWavefrontOne",
+					"equation":"r6 == 1 (mod 2)"
+				}
+			]
+		},
+		{
+			"transient_T":0,
+			"period_P":11,
+			"minimal_left_depth_k_star":6,
+			"minimal_time_horizon_t_star":20,
+			"unsat_contradiction_proved":true,
+			"contradiction_mechanism":"MultiEquationSyzygy (k*=6, 3 eqs)",
+			"minimal_unsat_core":[
+				{
+					"coord":"(t=4, i=-3)",
+					"boundary_type":"InteriorDiag1One",
+					"equation":"1 + r6 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=6, i=-5)",
+					"boundary_type":"InteriorDiag1One",
+					"equation":"1 + r10 + r6 + r7 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=6, i=-6)",
+					"boundary_type":"LeftWavefrontOne",
+					"equation":"r10 + r10*r6 + r10*r7 + r6*r7 == 1 (mod 2)"
+				}
+			]
+		},
+		{
+			"transient_T":0,
+			"period_P":12,
+			"minimal_left_depth_k_star":7,
+			"minimal_time_horizon_t_star":18,
+			"unsat_contradiction_proved":true,
+			"contradiction_mechanism":"MultiEquationSyzygy (k*=7, 2 eqs)",
+			"minimal_unsat_core":[
+				{
+					"coord":"(t=4, i=-4)",
+					"boundary_type":"LeftWavefrontOne",
+					"equation":"1 + r7 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=7, i=-7)",
+					"boundary_type":"LeftWavefrontOne",
+					"equation":"r7 + r10*r7 + r11*r7 + r10*r11*r7 == 1 (mod 2)"
+				}
+			]
+		},
+		{
+			"transient_T":0,
+			"period_P":13,
+			"minimal_left_depth_k_star":7,
+			"minimal_time_horizon_t_star":22,
+			"unsat_contradiction_proved":true,
+			"contradiction_mechanism":"MultiEquationSyzygy (k*=7, 5 eqs)",
+			"minimal_unsat_core":[
+				{
+					"coord":"(t=4, i=-3)",
+					"boundary_type":"InteriorDiag1One",
+					"equation":"1 + r6 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=4, i=-4)",
+					"boundary_type":"LeftWavefrontOne",
+					"equation":"1 + r7 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=6, i=-5)",
+					"boundary_type":"InteriorDiag1One",
+					"equation":"r10 + r6 + r7 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=7, i=-6)",
+					"boundary_type":"InteriorDiag1One",
+					"equation":"r10 + r11 + r12 + r10*r7 + r11*r7 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=7, i=-7)",
+					"boundary_type":"LeftWavefrontOne",
+					"equation":"r11 + r11*r12 + r10*r7 + r11*r7 + r10*r11*r7 + r10*r12*r7 == 1 (mod 2)"
+				}
+			]
+		},
+		{
+			"transient_T":0,
+			"period_P":14,
+			"minimal_left_depth_k_star":7,
+			"minimal_time_horizon_t_star":20,
+			"unsat_contradiction_proved":true,
+			"contradiction_mechanism":"MultiEquationSyzygy (k*=7, 5 eqs)",
+			"minimal_unsat_core":[
+				{
+					"coord":"(t=4, i=-3)",
+					"boundary_type":"InteriorDiag1One",
+					"equation":"1 + r6 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=4, i=-4)",
+					"boundary_type":"LeftWavefrontOne",
+					"equation":"1 + r7 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=6, i=-5)",
+					"boundary_type":"InteriorDiag1One",
+					"equation":"r10 + r6 + r7 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=7, i=-6)",
+					"boundary_type":"InteriorDiag1One",
+					"equation":"r10 + r11 + r12 + r10*r7 + r11*r7 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=7, i=-7)",
+					"boundary_type":"LeftWavefrontOne",
+					"equation":"r11 + r11*r12 + r10*r7 + r11*r7 + r10*r11*r7 + r10*r12*r7 == 1 (mod 2)"
+				}
+			]
+		},
+		{
+			"transient_T":0,
+			"period_P":15,
+			"minimal_left_depth_k_star":10,
+			"minimal_time_horizon_t_star":24,
+			"unsat_contradiction_proved":true,
+			"contradiction_mechanism":"MultiEquationSyzygy (k*=10, 7 eqs)",
+			"minimal_unsat_core":[
+				{
+					"coord":"(t=4, i=-3)",
+					"boundary_type":"InteriorDiag1One",
+					"equation":"1 + r6 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=4, i=-4)",
+					"boundary_type":"LeftWavefrontOne",
+					"equation":"1 + r7 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=6, i=-5)",
+					"boundary_type":"InteriorDiag1One",
+					"equation":"r10 + r6 + r7 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=6, i=-6)",
+					"boundary_type":"LeftWavefrontOne",
+					"equation":"1 + r10 + r11 + r6 + r10*r6 + r7 + r10*r7 + r6*r7 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=8, i=-7)",
+					"boundary_type":"InteriorDiag1One",
+					"equation":"1 + r10 + r11 + r12 + r10*r11*r12 + r14 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=9, i=-9)",
+					"boundary_type":"LeftWavefrontOne",
+					"equation":"1 + r11 + r10*r11 + r10*r11*r12 + r11*r14 + r10*r11*r14 + r12*r14 + r17 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=11, i=-10)",
+					"boundary_type":"InteriorDiag1One",
+					"equation":"r11*r12 + r14 + r11*r12*r14 + r11*r12*r17 + r11*r12*r14*r17 == 1 (mod 2)"
+				}
+			]
+		},
+		{
+			"transient_T":0,
+			"period_P":16,
+			"minimal_left_depth_k_star":8,
+			"minimal_time_horizon_t_star":22,
+			"unsat_contradiction_proved":true,
+			"contradiction_mechanism":"MultiEquationSyzygy (k*=8, 5 eqs)",
+			"minimal_unsat_core":[
+				{
+					"coord":"(t=4, i=-3)",
+					"boundary_type":"InteriorDiag1One",
+					"equation":"1 + r6 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=4, i=-4)",
+					"boundary_type":"LeftWavefrontOne",
+					"equation":"1 + r7 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=6, i=-5)",
+					"boundary_type":"InteriorDiag1One",
+					"equation":"r10 + r6 + r7 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=8, i=-7)",
+					"boundary_type":"InteriorDiag1One",
+					"equation":"1 + r10 + r11 + r12 + r10*r11*r12 + r14 == 1 (mod 2)"
+				},
+				{
+					"coord":"(t=9, i=-8)",
+					"boundary_type":"InteriorDiag1One",
+					"equation":"r10 + r11 + r12 + r11*r12 + r14 == 1 (mod 2)"
+				}
+			]
+		}
+	],
+	"rule30_cone_10":[
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			1,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			1,
+			1,
+			1,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			1,
+			1,
+			0,
+			0,
+			1,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			1,
+			1,
+			0,
+			1,
+			1,
+			1,
+			1,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			1,
+			1,
+			0,
+			0,
+			1,
+			0,
+			0,
+			0,
+			1,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			1,
+			1,
+			0,
+			1,
+			1,
+			1,
+			1,
+			0,
+			1,
+			1,
+			1,
+			0,
+			0,
+			0,
+			0,
+			0
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			1,
+			1,
+			0,
+			0,
+			1,
+			0,
+			0,
+			0,
+			0,
+			1,
+			0,
+			0,
+			1,
+			0,
+			0,
+			0,
+			0
+		],
+		[
+			0,
+			0,
+			0,
+			1,
+			1,
+			0,
+			1,
+			1,
+			1,
+			1,
+			0,
+			0,
+			1,
+			1,
+			1,
+			1,
+			1,
+			1,
+			0,
+			0,
+			0
+		],
+		[
+			0,
+			0,
+			1,
+			1,
+			0,
+			0,
+			1,
+			0,
+			0,
+			0,
+			1,
+			1,
+			1,
+			0,
+			0,
+			0,
+			0,
+			0,
+			1,
+			0,
+			0
+		],
+		[
+			0,
+			1,
+			1,
+			0,
+			1,
+			1,
+			1,
+			1,
+			0,
+			1,
+			1,
+			0,
+			0,
+			1,
+			0,
+			0,
+			0,
+			1,
+			1,
+			1,
+			0
+		],
+		[
+			1,
+			1,
+			0,
+			0,
+			1,
+			0,
+			0,
+			0,
+			0,
+			1,
+			0,
+			1,
+			1,
+			1,
+			1,
+			0,
+			1,
+			1,
+			0,
+			0,
+			1
+		]
+	],
+	"center_col_first_32":[
+		1,
+		1,
+		0,
+		1,
+		1,
+		1,
+		0,
+		0,
+		1,
+		1,
+		0,
+		0,
+		0,
+		1,
+		0,
+		1,
+		1,
+		0,
+		0,
+		1,
+		0,
+		0,
+		1,
+		1,
+		1,
+		0,
+		1,
+		0,
+		1,
+		1,
+		1,
+		0
+	]
+}

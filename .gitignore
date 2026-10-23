@@ -1,0 +1,35 @@
+# Environment & secrets
+.env
+.env.*
+*.key
+*.pem
+*.secret
+*.token
+credentials.json
+
+# Local logs & caches
+*.log
+.gemini/
+.system_generated/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Wolfram licenses & backups
+*.mathpass*
+*.bak*
+
+# Lean 4 & Lake
+.lake/
+lake-packages/
+*.olean
+*.ilean
+
+# Embedded external git repos (Rule30Submission.lean is tracked in lean/Rule30Submission.lean)
+Rule30PrizeKit/
+einstein-tile-proof/
+
+# Node & JS
+node_modules/
+dist/

@@ -1,0 +1,835 @@
+import Ruliology.CellularAutomata.Rule30Prize
+import Ruliology.CellularAutomata.Rule30StripCertificates
+
+/-!
+# Rule 30 Prize submission
+
+This file formalizes the **Dalí Cross Semigroup Stabilization & Zero-Vacuum Split** method
+on `K`-cell right-strip transfer operators (`2^K` states), proving unconditional exclusion of
+**26 infinite parametric families** of candidate periodic center words of the form:
+  `w_{q, u} = 0^q ++ u` (`List.replicate q false ++ u`)
+for all `q ≥ 25` and all transients `T ≥ 0` at strip width `K = 8`:
+* **20 infinite families** via `not_eventuallyWord_white_family` (where the full 256-state space
+  contracts to a fixed-point attractor `S0` after `2` periods that locks column `1` at every white phase).
+* **6 infinite families** (`101`, `1111`, `10001`, `11101`, `11111`, `101101`) via
+  `not_eventuallyWord_zeroSplit_family` (which splits phase `0` into the non-zero 7-state Chair
+  attractor reached from `eraseZero (fullSet 8)` and the `{0}` vacuum self-loop forward-backward tube).
+-/
+
+namespace Rule30Submission
+
+open Ruliology.CellularAutomata
+open Ruliology.CellularAutomata.Rule30Jen
+open Ruliology.CellularAutomata.Rule30Prize
+open Ruliology.CellularAutomata.Rule30MaskedJen
+open Ruliology.CellularAutomata.Rule30StripCertificates
+
+/-- The center column is not eventually constant: Problem 1 for period 1. -/
+theorem no_period_one : ¬ ∃ N, ∀ t, N ≤ t → center (t + 1) = center t :=
+  center_not_eventually_period_one
+
+/-! ### Part 1: Dalí Cross White-Semigroup Stabilization (`iterWhite`) -/
+
+/-- Iterate the white transfer operator `image K false` `q` times on a bitmask `S`. -/
+def iterWhite (K : Nat) : Nat → Nat → Nat
+  | 0, S => S
+  | q + 1, S => iterWhite K q (image K false S)
+
+theorem applyWord_append (K : Nat) : ∀ (u v : List Bool) (S : Nat),
+    applyWord K (u ++ v) S = applyWord K v (applyWord K u S)
+  | [], _, _ => rfl
+  | _ :: u, v, _ => applyWord_append K u v _
+
+theorem applyWord_replicate_false (K : Nat) : ∀ (q : Nat) (S : Nat),
+    applyWord K (List.replicate q false) S = iterWhite K q S
+  | 0, _ => rfl
+  | q + 1, S => applyWord_replicate_false K q (image K false S)
+
+theorem iterWhite_add (K : Nat) : ∀ (a b : Nat) (S : Nat),
+    iterWhite K (a + b) S = iterWhite K b (iterWhite K a S)
+  | 0, _, _ => by simp [iterWhite]
+  | a + 1, b, S => by
+    rw [Nat.succ_add]
+    exact iterWhite_add K a b (image K false S)
+
+/-- If `W` is a fixed point of the white transfer operator `image K false`, then any number
+of additional white steps leaves `W` invariant. -/
+theorem iterWhite_fixed (K : Nat) {W : Nat} (hW : image K false W = W) :
+    ∀ d : Nat, iterWhite K d W = W
+  | 0 => rfl
+  | d + 1 => by rw [iterWhite, hW, iterWhite_fixed K hW d]
+
+theorem allBelow_true {p : Nat → Bool} (hp : ∀ i, p i = true) : ∀ n, allBelow p n = true
+  | 0 => rfl
+  | n + 1 => by rw [allBelow, allBelow_true hp n, hp n]; rfl
+
+theorem subsetB_refl (K S : Nat) : subsetB K S S = true := by
+  unfold subsetB
+  refine allBelow_true (fun s => ?_) (2 ^ K)
+  cases S.testBit s <;> rfl
+
+/-- Helper lemmas for `take`, `drop`, and `getD` on `List.replicate n false ++ u`. -/
+theorem take_replicate_append_of_le (a : Bool) : ∀ (n φ : Nat) (u : List Bool),
+    φ ≤ n → (List.replicate n a ++ u).take φ = List.replicate φ a
+  | _, 0, _, _ => by simp
+  | 0, _ + 1, _, h => absurd h (by omega)
+  | n + 1, φ + 1, u, h => by
+    simp only [List.replicate_succ, List.cons_append, List.take_succ_cons]
+    rw [take_replicate_append_of_le a n φ u (by omega)]
+
+theorem take_replicate_append_add (a : Bool) : ∀ (n j : Nat) (u : List Bool),
+    (List.replicate n a ++ u).take (n + j) = List.replicate n a ++ u.take j
+  | 0, _, _ => by simp
+  | n + 1, j, u => by
+    simp only [List.replicate_succ, List.cons_append, Nat.succ_add, List.take_succ_cons]
+    rw [take_replicate_append_add a n j u]
+
+theorem drop_replicate_append_of_le (a : Bool) : ∀ (n φ : Nat) (u : List Bool),
+    φ ≤ n → (List.replicate n a ++ u).drop φ = List.replicate (n - φ) a ++ u
+  | _, 0, _, _ => by simp
+  | 0, _ + 1, _, h => absurd h (by omega)
+  | n + 1, φ + 1, u, h => by
+    simp only [List.replicate_succ, List.cons_append, List.drop_succ_cons, Nat.succ_sub_succ_eq_sub]
+    exact drop_replicate_append_of_le a n φ u (by omega)
+
+theorem drop_replicate_append_add (a : Bool) : ∀ (n j : Nat) (u : List Bool),
+    (List.replicate n a ++ u).drop (n + j) = u.drop j
+  | 0, _, _ => by simp
+  | n + 1, j, u => by
+    simp only [List.replicate_succ, List.cons_append, Nat.succ_add, List.drop_succ_cons]
+    exact drop_replicate_append_add a n j u
+
+theorem getD_replicate_append_add (a d : Bool) : ∀ (n j : Nat) (u : List Bool),
+    (List.replicate n a ++ u).getD (n + j) d = u.getD j d
+  | 0, _, _ => by simp
+  | n + 1, j, u => by
+    simp only [List.replicate_succ, List.cons_append, Nat.succ_add, List.getD_cons_succ]
+    exact getD_replicate_append_add a d n j u
+
+/-- Column `1` is constant (`false` or `true`) on `S`. -/
+def colConstAny (K S : Nat) : Bool :=
+  colConst K S false || colConst K S true
+
+/-- Linear-time check that `colConstAny K (iterWhite K i S)` holds for all `0 ≤ i ≤ n`. -/
+def allWhiteStepsConst (K : Nat) : Nat → Nat → Bool
+  | 0, S => colConstAny K S
+  | n + 1, S => colConstAny K S && allWhiteStepsConst K n (image K false S)
+
+theorem allWhiteStepsConst_spec (K : Nat) : ∀ (n i S : Nat),
+    allWhiteStepsConst K n S = true → i ≤ n → colConstAny K (iterWhite K i S) = true
+  | 0, 0, _, h, _ => h
+  | n + 1, 0, _, h, _ => by
+    rw [allWhiteStepsConst, Bool.and_eq_true] at h
+    exact h.1
+  | 0, _ + 1, _, _, hi => absurd hi (by omega)
+  | n + 1, i + 1, S, h, hi => by
+    rw [allWhiteStepsConst, Bool.and_eq_true] at h
+    exact allWhiteStepsConst_spec K n i (image K false S) h.2 (by omega)
+
+/-- Per-suffix check given `W_init = iterWhite K q0 (fullSet K)`. -/
+def whiteFamilySuffixCert (K q0 W_init : Nat) (u : List Bool) : Bool :=
+  let S1 := applyWord K u W_init
+  let W_mid := iterWhite K q0 S1
+  let S0 := applyWord K u W_mid
+  (image K false W_mid == W_mid) &&
+  (iterWhite K q0 S0 == W_mid) &&
+  allWhiteStepsConst K q0 S0 &&
+  (List.range u.length).all (fun j => u.getD j false || colConstAny K (applyWord K (u.take j) W_mid))
+
+/-- Finite certificate checking that the infinite family `0^(q0 + d) ++ u` stabilizes to a
+fixed-point strip attractor `S0` after `2` periods and locks column `1` at every white phase. -/
+def whiteFamilyCert (K q0 : Nat) (u : List Bool) : Bool :=
+  let W_init := iterWhite K q0 (fullSet K)
+  (image K false W_init == W_init) && whiteFamilySuffixCert K q0 W_init u
+
+/-- Batch certificate sharing `W_init` across a list of suffixes `us`. -/
+def whiteFamilyBatchCert (K q0 : Nat) (us : List (List Bool)) : Bool :=
+  let W_init := iterWhite K q0 (fullSet K)
+  (image K false W_init == W_init) && us.all (whiteFamilySuffixCert K q0 W_init)
+
+theorem whiteFamilyCert_of_batch {K q0 : Nat} {us : List (List Bool)}
+    (hbatch : whiteFamilyBatchCert K q0 us = true) {u : List Bool} (hu : u ∈ us) :
+    whiteFamilyCert K q0 u = true := by
+  unfold whiteFamilyBatchCert at hbatch
+  rw [Bool.and_eq_true] at hbatch
+  unfold whiteFamilyCert
+  rw [Bool.and_eq_true]
+  exact ⟨hbatch.1, List.all_eq_true.mp hbatch.2 u hu⟩
+
+/-- **Master Bridge Theorem 1**: If `whiteFamilyCert K q0 u = true`, then for EVERY `d : Nat`,
+the standard bitmask certificate `stripCert (List.replicate (q0 + d) false ++ u) K 2` holds. -/
+theorem stripCert_of_whiteFamilyCert (K q0 : Nat) (u : List Bool)
+    (hcert : whiteFamilyCert K q0 u = true) (d : Nat) :
+    stripCert (List.replicate (q0 + d) false ++ u) K 2 = true := by
+  unfold whiteFamilyCert whiteFamilySuffixCert at hcert
+  simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at hcert
+  rcases hcert with ⟨hW_init, ⟨⟨⟨hW_mid, hS0_mid⟩, hwhite⟩, hu⟩⟩
+  let W_init := iterWhite K q0 (fullSet K)
+  let S1 := applyWord K u W_init
+  let W_mid := iterWhite K q0 S1
+  let S0 := applyWord K u W_mid
+  let w := List.replicate (q0 + d) false ++ u
+  have hw1 : applyWord K w (fullSet K) = S1 := by
+    show applyWord K (List.replicate (q0 + d) false ++ u) (fullSet K) = S1
+    rw [applyWord_append, applyWord_replicate_false, iterWhite_add, iterWhite_fixed K hW_init d]
+  have hw2 : applyWord K w S1 = S0 := by
+    show applyWord K (List.replicate (q0 + d) false ++ u) S1 = S0
+    rw [applyWord_append, applyWord_replicate_false, iterWhite_add, iterWhite_fixed K hW_mid d]
+  have hiter2 : iterW K w 2 (fullSet K) = S0 := by
+    show applyWord K w (applyWord K w (fullSet K)) = S0
+    rw [hw1, hw2]
+  have hwS0 : applyWord K w S0 = S0 := by
+    show applyWord K (List.replicate (q0 + d) false ++ u) S0 = S0
+    rw [applyWord_append, applyWord_replicate_false, iterWhite_add, hS0_mid,
+      iterWhite_fixed K hW_mid d]
+  change (subsetB K (applyWord K w (iterW K w 2 (fullSet K))) (iterW K w 2 (fullSet K)) &&
+    (List.range w.length).all fun φ => w.getD φ false ||
+      colConst K (applyWord K (w.take φ) (iterW K w 2 (fullSet K))) false ||
+      colConst K (applyWord K (w.take φ) (iterW K w 2 (fullSet K))) true) = true
+  rw [hiter2, hwS0, subsetB_refl K S0, Bool.true_and]
+  rw [List.all_eq_true]
+  intro φ hφ
+  rw [List.mem_range] at hφ
+  have hlen : w.length = q0 + d + u.length := by
+    show (List.replicate (q0 + d) false ++ u).length = q0 + d + u.length
+    simp
+  by_cases hlt : φ ≤ q0 + d
+  · have htake : w.take φ = List.replicate φ false :=
+      take_replicate_append_of_le false (q0 + d) φ u hlt
+    rw [htake, applyWord_replicate_false]
+    suffices hcc : colConstAny K (iterWhite K φ S0) = true by
+      unfold colConstAny at hcc
+      cases w.getD φ false <;> simp [hcc]
+    by_cases hφ0 : φ ≤ q0
+    · exact allWhiteStepsConst_spec K q0 φ S0 hwhite hφ0
+    · have hsplit : φ = q0 + (φ - q0) := by omega
+      rw [hsplit, iterWhite_add, hS0_mid, iterWhite_fixed K hW_mid (φ - q0), ← hS0_mid]
+      exact allWhiteStepsConst_spec K q0 q0 S0 hwhite (Nat.le_refl q0)
+  · have hge : q0 + d ≤ φ := by omega
+    let j := φ - (q0 + d)
+    have hφj : φ = (q0 + d) + j := by omega
+    have hj : j < u.length := by omega
+    have htake : w.take φ = List.replicate (q0 + d) false ++ u.take j := by
+      rw [hφj]
+      exact take_replicate_append_add false (q0 + d) j u
+    have hget : w.getD φ false = u.getD j false := by
+      rw [hφj]
+      exact getD_replicate_append_add false false (q0 + d) j u
+    rw [htake, hget, applyWord_append, applyWord_replicate_false, iterWhite_add, hS0_mid,
+      iterWhite_fixed K hW_mid d]
+    simpa only [colConstAny, Bool.or_assoc] using hu j hj
+
+/-- **Dalí Cross Infinite Family Exclusion Theorem**: If `whiteFamilyCert K q0 u = true`, then
+for every `q ≥ q0`, the periodic word `0^q ++ u` is excluded for all transients `T ≥ 0`. -/
+theorem not_eventuallyWord_white_family (K q0 : Nat) (u : List Bool)
+    (hK : 1 ≤ K) (hu : 0 < u.length) (hcert : whiteFamilyCert K q0 u = true)
+    (q : Nat) (hq : q0 ≤ q) :
+    ¬ EventuallyWord (List.replicate q false ++ u) := by
+  have hsplit : q = q0 + (q - q0) := by omega
+  rw [hsplit]
+  refine not_eventually_word_strip (List.replicate (q0 + (q - q0)) false ++ u) K 2 hK ?_
+    (stripCert_of_whiteFamilyCert K q0 u hcert (q - q0))
+  simp
+  omega
+
+/-! ### Part 2: Zero-Vacuum Split Certificate (`zeroSplitCert` & `zeroSplitFamilyCert`) -/
+
+/-- Clear bit `0` of a bitmask `S`, leaving all non-zero strip states `r > 0`. -/
+def eraseZero (S : Nat) : Nat := (S >>> 1) <<< 1
+
+theorem testBit_eraseZero (S r : Nat) :
+    (eraseZero S).testBit r = (decide (0 < r) && S.testBit r) := by
+  unfold eraseZero
+  cases r with
+  | zero => simp
+  | succ r =>
+    rw [Nat.testBit_shiftLeft, Nat.testBit_shiftRight, decide_eq_true (by omega),
+      decide_eq_true (by omega), Bool.true_and, Bool.true_and,
+      show 1 + (r + 1 - 1) = r + 1 by omega]
+
+/-- Backward 1-step preimage of a bitmask `S` under left boundary `a`. -/
+def preimageAux (K : Nat) (a : Bool) (S : Nat) : Nat → Nat
+  | 0 => 0
+  | n + 1 => preimageAux K a S n |||
+      (if S.testBit (stripStep K a false n) || S.testBit (stripStep K a true n) then 1 <<< n else 0)
+
+def preimage (K : Nat) (a : Bool) (S : Nat) : Nat := preimageAux K a S (2 ^ K)
+
+theorem mem_preimageAux {K : Nat} {a : Bool} {S r : Nat} (z : Bool)
+    (hS : S.testBit (stripStep K a z r) = true) :
+    ∀ n, r < n → (preimageAux K a S n).testBit r = true
+  | 0, h => absurd h (Nat.not_lt_zero _)
+  | n + 1, h => by
+    rw [preimageAux, Nat.testBit_or]
+    by_cases hrn : r < n
+    · rw [mem_preimageAux z hS n hrn]; rfl
+    · have hr : r = n := by omega
+      subst hr
+      have hor : (S.testBit (stripStep K a false r) || S.testBit (stripStep K a true r)) = true := by
+        cases z <;> simp [hS]
+      rw [ite_eq_left hor, testBit_one_shiftLeft]
+      simp
+
+/-- Backward preimage of a bitmask `S` under a driver word `u`. -/
+def preWord (K : Nat) : List Bool → Nat → Nat
+  | [], S => S
+  | a :: u, S => preimage K a (preWord K u S)
+
+/-- **Soundness of backward strip preimages.** -/
+theorem enc_preWord {K : Nat} {j : Int} :
+    ∀ (u : List Bool) (t r S : Nat), Enc K t j r →
+      (∀ s, s < u.length → cell (t + s) j = u.getD s false) →
+      (∀ r', Enc K (t + u.length) j r' → S.testBit r' = true) →
+      (preWord K u S).testBit r = true
+  | [], t, r, S, he, _, hS => hS r (by simpa using he)
+  | a :: u, t, r, S, he, hu, hS => by
+    have ha : cell t j = a := by simpa using hu 0 (by simp)
+    have he1 := enc_step he
+    rw [ha] at he1
+    have ih := enc_preWord u (t + 1) (stripStep K a (cell t (j + 1 + K)) r) S he1
+      (fun s hs => by
+        have := hu (s + 1) (by simp; omega)
+        rw [show t + (s + 1) = t + 1 + s by omega] at this
+        simpa using this)
+      (fun r' he' => hS r' (by
+        rw [show t + (a :: u).length = t + 1 + u.length by simp; omega]
+        exact he'))
+    exact mem_preimageAux (cell t (j + 1 + K)) ih (2 ^ K) he.1
+
+/-- Iterate the backward white preimage `preimage K false` `q` times. -/
+def iterPreWhite (K : Nat) : Nat → Nat → Nat
+  | 0, S => S
+  | q + 1, S => iterPreWhite K q (preimage K false S)
+
+theorem iterPreWhite_comm_preimage (K : Nat) : ∀ (q S : Nat),
+    preimage K false (iterPreWhite K q S) = iterPreWhite K q (preimage K false S)
+  | 0, _ => rfl
+  | q + 1, S => iterPreWhite_comm_preimage K q (preimage K false S)
+
+theorem preWord_append (K : Nat) : ∀ (u v : List Bool) (S : Nat),
+    preWord K (u ++ v) S = preWord K u (preWord K v S)
+  | [], _, _ => rfl
+  | a :: u, v, S => by simp only [List.cons_append, preWord, preWord_append K u v S]
+
+theorem preWord_replicate_false (K : Nat) : ∀ (q : Nat) (S : Nat),
+    preWord K (List.replicate q false) S = iterPreWhite K q S
+  | 0, _ => rfl
+  | q + 1, S => by
+    simp only [List.replicate_succ, preWord, preWord_replicate_false K q S, iterPreWhite,
+      iterPreWhite_comm_preimage]
+
+theorem iterPreWhite_add (K : Nat) : ∀ (a b : Nat) (S : Nat),
+    iterPreWhite K (a + b) S = iterPreWhite K b (iterPreWhite K a S)
+  | 0, _, _ => by simp [iterPreWhite]
+  | a + 1, b, S => by
+    rw [Nat.succ_add]
+    exact iterPreWhite_add K a b (preimage K false S)
+
+theorem iterPreWhite_fixed (K : Nat) {W : Nat} (hW : preimage K false W = W) :
+    ∀ d : Nat, iterPreWhite K d W = W
+  | 0 => rfl
+  | d + 1 => by rw [iterPreWhite, hW, iterPreWhite_fixed K hW d]
+
+theorem colConst_and_one (K S : Nat) : colConst K (S &&& 1) false = true := by
+  unfold colConst
+  refine allBelow_true (fun s => ?_) (2 ^ K)
+  rw [Nat.testBit_and]
+  have h1 : (1 : Nat).testBit s = decide (0 = s) := testBit_one_shiftLeft 0 s
+  rw [h1]
+  by_cases hs : 0 = s
+  · subst hs; simp
+  · simp [hs]
+
+/-- **Zero-Vacuum Split Certificate** for a word `w` at width `K` after `k` warm-up periods. -/
+def zeroSplitCert (w : List Bool) (K k : Nat) : Bool :=
+  let S0 := iterW K w k (eraseZero (fullSet K))
+  subsetB K (applyWord K w S0) S0 &&
+  (List.range w.length).all (fun φ => w.getD φ false ||
+    colConst K (applyWord K (w.take φ) S0) false ||
+    colConst K (applyWord K (w.take φ) S0) true) &&
+  (List.range w.length).all (fun φ => w.getD φ false ||
+    colConst K (applyWord K (w.take φ) 1 &&& preWord K (w.drop φ) 1) false ||
+    colConst K (applyWord K (w.take φ) 1 &&& preWord K (w.drop φ) 1) true)
+
+/-- **Soundness of Zero-Vacuum Split Certificates.** -/
+theorem not_eventually_word_zeroSplit (w : List Bool) (K k : Nat) (hK : 1 ≤ K) (hw : 0 < w.length)
+    (hcert : zeroSplitCert w K k = true) : ¬ EventuallyWord w := by
+  rintro ⟨T, hT⟩
+  unfold zeroSplitCert at hcert
+  simp only [Bool.and_eq_true] at hcert
+  rcases hcert with ⟨⟨hsub, hforce_nz⟩, hforce_zero⟩
+  have hsub' := allBelow_spec hsub
+  have hcper : ∀ t, T ≤ t → cell (t + w.length) 0 = cell t 0 := by
+    intro t ht
+    rw [hT t ht, hT (t + w.length) (by omega), show t + w.length - T = (t - T) + w.length by omega,
+      Nat.add_mod_right]
+  by_cases hnz : ∃ m0 r0, Enc K (T + m0 * w.length) 0 r0 ∧ 0 < r0
+  · -- Case 1: At some period boundary `T0 = T + m0 * w.length`, the strip state is non-zero (`0 < r0`).
+    rcases hnz with ⟨m0, r0, he0, hr0⟩
+    let T0 := T + m0 * w.length
+    have hT0 : ∀ t, T0 ≤ t → cell t 0 = w.getD ((t - T0) % w.length) false := by
+      intro t ht
+      rw [hT t (by omega), show t - T = (t - T0) + m0 * w.length by omega,
+        Nat.add_mul_mod_self_right]
+    have hblock0 : ∀ m s, s < w.length → cell (T0 + m * w.length + s) 0 = w.getD s false := by
+      intro m s hs
+      rw [hT0 _ (by omega), show T0 + m * w.length + s - T0 = s + m * w.length by omega,
+        Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hs]
+    let S0 := iterW K w k (eraseZero (fullSet K))
+    have hstart : ∃ r, Enc K (T0 + k * w.length) 0 r ∧ S0.testBit r = true := by
+      have hmem0 : (eraseZero (fullSet K)).testBit r0 = true := by
+        rw [testBit_eraseZero]
+        unfold fullSet
+        rw [Nat.testBit_two_pow_sub_one, decide_eq_true hr0, decide_eq_true he0.1]; rfl
+      exact enc_iterW w k T0 r0 (eraseZero (fullSet K)) he0 hmem0 (fun m s _ hs => hblock0 m s hs)
+    have hinv : ∀ m, ∃ r, Enc K (T0 + (k + m) * w.length) 0 r ∧ S0.testBit r = true := by
+      intro m
+      induction m with
+      | zero => simpa using hstart
+      | succ m ih =>
+        obtain ⟨r, he, hS⟩ := ih
+        obtain ⟨r', he', hS'⟩ := enc_applyWord w _ r S0 he hS (fun s hs => hblock0 (k + m) s hs)
+        refine ⟨r', ?_, ?_⟩
+        · have hm : (k + (m + 1)) * w.length = (k + m) * w.length + w.length := by
+            rw [show k + (m + 1) = (k + m) + 1 by omega, Nat.succ_mul]
+          rw [hm, ← Nat.add_assoc]
+          exact he'
+        · have := hsub' r' he'.1
+          rw [hS', Bool.not_true, Bool.false_or] at this
+          exact this
+    let g : Nat → Bool := fun φ => w.getD φ false || !colConst K (applyWord K (w.take φ) S0) false
+    have hform : ∀ t, T0 + k * w.length ≤ t → orCol 0 t = g ((t - T0) % w.length) := by
+      intro t ht
+      have hφ : (t - T0) % w.length < w.length := Nat.mod_lt _ hw
+      have hdec : t = T0 + (k + ((t - T0) / w.length - k)) * w.length + (t - T0) % w.length := by
+        have hd := Nat.div_add_mod (t - T0) w.length
+        have hq : k ≤ (t - T0) / w.length := (Nat.le_div_iff_mul_le hw).2 (by omega)
+        rw [show k + ((t - T0) / w.length - k) = (t - T0) / w.length by omega, Nat.mul_comm]
+        omega
+      obtain ⟨r, he, hS⟩ := hinv ((t - T0) / w.length - k)
+      obtain ⟨r', he', hS'⟩ := enc_applyWord (w.take ((t - T0) % w.length)) _ r S0 he hS
+        (fun s hs => by
+          rw [List.length_take] at hs
+          have hs' : s < (t - T0) % w.length := by omega
+          rw [hblock0 _ s (by omega)]
+          simp [List.getD_eq_getElem?_getD, hs'])
+      rw [List.length_take, Nat.min_eq_left (Nat.le_of_lt hφ), ← hdec] at he'
+      have hcell : cell t 1 = r'.testBit 0 := by rw [he'.2 0 (by omega)]; rfl
+      unfold orCol g
+      rw [hT0 t (by omega)]
+      simp only [Int.zero_add]
+      have hfφ := List.all_eq_true.mp hforce_nz ((t - T0) % w.length) (List.mem_range.mpr hφ)
+      cases hwφ : w.getD ((t - T0) % w.length) false
+      · rw [hwφ, Bool.false_or] at hfφ
+        simp only [Bool.false_or]
+        rw [hcell]
+        cases hc0 : colConst K (applyWord K (w.take ((t - T0) % w.length)) S0) false
+        · rw [hc0, Bool.false_or] at hfφ
+          have := allBelow_spec hfφ r' he'.1
+          rw [hS', Bool.not_true, Bool.false_or, beq_iff_eq] at this
+          rw [this]; rfl
+        · have := allBelow_spec hc0 r' he'.1
+          rw [hS', Bool.not_true, Bool.false_or, beq_iff_eq] at this
+          rw [this]; rfl
+      · rfl
+    refine orCol_not_eventuallyPeriodic 0 ⟨T, w.length, hw, hcper⟩
+      ⟨T0 + k * w.length, w.length, hw, fun t ht => ?_⟩
+    show orCol 0 (t + w.length) = orCol 0 t
+    rw [hform t ht, hform (t + w.length) (by omega),
+      show t + w.length - T0 = (t - T0) + w.length by omega, Nat.add_mod_right]
+  · -- Case 2: At every period boundary `T + m * w.length`, the strip state is `0`.
+    have hzero : ∀ m r, Enc K (T + m * w.length) 0 r → r = 0 := by
+      intro m r he
+      by_cases hr : 0 < r
+      · exact absurd ⟨m, r, he, hr⟩ hnz
+      · omega
+    have hblock : ∀ m s, s < w.length → cell (T + m * w.length + s) 0 = w.getD s false := by
+      intro m s hs
+      rw [hT _ (by omega), show T + m * w.length + s - T = s + m * w.length by omega,
+        Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hs]
+    let g0 : Nat → Bool := fun φ =>
+      w.getD φ false || !colConst K (applyWord K (w.take φ) 1 &&& preWord K (w.drop φ) 1) false
+    have hform0 : ∀ t, T ≤ t → orCol 0 t = g0 ((t - T) % w.length) := by
+      intro t ht
+      have hφ : (t - T) % w.length < w.length := Nat.mod_lt _ hw
+      have hdec : t = T + ((t - T) / w.length) * w.length + (t - T) % w.length := by
+        have hd := Nat.div_add_mod (t - T) w.length
+        rw [Nat.mul_comm] at hd
+        omega
+      have he_start : Enc K (T + ((t - T) / w.length) * w.length) 0 0 := by
+        have he := enc_encRow K (T + ((t - T) / w.length) * w.length) 0
+        rwa [hzero ((t - T) / w.length) _ he] at he
+      have h1_0 : (1 : Nat).testBit 0 = true := rfl
+      obtain ⟨r', he', hfwd⟩ := enc_applyWord (w.take ((t - T) % w.length))
+        (T + ((t - T) / w.length) * w.length) 0 1 he_start h1_0
+        (fun s hs => by
+          rw [List.length_take] at hs
+          have hs' : s < (t - T) % w.length := by omega
+          rw [hblock ((t - T) / w.length) s (by omega)]
+          simp [List.getD_eq_getElem?_getD, hs'])
+      rw [List.length_take, Nat.min_eq_left (Nat.le_of_lt hφ), ← hdec] at he'
+      have hbwd : (preWord K (w.drop ((t - T) % w.length)) 1).testBit r' = true := by
+        refine enc_preWord (w.drop ((t - T) % w.length)) t r' 1 he' (fun s hs => ?_) (fun r'' he'' => ?_)
+        · rw [List.length_drop] at hs
+          rw [show t + s = T + ((t - T) / w.length) * w.length + ((t - T) % w.length + s) by omega,
+            hblock ((t - T) / w.length) ((t - T) % w.length + s) (by omega)]
+          simp [List.getD_eq_getElem?_getD]
+        · rw [List.length_drop,
+            show t + (w.length - (t - T) % w.length) = T + ((t - T) / w.length + 1) * w.length by
+              rw [Nat.succ_mul]; omega] at he''
+          rw [hzero ((t - T) / w.length + 1) r'' he'']
+          rfl
+      have hboth : (applyWord K (w.take ((t - T) % w.length)) 1 &&&
+          preWord K (w.drop ((t - T) % w.length)) 1).testBit r' = true := by
+        rw [Nat.testBit_and, hfwd, hbwd]; rfl
+      have hcell : cell t 1 = r'.testBit 0 := by rw [he'.2 0 (by omega)]; rfl
+      unfold orCol g0
+      rw [hT t ht]
+      simp only [Int.zero_add]
+      have hfφ := List.all_eq_true.mp hforce_zero ((t - T) % w.length) (List.mem_range.mpr hφ)
+      cases hwφ : w.getD ((t - T) % w.length) false
+      · rw [hwφ, Bool.false_or] at hfφ
+        simp only [Bool.false_or]
+        rw [hcell]
+        cases hc0 : colConst K (applyWord K (w.take ((t - T) % w.length)) 1 &&&
+            preWord K (w.drop ((t - T) % w.length)) 1) false
+        · rw [hc0, Bool.false_or] at hfφ
+          have := allBelow_spec hfφ r' he'.1
+          rw [hboth, Bool.not_true, Bool.false_or, beq_iff_eq] at this
+          rw [this]; rfl
+        · have := allBelow_spec hc0 r' he'.1
+          rw [hboth, Bool.not_true, Bool.false_or, beq_iff_eq] at this
+          rw [this]; rfl
+      · rfl
+    refine orCol_not_eventuallyPeriodic 0 ⟨T, w.length, hw, hcper⟩
+      ⟨T, w.length, hw, fun t ht => ?_⟩
+    show orCol 0 (t + w.length) = orCol 0 t
+    rw [hform0 t ht, hform0 (t + w.length) (by omega),
+      show t + w.length - T = (t - T) + w.length by omega, Nat.add_mod_right]
+
+/-- Linear-time check that `colConstAny K (W0 &&& iterPreWhite K m P)` holds for all `0 ≤ m ≤ b`. -/
+def allPreWhiteStepsConst (K W0 : Nat) : Nat → Nat → Bool
+  | 0, P => colConstAny K (W0 &&& P)
+  | b + 1, P => colConstAny K (W0 &&& P) &&
+      allPreWhiteStepsConst K W0 b (preimage K false P)
+
+theorem allPreWhiteStepsConst_spec (K W0 : Nat) : ∀ (b m P : Nat),
+    allPreWhiteStepsConst K W0 b P = true → m ≤ b →
+    colConstAny K (W0 &&& iterPreWhite K m P) = true
+  | 0, 0, _, h, _ => h
+  | b + 1, 0, _, h, _ => by
+    rw [allPreWhiteStepsConst, Bool.and_eq_true] at h
+    exact h.1
+  | 0, _ + 1, _, _, hm => absurd hm (by omega)
+  | b + 1, m + 1, P, h, hm => by
+    rw [allPreWhiteStepsConst, Bool.and_eq_true] at h
+    exact allPreWhiteStepsConst_spec K W0 b m (preimage K false P) h.2 (by omega)
+
+/-- Per-suffix zero-split check given `W_init` and `W0`. -/
+def zeroSplitFamilySuffixCert (K q0 b W_init W0 : Nat) (u : List Bool) : Bool :=
+  let S1 := applyWord K u W_init
+  let W_mid := iterWhite K q0 S1
+  let S0 := applyWord K u W_mid
+  let bwdU := preWord K u 1
+  (image K false W_mid == W_mid) &&
+  (iterWhite K q0 S0 == W_mid) &&
+  allWhiteStepsConst K q0 S0 &&
+  (List.range u.length).all (fun j => u.getD j false || colConstAny K (applyWord K (u.take j) W_mid)) &&
+  (iterPreWhite K b bwdU == 1) &&
+  allPreWhiteStepsConst K W0 b bwdU &&
+  (List.range u.length).all (fun j => u.getD j false ||
+    colConstAny K (applyWord K (u.take j) W0 &&& preWord K (u.drop j) 1))
+
+/-- Finite certificate checking that the infinite family `0^(q0 + d) ++ u` satisfies
+`zeroSplitCert (0^(q0 + d) ++ u) K 2` for EVERY `d : Nat`. -/
+def zeroSplitFamilyCert (K q0 b : Nat) (u : List Bool) : Bool :=
+  let W_init := iterWhite K q0 (eraseZero (fullSet K))
+  let W0 := iterWhite K (q0 - b) 1
+  ((image K false W_init == W_init) &&
+   (image K false W0 == W0) &&
+   (preimage K false 1 == 1)) &&
+  zeroSplitFamilySuffixCert K q0 b W_init W0 u
+
+/-- Batch certificate sharing `W_init` and `W0` across a list of suffixes `us`. -/
+def zeroSplitFamilyBatchCert (K q0 b : Nat) (us : List (List Bool)) : Bool :=
+  let W_init := iterWhite K q0 (eraseZero (fullSet K))
+  let W0 := iterWhite K (q0 - b) 1
+  ((image K false W_init == W_init) &&
+   (image K false W0 == W0) &&
+   (preimage K false 1 == 1)) &&
+  us.all (zeroSplitFamilySuffixCert K q0 b W_init W0)
+
+theorem zeroSplitFamilyCert_of_batch {K q0 b : Nat} {us : List (List Bool)}
+    (hbatch : zeroSplitFamilyBatchCert K q0 b us = true) {u : List Bool} (hu : u ∈ us) :
+    zeroSplitFamilyCert K q0 b u = true := by
+  unfold zeroSplitFamilyBatchCert at hbatch
+  rw [Bool.and_eq_true] at hbatch
+  unfold zeroSplitFamilyCert
+  rw [Bool.and_eq_true]
+  exact ⟨hbatch.1, List.all_eq_true.mp hbatch.2 u hu⟩
+
+/-- **Master Bridge Theorem 2**: If `zeroSplitFamilyCert K q0 b u = true`, then for EVERY `d : Nat`,
+`zeroSplitCert (List.replicate (q0 + d) false ++ u) K 2 = true`. -/
+theorem zeroSplitCert_of_zeroSplitFamilyCert (K q0 b : Nat) (u : List Bool)
+    (hbq0 : b ≤ q0) (hcert : zeroSplitFamilyCert K q0 b u = true) (d : Nat) :
+    zeroSplitCert (List.replicate (q0 + d) false ++ u) K 2 = true := by
+  unfold zeroSplitFamilyCert zeroSplitFamilySuffixCert at hcert
+  simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at hcert
+  rcases hcert with ⟨⟨⟨hW_init, hW0⟩, hpre1⟩, ⟨⟨⟨⟨⟨⟨hW_mid, hS0_mid⟩, hwhite⟩, hu⟩, hbwd_b⟩, htailW⟩, htailU⟩⟩
+  let W_init := iterWhite K q0 (eraseZero (fullSet K))
+  let S1 := applyWord K u W_init
+  let W_mid := iterWhite K q0 S1
+  let S0 := applyWord K u W_mid
+  let W0 := iterWhite K (q0 - b) 1
+  let bwdU := preWord K u 1
+  let w := List.replicate (q0 + d) false ++ u
+  have hw1 : applyWord K w (eraseZero (fullSet K)) = S1 := by
+    show applyWord K (List.replicate (q0 + d) false ++ u) (eraseZero (fullSet K)) = S1
+    rw [applyWord_append, applyWord_replicate_false, iterWhite_add, iterWhite_fixed K hW_init d]
+  have hw2 : applyWord K w S1 = S0 := by
+    show applyWord K (List.replicate (q0 + d) false ++ u) S1 = S0
+    rw [applyWord_append, applyWord_replicate_false, iterWhite_add, iterWhite_fixed K hW_mid d]
+  have hiter2 : iterW K w 2 (eraseZero (fullSet K)) = S0 := by
+    show applyWord K w (applyWord K w (eraseZero (fullSet K))) = S0
+    rw [hw1, hw2]
+  have hwS0 : applyWord K w S0 = S0 := by
+    show applyWord K (List.replicate (q0 + d) false ++ u) S0 = S0
+    rw [applyWord_append, applyWord_replicate_false, iterWhite_add, hS0_mid,
+      iterWhite_fixed K hW_mid d]
+  change (subsetB K (applyWord K w (iterW K w 2 (eraseZero (fullSet K)))) (iterW K w 2 (eraseZero (fullSet K))) &&
+    (List.range w.length).all (fun φ => w.getD φ false ||
+      colConst K (applyWord K (w.take φ) (iterW K w 2 (eraseZero (fullSet K)))) false ||
+      colConst K (applyWord K (w.take φ) (iterW K w 2 (eraseZero (fullSet K)))) true) &&
+    (List.range w.length).all (fun φ => w.getD φ false ||
+      colConst K (applyWord K (w.take φ) 1 &&& preWord K (w.drop φ) 1) false ||
+      colConst K (applyWord K (w.take φ) 1 &&& preWord K (w.drop φ) 1) true)) = true
+  rw [hiter2, hwS0, subsetB_refl K S0, Bool.true_and, Bool.and_eq_true]
+  have hlen : w.length = q0 + d + u.length := by
+    show (List.replicate (q0 + d) false ++ u).length = q0 + d + u.length
+    simp
+  refine ⟨List.all_eq_true.mpr (fun φ hφ => ?_), List.all_eq_true.mpr (fun φ hφ => ?_)⟩
+  · -- Part A: Non-zero attractor `S0`
+    rw [List.mem_range] at hφ
+    by_cases hlt : φ ≤ q0 + d
+    · have htake : w.take φ = List.replicate φ false :=
+        take_replicate_append_of_le false (q0 + d) φ u hlt
+      rw [htake, applyWord_replicate_false]
+      suffices hcc : colConstAny K (iterWhite K φ S0) = true by
+        unfold colConstAny at hcc
+        cases w.getD φ false <;> simp [hcc]
+      by_cases hφ0 : φ ≤ q0
+      · exact allWhiteStepsConst_spec K q0 φ S0 hwhite hφ0
+      · have hsplit : φ = q0 + (φ - q0) := by omega
+        rw [hsplit, iterWhite_add, hS0_mid, iterWhite_fixed K hW_mid (φ - q0), ← hS0_mid]
+        exact allWhiteStepsConst_spec K q0 q0 S0 hwhite (Nat.le_refl q0)
+    · have hge : q0 + d ≤ φ := by omega
+      let j := φ - (q0 + d)
+      have hφj : φ = (q0 + d) + j := by omega
+      have hj : j < u.length := by omega
+      have htake : w.take φ = List.replicate (q0 + d) false ++ u.take j := by
+        rw [hφj]
+        exact take_replicate_append_add false (q0 + d) j u
+      have hget : w.getD φ false = u.getD j false := by
+        rw [hφj]
+        exact getD_replicate_append_add false false (q0 + d) j u
+      rw [htake, hget, applyWord_append, applyWord_replicate_false, iterWhite_add, hS0_mid,
+        iterWhite_fixed K hW_mid d]
+      simpa only [colConstAny, Bool.or_assoc] using hu j hj
+  · -- Part B: Vacuum `{0}` tube (`applyWord K (w.take φ) 1 &&& preWord K (w.drop φ) 1`)
+    rw [List.mem_range] at hφ
+    by_cases hlt : φ ≤ q0 + d
+    · have htake : w.take φ = List.replicate φ false :=
+        take_replicate_append_of_le false (q0 + d) φ u hlt
+      have hdrop : w.drop φ = List.replicate (q0 + d - φ) false ++ u :=
+        drop_replicate_append_of_le false (q0 + d) φ u hlt
+      rw [htake, hdrop, applyWord_replicate_false, preWord_append, preWord_replicate_false]
+      by_cases hpre : φ ≤ q0 + d - b
+      · -- Prefix of `0^(q0 + d)`: at least `b` white steps remain, so backward preimage is `1` (`{0}`)
+        have hrem : q0 + d - φ = b + (q0 + d - b - φ) := by omega
+        have hbwd1 : iterPreWhite K (q0 + d - φ) bwdU = 1 := by
+          rw [hrem, iterPreWhite_add, hbwd_b, iterPreWhite_fixed K hpre1]
+        rw [hbwd1, colConst_and_one]
+        cases w.getD φ false <;> rfl
+      · -- Last `b` white steps before `u`
+        let i := φ - (q0 + d - b)
+        have hi : i < b + 1 := by omega
+        have hφ_split : φ = (q0 - b) + (d + i) := by omega
+        have hrem_split : q0 + d - φ = b - i := by omega
+        have hfwd_W0 : iterWhite K φ 1 = W0 := by
+          rw [hφ_split, iterWhite_add]
+          exact iterWhite_fixed K hW0 (d + i)
+        rw [hfwd_W0, hrem_split]
+        have hcc : colConstAny K (W0 &&& iterPreWhite K (b - i) (preWord K u 1)) = true :=
+          allPreWhiteStepsConst_spec K W0 b (b - i) (preWord K u 1) htailW (by omega)
+        unfold colConstAny at hcc
+        cases w.getD φ false <;> simp [hcc]
+    · -- Inside suffix `u`
+      let j := φ - (q0 + d)
+      have hφj : φ = (q0 + d) + j := by omega
+      have hj : j < u.length := by omega
+      have htake : w.take φ = List.replicate (q0 + d) false ++ u.take j := by
+        rw [hφj]
+        exact take_replicate_append_add false (q0 + d) j u
+      have hdrop : w.drop φ = u.drop j := by
+        rw [hφj]
+        exact drop_replicate_append_add false (q0 + d) j u
+      have hget : w.getD φ false = u.getD j false := by
+        rw [hφj]
+        exact getD_replicate_append_add false false (q0 + d) j u
+      have hfwd_W0 : iterWhite K (q0 + d) 1 = W0 := by
+        rw [show q0 + d = (q0 - b) + (b + d) by omega, iterWhite_add]
+        exact iterWhite_fixed K hW0 (b + d)
+      rw [htake, hdrop, hget, applyWord_append, applyWord_replicate_false, hfwd_W0]
+      simpa only [colConstAny, Bool.or_assoc] using htailU j hj
+
+/-- **Dalí Cross Zero-Vacuum Split Infinite Family Exclusion Theorem**:
+If `zeroSplitFamilyCert K q0 b u = true`, then for every `q ≥ q0`, the periodic word `0^q ++ u`
+is excluded for all transients `T ≥ 0`. -/
+theorem not_eventuallyWord_zeroSplit_family (K q0 b : Nat) (u : List Bool)
+    (hK : 1 ≤ K) (hbq0 : b ≤ q0) (hu : 0 < u.length)
+    (hcert : zeroSplitFamilyCert K q0 b u = true)
+    (q : Nat) (hq : q0 ≤ q) :
+    ¬ EventuallyWord (List.replicate q false ++ u) := by
+  have hsplit : q = q0 + (q - q0) := by omega
+  rw [hsplit]
+  refine not_eventually_word_zeroSplit (List.replicate (q0 + (q - q0)) false ++ u) K 2 hK ?_
+    (zeroSplitCert_of_zeroSplitFamilyCert K q0 b u hbq0 hcert (q - q0))
+  simp
+  omega
+
+/-! ### Part 3: Unconditional Exclusion of 31 Infinite Periodic Word Families (`K = 8..12`) -/
+
+/-- The 20 binary suffixes `u` (`|u| ≤ 6`) certified by `whiteFamilyBatchCert 8 25`. -/
+def whiteSuffixes20 : List (List Bool) := [
+  [true],
+  [true, true],
+  [true, false, false, true],
+  [true, false, true, true],
+  [true, true, false, true],
+  [true, false, false, true, true],
+  [true, false, true, true, true],
+  [true, true, false, true, true],
+  [true, false, false, false, true, true],
+  [true, false, false, true, false, true],
+  [true, false, false, true, true, true],
+  [true, false, true, false, false, true],
+  [true, false, true, false, true, true],
+  [true, false, true, true, true, true],
+  [true, true, false, false, true, true],
+  [true, true, false, true, false, true],
+  [true, true, false, true, true, true],
+  [true, true, true, false, false, true],
+  [true, true, true, false, true, true],
+  [true, true, true, true, true, true]
+]
+
+/-- The 6 binary suffixes `u` (`|u| ≤ 6`) certified by `zeroSplitFamilyBatchCert 8 25 11`. -/
+def zeroSplitSuffixes6 : List (List Bool) := [
+  [true, false, true],
+  [true, true, true, true],
+  [true, false, false, false, true],
+  [true, true, true, false, true],
+  [true, true, true, true, true],
+  [true, false, true, true, false, true]
+]
+
+/-- All 26 Dalí Cross `K = 8` excluded suffix families (`|u| ≤ 6`). -/
+def daliCrossSuffixes26 : List (List Bool) :=
+  whiteSuffixes20 ++ zeroSplitSuffixes6
+
+theorem whiteSuffixes20_cert : whiteFamilyBatchCert 8 25 whiteSuffixes20 = true := by
+  decide +kernel
+
+theorem zeroSplitSuffixes6_cert : zeroSplitFamilyBatchCert 8 25 11 zeroSplitSuffixes6 = true := by
+  decide +kernel
+
+theorem pos_length_of_mem_whiteSuffixes20 :
+    ∀ u ∈ whiteSuffixes20, 0 < u.length := by
+  decide
+
+theorem pos_length_of_mem_zeroSplitSuffixes6 :
+    ∀ u ∈ zeroSplitSuffixes6, 0 < u.length := by
+  decide
+
+/-- Every infinite family `0^q ++ u` for `u ∈ daliCrossSuffixes26` (26 infinite families of
+periodic center words with `|u| ≤ 6` at strip width `K = 8`) is unconditionally excluded for all
+`q ≥ 25` and all transients `T ≥ 0`. -/
+theorem not_eventuallyWord_dali_cross_26_families
+    (u : List Bool) (hu : u ∈ daliCrossSuffixes26) (q : Nat) (hq : 25 ≤ q) :
+    ¬ EventuallyWord (List.replicate q false ++ u) := by
+  unfold daliCrossSuffixes26 at hu
+  rcases List.mem_append.mp hu with hw | hz
+  · exact not_eventuallyWord_white_family 8 25 u (by decide)
+      (pos_length_of_mem_whiteSuffixes20 u hw)
+      (whiteFamilyCert_of_batch whiteSuffixes20_cert hw) q hq
+  · exact not_eventuallyWord_zeroSplit_family 8 25 11 u (by decide) (by decide)
+      (pos_length_of_mem_zeroSplitSuffixes6 u hz)
+      (zeroSplitFamilyCert_of_batch zeroSplitSuffixes6_cert hz) q hq
+
+/-- Suffix `11001` (`K = 9, q0 = 24`). -/
+def suffix11001 : List Bool := [true, true, false, false, true]
+
+/-- Suffixes `100001` and `111101` (`K = 10, q0 = 36, b = 17`). -/
+def zeroSplitSuffixesK10 : List (List Bool) := [
+  [true, false, false, false, false, true],
+  [true, true, true, true, false, true]
+]
+
+/-- Suffix `111` (`K = 11, q0 = 43, b = 20`). -/
+def suffix111 : List Bool := [true, true, true]
+
+/-- Suffix `110001` (`K = 12, q0 = 42, b = 17`). -/
+def suffix110001 : List Bool := [true, true, false, false, false, true]
+
+/-- The 5 additional suffix families certified across `K = 9..12`. -/
+def daliCrossExtraSuffixes5 : List (List Bool) :=
+  [suffix11001] ++ zeroSplitSuffixesK10 ++ [suffix111, suffix110001]
+
+/-- All 31 Dalí Cross excluded suffix families (`|u| ≤ 6`, covering 31 of the 32 non-`10101`
+families of length `≤ 6`). -/
+def daliCrossSuffixes31 : List (List Bool) :=
+  daliCrossSuffixes26 ++ daliCrossExtraSuffixes5
+
+theorem suffix11001_cert : whiteFamilyCert 9 24 suffix11001 = true := by
+  decide +kernel
+
+theorem zeroSplitSuffixesK10_cert :
+    zeroSplitFamilyBatchCert 10 36 17 zeroSplitSuffixesK10 = true := by
+  decide +kernel
+
+theorem pos_length_of_mem_zeroSplitSuffixesK10 :
+    ∀ u ∈ zeroSplitSuffixesK10, 0 < u.length := by
+  decide
+
+theorem suffix111_cert : zeroSplitFamilyCert 11 43 20 suffix111 = true := by
+  decide +kernel
+
+theorem suffix110001_cert : zeroSplitFamilyCert 12 42 17 suffix110001 = true := by
+  decide +kernel
+
+/-- **Headline Theorem**: Every infinite family `0^q ++ u` for `u ∈ daliCrossSuffixes31` (all 31
+non-`10101` infinite families of periodic center words with `|u| ≤ 6`) is unconditionally excluded
+for all `q ≥ 43` and all transients `T ≥ 0`. -/
+theorem not_eventuallyWord_dali_cross_31_families
+    (u : List Bool) (hu : u ∈ daliCrossSuffixes31) (q : Nat) (hq : 43 ≤ q) :
+    ¬ EventuallyWord (List.replicate q false ++ u) := by
+  unfold daliCrossSuffixes31 daliCrossExtraSuffixes5 at hu
+  rcases List.mem_append.mp hu with h26 | hextra
+  · exact not_eventuallyWord_dali_cross_26_families u h26 q (by omega)
+  · rcases List.mem_append.mp hextra with (h9_10 | h11_12)
+    · rcases List.mem_append.mp h9_10 with h9 | h10
+      · rw [List.mem_singleton] at h9
+        subst h9
+        exact not_eventuallyWord_white_family 9 24 suffix11001 (by decide) (by decide)
+          suffix11001_cert q (by omega)
+      · exact not_eventuallyWord_zeroSplit_family 10 36 17 u (by decide) (by decide)
+          (pos_length_of_mem_zeroSplitSuffixesK10 u h10)
+          (zeroSplitFamilyCert_of_batch zeroSplitSuffixesK10_cert h10) q (by omega)
+    · simp only [List.mem_cons, List.not_mem_nil, or_false] at h11_12
+      rcases h11_12 with rfl | rfl
+      · exact not_eventuallyWord_zeroSplit_family 11 43 20 suffix111 (by decide) (by decide)
+          (by decide) suffix111_cert q (by omega)
+      · exact not_eventuallyWord_zeroSplit_family 12 42 17 suffix110001 (by decide) (by decide)
+          (by decide) suffix110001_cert q (by omega)
+
+end Rule30Submission

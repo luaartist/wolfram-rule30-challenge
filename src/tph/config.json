@@ -1,0 +1,33 @@
+{
+  "acoustic_features": 80,
+  "architectures": [
+    "TPHForCausalLM"
+  ],
+  "auto_map": {
+    "AutoConfig": "configuration_tph.TPHConfig",
+    "AutoModel": "modeling_tph.TPHModel",
+    "AutoModelForCausalLM": "modeling_tph.TPHForCausalLM"
+  },
+  "bos_token_id": 1,
+  "dtype": "float32",
+  "emotion_features": 8,
+  "eos_token_id": 2,
+  "hidden_dim": 256,
+  "layer_norm_eps": 1e-05,
+  "max_position_embeddings": 1024,
+  "model_type": "tph",
+  "num_folder_layers": 5,
+  "pad_token_id": 0,
+  "phoneme_features": 44,
+  "prosody_features": 32,
+  "rhythm_features": 16,
+  "speech_enabled": true,
+  "speech_layers": [
+    3,
+    4
+  ],
+  "temporal_weight_init": 0.3152,
+  "transformers_version": "4.57.3",
+  "vocab_size": 1000,
+  "waveform_dim": 1024
+}

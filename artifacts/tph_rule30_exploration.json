@@ -1,0 +1,104 @@
+{
+  "engine": "TPH-3Arm-Ternary-Rule30-Explorer",
+  "max_t": 256,
+  "elapsed_ms": 87.73,
+  "leftward_bijectivity_verification": {
+    "spacetime_cells_checked": 65536,
+    "mismatches": 0,
+    "verified": true
+  },
+  "arm_tph_minus_1_ternary_shielding": {
+    "steps_analyzed": 257,
+    "center_ones_count": 136,
+    "center_ones_ratio": 0.529183,
+    "determined_counts_by_left_column": {
+      "-1": 135,
+      "-2": 74,
+      "-3": 35,
+      "-4": 16,
+      "-5": 9,
+      "-6": 4,
+      "-7": 1,
+      "-8": 0
+    },
+    "determined_ratios_by_left_column": {
+      "-1": 0.527344,
+      "-2": 0.290196,
+      "-3": 0.137795,
+      "-4": 0.063241,
+      "-5": 0.035714,
+      "-6": 0.015936,
+      "-7": 0.004,
+      "-8": 0.0
+    },
+    "max_shield_depth_reached": 7
+  },
+  "arm_tph_0_census_729": {
+    "total_ternary_blocks": 729,
+    "consistent_blocks": 621,
+    "contradictory_blocks": 108,
+    "deterministic_preimage_blocks": 324,
+    "shielded_by_center_true_blocks": 54
+  },
+  "arm_tph_plus_1_symbolic_anf": {
+    "window_steps": 28,
+    "left_columns_computed": 5,
+    "constant_cells_by_column": {
+      "-1": 15,
+      "-2": 7,
+      "-3": 2,
+      "-4": 9,
+      "-5": 1
+    },
+    "avg_monomial_count_by_column": {
+      "-1": 1.0,
+      "-2": 1.46,
+      "-3": 1.68,
+      "-4": 1.25,
+      "-5": 2.65
+    },
+    "boundary_constraint_equations_extracted": 15
+  },
+  "period_refutations_summary": {
+    "pairs_tested": 1024,
+    "all_periods_refuted": true,
+    "max_conflict_lag_observed": 10,
+    "sample_certificates": [
+      {
+        "period_p": 1,
+        "transient_t": 0,
+        "earliest_conflict_step": 1,
+        "center_value_at_t": 1,
+        "center_value_at_t_plus_p": 0
+      },
+      {
+        "period_p": 1,
+        "transient_t": 1,
+        "earliest_conflict_step": 1,
+        "center_value_at_t": 1,
+        "center_value_at_t_plus_p": 0
+      },
+      {
+        "period_p": 1,
+        "transient_t": 2,
+        "earliest_conflict_step": 2,
+        "center_value_at_t": 0,
+        "center_value_at_t_plus_p": 1
+      },
+      {
+        "period_p": 1,
+        "transient_t": 3,
+        "earliest_conflict_step": 5,
+        "center_value_at_t": 1,
+        "center_value_at_t_plus_p": 0
+      },
+      {
+        "period_p": 1,
+        "transient_t": 4,
+        "earliest_conflict_step": 5,
+        "center_value_at_t": 1,
+        "center_value_at_t_plus_p": 0
+      }
+    ]
+  }
+}

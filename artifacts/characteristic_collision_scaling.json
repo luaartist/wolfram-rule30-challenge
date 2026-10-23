@@ -1,0 +1,2346 @@
+{
+  "engine": "F2-Macaulay-Characteristic-Collision-Solver",
+  "elapsed_ms": 255.13,
+  "total_words_tested": 150,
+  "total_words_refuted": 150,
+  "all_refuted": true,
+  "scaling_summary_by_T_and_P": [
+    {
+      "transient_T": 0,
+      "period_P": 1,
+      "num_candidate_words": 2,
+      "words_refuted": 2,
+      "min_k_star": 1,
+      "max_k_star": 2,
+      "mean_k_star": 1.5,
+      "min_t_star": 2,
+      "max_t_star": 2,
+      "max_periods_elapsed_m": 2.0
+    },
+    {
+      "transient_T": 0,
+      "period_P": 2,
+      "num_candidate_words": 4,
+      "words_refuted": 4,
+      "min_k_star": 1,
+      "max_k_star": 2,
+      "mean_k_star": 1.5,
+      "min_t_star": 1,
+      "max_t_star": 2,
+      "max_periods_elapsed_m": 1.0
+    },
+    {
+      "transient_T": 0,
+      "period_P": 3,
+      "num_candidate_words": 8,
+      "words_refuted": 8,
+      "min_k_star": 1,
+      "max_k_star": 2,
+      "mean_k_star": 1.5,
+      "min_t_star": 1,
+      "max_t_star": 5,
+      "max_periods_elapsed_m": 1.667
+    },
+    {
+      "transient_T": 0,
+      "period_P": 4,
+      "num_candidate_words": 16,
+      "words_refuted": 16,
+      "min_k_star": 1,
+      "max_k_star": 4,
+      "mean_k_star": 1.562,
+      "min_t_star": 1,
+      "max_t_star": 8,
+      "max_periods_elapsed_m": 2.0
+    },
+    {
+      "transient_T": 1,
+      "period_P": 1,
+      "num_candidate_words": 2,
+      "words_refuted": 2,
+      "min_k_star": 1,
+      "max_k_star": 1,
+      "mean_k_star": 1.0,
+      "min_t_star": 1,
+      "max_t_star": 2,
+      "max_periods_elapsed_m": 1.0
+    },
+    {
+      "transient_T": 1,
+      "period_P": 2,
+      "num_candidate_words": 4,
+      "words_refuted": 4,
+      "min_k_star": 1,
+      "max_k_star": 2,
+      "mean_k_star": 1.25,
+      "min_t_star": 1,
+      "max_t_star": 4,
+      "max_periods_elapsed_m": 1.5
+    },
+    {
+      "transient_T": 1,
+      "period_P": 3,
+      "num_candidate_words": 8,
+      "words_refuted": 8,
+      "min_k_star": 1,
+      "max_k_star": 4,
+      "mean_k_star": 1.5,
+      "min_t_star": 1,
+      "max_t_star": 8,
+      "max_periods_elapsed_m": 2.333
+    },
+    {
+      "transient_T": 1,
+      "period_P": 4,
+      "num_candidate_words": 16,
+      "words_refuted": 16,
+      "min_k_star": 1,
+      "max_k_star": 7,
+      "mean_k_star": 1.688,
+      "min_t_star": 1,
+      "max_t_star": 14,
+      "max_periods_elapsed_m": 3.25
+    },
+    {
+      "transient_T": 2,
+      "period_P": 1,
+      "num_candidate_words": 2,
+      "words_refuted": 2,
+      "min_k_star": 1,
+      "max_k_star": 5,
+      "mean_k_star": 3.0,
+      "min_t_star": 2,
+      "max_t_star": 8,
+      "max_periods_elapsed_m": 6.0
+    },
+    {
+      "transient_T": 2,
+      "period_P": 2,
+      "num_candidate_words": 4,
+      "words_refuted": 4,
+      "min_k_star": 1,
+      "max_k_star": 5,
+      "mean_k_star": 2.25,
+      "min_t_star": 2,
+      "max_t_star": 8,
+      "max_periods_elapsed_m": 3.0
+    },
+    {
+      "transient_T": 2,
+      "period_P": 3,
+      "num_candidate_words": 8,
+      "words_refuted": 8,
+      "min_k_star": 1,
+      "max_k_star": 5,
+      "mean_k_star": 2.125,
+      "min_t_star": 2,
+      "max_t_star": 8,
+      "max_periods_elapsed_m": 2.0
+    },
+    {
+      "transient_T": 2,
+      "period_P": 4,
+      "num_candidate_words": 16,
+      "words_refuted": 16,
+      "min_k_star": 1,
+      "max_k_star": 7,
+      "mean_k_star": 2.25,
+      "min_t_star": 2,
+      "max_t_star": 14,
+      "max_periods_elapsed_m": 3.0
+    },
+    {
+      "transient_T": 3,
+      "period_P": 1,
+      "num_candidate_words": 2,
+      "words_refuted": 2,
+      "min_k_star": 3,
+      "max_k_star": 5,
+      "mean_k_star": 4.0,
+      "min_t_star": 6,
+      "max_t_star": 8,
+      "max_periods_elapsed_m": 5.0
+    },
+    {
+      "transient_T": 3,
+      "period_P": 2,
+      "num_candidate_words": 4,
+      "words_refuted": 4,
+      "min_k_star": 2,
+      "max_k_star": 5,
+      "mean_k_star": 3.5,
+      "min_t_star": 4,
+      "max_t_star": 9,
+      "max_periods_elapsed_m": 3.0
+    },
+    {
+      "transient_T": 3,
+      "period_P": 3,
+      "num_candidate_words": 8,
+      "words_refuted": 8,
+      "min_k_star": 2,
+      "max_k_star": 5,
+      "mean_k_star": 3.0,
+      "min_t_star": 4,
+      "max_t_star": 9,
+      "max_periods_elapsed_m": 2.0
+    },
+    {
+      "transient_T": 3,
+      "period_P": 4,
+      "num_candidate_words": 16,
+      "words_refuted": 16,
+      "min_k_star": 2,
+      "max_k_star": 7,
+      "mean_k_star": 3.312,
+      "min_t_star": 4,
+      "max_t_star": 15,
+      "max_periods_elapsed_m": 3.0
+    },
+    {
+      "transient_T": 4,
+      "period_P": 1,
+      "num_candidate_words": 2,
+      "words_refuted": 2,
+      "min_k_star": 2,
+      "max_k_star": 3,
+      "mean_k_star": 2.5,
+      "min_t_star": 4,
+      "max_t_star": 6,
+      "max_periods_elapsed_m": 2.0
+    },
+    {
+      "transient_T": 4,
+      "period_P": 2,
+      "num_candidate_words": 4,
+      "words_refuted": 4,
+      "min_k_star": 2,
+      "max_k_star": 3,
+      "mean_k_star": 2.25,
+      "min_t_star": 4,
+      "max_t_star": 6,
+      "max_periods_elapsed_m": 1.0
+    },
+    {
+      "transient_T": 4,
+      "period_P": 3,
+      "num_candidate_words": 8,
+      "words_refuted": 8,
+      "min_k_star": 2,
+      "max_k_star": 4,
+      "mean_k_star": 2.375,
+      "min_t_star": 4,
+      "max_t_star": 8,
+      "max_periods_elapsed_m": 1.333
+    },
+    {
+      "transient_T": 4,
+      "period_P": 4,
+      "num_candidate_words": 16,
+      "words_refuted": 16,
+      "min_k_star": 2,
+      "max_k_star": 7,
+      "mean_k_star": 2.562,
+      "min_t_star": 4,
+      "max_t_star": 14,
+      "max_periods_elapsed_m": 2.5
+    }
+  ],
+  "word_certificates": [
+    {
+      "transient_T": 0,
+      "period_P": 1,
+      "candidate_word": "0",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 2.0,
+      "reason": "RoucheCapelliSyzygyAtRow_3",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): r0 == 0",
+        "Wavefront(t=1, i=-1 | t_center=2): r1 == 1",
+        "Vacuum(t=0, i=-2 | t_center=2): r0 + r1 == 0"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 1,
+      "candidate_word": "1",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 2.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 2,
+      "candidate_word": "00",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 1.0,
+      "reason": "RoucheCapelliSyzygyAtRow_3",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): r0 == 0",
+        "Wavefront(t=1, i=-1 | t_center=2): r1 == 1",
+        "Vacuum(t=0, i=-2 | t_center=2): r0 + r1 == 0"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 2,
+      "candidate_word": "01",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 1.0,
+      "reason": "RoucheCapelliSyzygyAtRow_10",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 + r0 == 0",
+        "Vacuum(t=0, i=-2 | t_center=2): r0 == 0"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 2,
+      "candidate_word": "10",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 1,
+      "periods_elapsed_past_T": 0.5,
+      "reason": "Direct1MaskConstantCollisionAtRow_0",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 == 0"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 2,
+      "candidate_word": "11",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 1.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 3,
+      "candidate_word": "000",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.667,
+      "reason": "RoucheCapelliSyzygyAtRow_3",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): r0 == 0",
+        "Wavefront(t=1, i=-1 | t_center=2): r1 == 1",
+        "Vacuum(t=0, i=-2 | t_center=2): r0 + r1 == 0"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 3,
+      "candidate_word": "001",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.667,
+      "reason": "RoucheCapelliSyzygyAtRow_8",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): r0 == 0",
+        "Wavefront(t=1, i=-1 | t_center=2): 1 + r1 == 1",
+        "Vacuum(t=0, i=-2 | t_center=2): 1 + r0 + r1 == 0"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 3,
+      "candidate_word": "010",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.667,
+      "reason": "RoucheCapelliSyzygyAtRow_8",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 + r0 == 0",
+        "Vacuum(t=0, i=-2 | t_center=2): r0 == 0"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 3,
+      "candidate_word": "011",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.667,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 3,
+      "candidate_word": "100",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 1,
+      "periods_elapsed_past_T": 0.333,
+      "reason": "Direct1MaskConstantCollisionAtRow_0",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 == 0"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 3,
+      "candidate_word": "101",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 1,
+      "periods_elapsed_past_T": 0.333,
+      "reason": "Direct1MaskConstantCollisionAtRow_0",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 == 0"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 3,
+      "candidate_word": "110",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 5,
+      "periods_elapsed_past_T": 1.667,
+      "reason": "Direct1MaskConstantCollisionAtRow_16",
+      "contradiction_chain": [
+        "InteriorDiag1(t=3, i=-2 | t_center=5): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 3,
+      "candidate_word": "111",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.667,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 4,
+      "candidate_word": "0000",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.5,
+      "reason": "RoucheCapelliSyzygyAtRow_3",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): r0 == 0",
+        "Wavefront(t=1, i=-1 | t_center=2): r1 == 1",
+        "Vacuum(t=0, i=-2 | t_center=2): r0 + r1 == 0"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 4,
+      "candidate_word": "0001",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.5,
+      "reason": "RoucheCapelliSyzygyAtRow_7",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): r0 == 0",
+        "Wavefront(t=1, i=-1 | t_center=2): r1 == 1",
+        "Vacuum(t=0, i=-2 | t_center=2): r0 + r1 == 0"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 4,
+      "candidate_word": "0010",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.5,
+      "reason": "RoucheCapelliSyzygyAtRow_7",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): r0 == 0",
+        "Wavefront(t=1, i=-1 | t_center=2): 1 + r1 == 1",
+        "Vacuum(t=0, i=-2 | t_center=2): 1 + r0 + r1 == 0"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 4,
+      "candidate_word": "0011",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 3,
+      "periods_elapsed_past_T": 0.75,
+      "reason": "Direct1MaskConstantCollisionAtRow_2",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 4,
+      "candidate_word": "0100",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.5,
+      "reason": "RoucheCapelliSyzygyAtRow_7",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 + r0 == 0",
+        "Vacuum(t=0, i=-2 | t_center=2): r0 == 0"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 4,
+      "candidate_word": "0101",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.5,
+      "reason": "RoucheCapelliSyzygyAtRow_11",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 + r0 == 0",
+        "Vacuum(t=0, i=-2 | t_center=2): r0 == 0"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 4,
+      "candidate_word": "0110",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.5,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 4,
+      "candidate_word": "0111",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.5,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 4,
+      "candidate_word": "1000",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 1,
+      "periods_elapsed_past_T": 0.25,
+      "reason": "Direct1MaskConstantCollisionAtRow_0",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 == 0"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 4,
+      "candidate_word": "1001",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 1,
+      "periods_elapsed_past_T": 0.25,
+      "reason": "Direct1MaskConstantCollisionAtRow_0",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 == 0"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 4,
+      "candidate_word": "1010",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 1,
+      "periods_elapsed_past_T": 0.25,
+      "reason": "Direct1MaskConstantCollisionAtRow_0",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 == 0"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 4,
+      "candidate_word": "1011",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 1,
+      "periods_elapsed_past_T": 0.25,
+      "reason": "Direct1MaskConstantCollisionAtRow_0",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 == 0"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 4,
+      "candidate_word": "1100",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 5,
+      "periods_elapsed_past_T": 1.25,
+      "reason": "RoucheCapelliSyzygyAtRow_14",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): 1 + r2 + r3 == 1",
+        "InteriorDiag1(t=3, i=-2 | t_center=5): 1 + r3 == 1"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 4,
+      "candidate_word": "1101",
+      "refuted": true,
+      "minimal_left_depth_k_star": 4,
+      "minimal_time_horizon_t_star": 8,
+      "periods_elapsed_past_T": 2.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_38",
+      "contradiction_chain": [
+        "Wavefront(t=4, i=-4 | t_center=8): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 4,
+      "candidate_word": "1110",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.5,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 0,
+      "period_P": 4,
+      "candidate_word": "1111",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.5,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 1,
+      "candidate_word": "0",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 1,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_0",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 == 0"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 1,
+      "candidate_word": "1",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 1.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 2,
+      "candidate_word": "00",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 1,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_0",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 == 0"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 2,
+      "candidate_word": "01",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 1,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_0",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 == 0"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 2,
+      "candidate_word": "10",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 1.5,
+      "reason": "RoucheCapelliSyzygyAtRow_12",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 2,
+      "candidate_word": "11",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.5,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 3,
+      "candidate_word": "000",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 1,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_0",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 == 0"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 3,
+      "candidate_word": "001",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 1,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_0",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 == 0"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 3,
+      "candidate_word": "010",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 1,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_0",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 == 0"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 3,
+      "candidate_word": "011",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 1,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_0",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 == 0"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 3,
+      "candidate_word": "100",
+      "refuted": true,
+      "minimal_left_depth_k_star": 4,
+      "minimal_time_horizon_t_star": 8,
+      "periods_elapsed_past_T": 2.333,
+      "reason": "Direct1MaskConstantCollisionAtRow_21",
+      "contradiction_chain": [
+        "Wavefront(t=4, i=-4 | t_center=8): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 3,
+      "candidate_word": "101",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 5,
+      "periods_elapsed_past_T": 1.333,
+      "reason": "Direct1MaskConstantCollisionAtRow_15",
+      "contradiction_chain": [
+        "InteriorDiag1(t=3, i=-2 | t_center=5): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 3,
+      "candidate_word": "110",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.333,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 3,
+      "candidate_word": "111",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.333,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 4,
+      "candidate_word": "0000",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 1,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_0",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 == 0"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 4,
+      "candidate_word": "0001",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 1,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_0",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 == 0"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 4,
+      "candidate_word": "0010",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 1,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_0",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 == 0"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 4,
+      "candidate_word": "0011",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 1,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_0",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 == 0"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 4,
+      "candidate_word": "0100",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 1,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_0",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 == 0"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 4,
+      "candidate_word": "0101",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 1,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_0",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 == 0"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 4,
+      "candidate_word": "0110",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 1,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_0",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 == 0"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 4,
+      "candidate_word": "0111",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 1,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_0",
+      "contradiction_chain": [
+        "Vacuum(t=0, i=-1 | t_center=1): 1 == 0"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 4,
+      "candidate_word": "1000",
+      "refuted": true,
+      "minimal_left_depth_k_star": 7,
+      "minimal_time_horizon_t_star": 14,
+      "periods_elapsed_past_T": 3.25,
+      "reason": "RoucheCapelliSyzygyAtRow_15",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): r2 == 1",
+        "InteriorDiag1(t=3, i=-2 | t_center=5): 1 + r3 + r4 == 1",
+        "Vacuum(t=2, i=-3 | t_center=5): 1 + r2 + r4 + r2*r3 == 0",
+        "Wavefront(t=3, i=-3 | t_center=6): 1 + r3*r4 == 1",
+        "Vacuum(t=3, i=-5 | t_center=8): r4 + r7 + r4*r6 + r3*r4*r6 == 0",
+        "Vacuum(t=2, i=-6 | t_center=8): r2 + r6 + r7 + r2*r3 + r2*r4*r6 + r3*r4*r6 == 0",
+        "Vacuum(t=0, i=-7 | t_center=7): r2 + r3 + r4 + r6 + r2*r3*r4 == 0",
+        "Vacuum(t=1, i=-7 | t_center=8): 1 + r2 + r3 + r6 + r7 + r2*r6 + r3*r4 + r3*r6 + r4*r6 + r2*r3*r4 + r2*r4*r6 == 0",
+        "Wavefront(t=7, i=-7 | t_center=14): r11 + r11*r12 + r7*r8*r10*r12 == 1"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 4,
+      "candidate_word": "1001",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 5,
+      "periods_elapsed_past_T": 1.0,
+      "reason": "RoucheCapelliSyzygyAtRow_13",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): 1 + r2 + r3 == 1",
+        "InteriorDiag1(t=3, i=-2 | t_center=5): 1 + r3 == 1"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 4,
+      "candidate_word": "1010",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.75,
+      "reason": "RoucheCapelliSyzygyAtRow_13",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 4,
+      "candidate_word": "1011",
+      "refuted": true,
+      "minimal_left_depth_k_star": 4,
+      "minimal_time_horizon_t_star": 8,
+      "periods_elapsed_past_T": 1.75,
+      "reason": "Direct1MaskConstantCollisionAtRow_36",
+      "contradiction_chain": [
+        "Wavefront(t=4, i=-4 | t_center=8): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 4,
+      "candidate_word": "1100",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.25,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 4,
+      "candidate_word": "1101",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.25,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 4,
+      "candidate_word": "1110",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.25,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 1,
+      "period_P": 4,
+      "candidate_word": "1111",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.25,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 1,
+      "candidate_word": "0",
+      "refuted": true,
+      "minimal_left_depth_k_star": 5,
+      "minimal_time_horizon_t_star": 8,
+      "periods_elapsed_past_T": 6.0,
+      "reason": "BooleanMacaulaySyzygyAtRow_12",
+      "contradiction_chain": [
+        "InteriorDiag1(t=3, i=-2 | t_center=5): r3 + r4 == 1",
+        "InteriorDiag1(t=4, i=-3 | t_center=7): r4 + r6 + r4*r5 == 1",
+        "Vacuum(t=2, i=-4 | t_center=6): r2 + r4 + r5 + r2*r4 == 0",
+        "Vacuum(t=3, i=-4 | t_center=7): r3 + r5 + r6 + r3*r5 == 0",
+        "Wavefront(t=4, i=-4 | t_center=8): r4 + r6 + r7 + r4*r6 == 1",
+        "Vacuum(t=2, i=-5 | t_center=7): r2 + r3 + r4 + r6 + r2*r4 + r2*r5 + r3*r5 + r4*r5 + r2*r3*r5 == 0",
+        "Vacuum(t=3, i=-5 | t_center=8): r3 + r4 + r5 + r7 + r3*r5 + r3*r6 + r4*r6 + r5*r6 + r3*r4*r6 == 0"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 1,
+      "candidate_word": "1",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 2,
+      "candidate_word": "00",
+      "refuted": true,
+      "minimal_left_depth_k_star": 5,
+      "minimal_time_horizon_t_star": 8,
+      "periods_elapsed_past_T": 3.0,
+      "reason": "BooleanMacaulaySyzygyAtRow_12",
+      "contradiction_chain": [
+        "InteriorDiag1(t=3, i=-2 | t_center=5): r3 + r4 == 1",
+        "InteriorDiag1(t=4, i=-3 | t_center=7): r4 + r6 + r4*r5 == 1",
+        "Vacuum(t=2, i=-4 | t_center=6): r2 + r4 + r5 + r2*r4 == 0",
+        "Vacuum(t=3, i=-4 | t_center=7): r3 + r5 + r6 + r3*r5 == 0",
+        "Wavefront(t=4, i=-4 | t_center=8): r4 + r6 + r7 + r4*r6 == 1",
+        "Vacuum(t=2, i=-5 | t_center=7): r2 + r3 + r4 + r6 + r2*r4 + r2*r5 + r3*r5 + r4*r5 + r2*r3*r5 == 0",
+        "Vacuum(t=3, i=-5 | t_center=8): r3 + r4 + r5 + r7 + r3*r5 + r3*r6 + r4*r6 + r5*r6 + r3*r4*r6 == 0"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 2,
+      "candidate_word": "01",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 1.0,
+      "reason": "RoucheCapelliSyzygyAtRow_12",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 2,
+      "candidate_word": "10",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 2,
+      "candidate_word": "11",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 3,
+      "candidate_word": "000",
+      "refuted": true,
+      "minimal_left_depth_k_star": 5,
+      "minimal_time_horizon_t_star": 8,
+      "periods_elapsed_past_T": 2.0,
+      "reason": "BooleanMacaulaySyzygyAtRow_12",
+      "contradiction_chain": [
+        "InteriorDiag1(t=3, i=-2 | t_center=5): r3 + r4 == 1",
+        "InteriorDiag1(t=4, i=-3 | t_center=7): r4 + r6 + r4*r5 == 1",
+        "Vacuum(t=2, i=-4 | t_center=6): r2 + r4 + r5 + r2*r4 == 0",
+        "Vacuum(t=3, i=-4 | t_center=7): r3 + r5 + r6 + r3*r5 == 0",
+        "Wavefront(t=4, i=-4 | t_center=8): r4 + r6 + r7 + r4*r6 == 1",
+        "Vacuum(t=2, i=-5 | t_center=7): r2 + r3 + r4 + r6 + r2*r4 + r2*r5 + r3*r5 + r4*r5 + r2*r3*r5 == 0",
+        "Vacuum(t=3, i=-5 | t_center=8): r3 + r4 + r5 + r7 + r3*r5 + r3*r6 + r4*r6 + r5*r6 + r3*r4*r6 == 0"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 3,
+      "candidate_word": "001",
+      "refuted": true,
+      "minimal_left_depth_k_star": 4,
+      "minimal_time_horizon_t_star": 8,
+      "periods_elapsed_past_T": 2.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_21",
+      "contradiction_chain": [
+        "Wavefront(t=4, i=-4 | t_center=8): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 3,
+      "candidate_word": "010",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.667,
+      "reason": "RoucheCapelliSyzygyAtRow_10",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 3,
+      "candidate_word": "011",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 5,
+      "periods_elapsed_past_T": 1.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_16",
+      "contradiction_chain": [
+        "InteriorDiag1(t=3, i=-2 | t_center=5): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 3,
+      "candidate_word": "100",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 3,
+      "candidate_word": "101",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 3,
+      "candidate_word": "110",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 3,
+      "candidate_word": "111",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 4,
+      "candidate_word": "0000",
+      "refuted": true,
+      "minimal_left_depth_k_star": 5,
+      "minimal_time_horizon_t_star": 8,
+      "periods_elapsed_past_T": 1.5,
+      "reason": "BooleanMacaulaySyzygyAtRow_12",
+      "contradiction_chain": [
+        "InteriorDiag1(t=3, i=-2 | t_center=5): r3 + r4 == 1",
+        "InteriorDiag1(t=4, i=-3 | t_center=7): r4 + r6 + r4*r5 == 1",
+        "Vacuum(t=2, i=-4 | t_center=6): r2 + r4 + r5 + r2*r4 == 0",
+        "Vacuum(t=3, i=-4 | t_center=7): r3 + r5 + r6 + r3*r5 == 0",
+        "Wavefront(t=4, i=-4 | t_center=8): r4 + r6 + r7 + r4*r6 == 1",
+        "Vacuum(t=2, i=-5 | t_center=7): r2 + r3 + r4 + r6 + r2*r4 + r2*r5 + r3*r5 + r4*r5 + r2*r3*r5 == 0",
+        "Vacuum(t=3, i=-5 | t_center=8): r3 + r4 + r5 + r7 + r3*r5 + r3*r6 + r4*r6 + r5*r6 + r3*r4*r6 == 0"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 4,
+      "candidate_word": "0001",
+      "refuted": true,
+      "minimal_left_depth_k_star": 7,
+      "minimal_time_horizon_t_star": 14,
+      "periods_elapsed_past_T": 3.0,
+      "reason": "RoucheCapelliSyzygyAtRow_15",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): r2 == 1",
+        "InteriorDiag1(t=3, i=-2 | t_center=5): 1 + r3 + r4 == 1",
+        "Vacuum(t=2, i=-3 | t_center=5): 1 + r2 + r4 + r2*r3 == 0",
+        "Wavefront(t=3, i=-3 | t_center=6): 1 + r3*r4 == 1",
+        "Vacuum(t=3, i=-5 | t_center=8): r4 + r7 + r4*r6 + r3*r4*r6 == 0",
+        "Vacuum(t=2, i=-6 | t_center=8): r2 + r6 + r7 + r2*r3 + r2*r4*r6 + r3*r4*r6 == 0",
+        "Vacuum(t=0, i=-7 | t_center=7): r2 + r3 + r4 + r6 + r2*r3*r4 == 0",
+        "Vacuum(t=1, i=-7 | t_center=8): 1 + r2 + r3 + r6 + r7 + r2*r6 + r3*r4 + r3*r6 + r4*r6 + r2*r3*r4 + r2*r4*r6 == 0",
+        "Wavefront(t=7, i=-7 | t_center=14): r11 + r11*r12 + r7*r8*r10*r12 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 4,
+      "candidate_word": "0010",
+      "refuted": true,
+      "minimal_left_depth_k_star": 4,
+      "minimal_time_horizon_t_star": 9,
+      "periods_elapsed_past_T": 1.75,
+      "reason": "RoucheCapelliSyzygyAtRow_7",
+      "contradiction_chain": [
+        "Wavefront(t=3, i=-3 | t_center=6): r5 == 1",
+        "InteriorDiag1(t=5, i=-4 | t_center=9): r7 + r5*r7 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 4,
+      "candidate_word": "0011",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 5,
+      "periods_elapsed_past_T": 0.75,
+      "reason": "RoucheCapelliSyzygyAtRow_14",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): 1 + r2 + r3 == 1",
+        "InteriorDiag1(t=3, i=-2 | t_center=5): 1 + r3 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 4,
+      "candidate_word": "0100",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.5,
+      "reason": "RoucheCapelliSyzygyAtRow_9",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 4,
+      "candidate_word": "0101",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.5,
+      "reason": "RoucheCapelliSyzygyAtRow_13",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 4,
+      "candidate_word": "0110",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 5,
+      "periods_elapsed_past_T": 0.75,
+      "reason": "Direct1MaskConstantCollisionAtRow_14",
+      "contradiction_chain": [
+        "InteriorDiag1(t=3, i=-2 | t_center=5): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 4,
+      "candidate_word": "0111",
+      "refuted": true,
+      "minimal_left_depth_k_star": 4,
+      "minimal_time_horizon_t_star": 8,
+      "periods_elapsed_past_T": 1.5,
+      "reason": "Direct1MaskConstantCollisionAtRow_40",
+      "contradiction_chain": [
+        "Wavefront(t=4, i=-4 | t_center=8): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 4,
+      "candidate_word": "1000",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 4,
+      "candidate_word": "1001",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 4,
+      "candidate_word": "1010",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 4,
+      "candidate_word": "1011",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 4,
+      "candidate_word": "1100",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 4,
+      "candidate_word": "1101",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 4,
+      "candidate_word": "1110",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 2,
+      "period_P": 4,
+      "candidate_word": "1111",
+      "refuted": true,
+      "minimal_left_depth_k_star": 1,
+      "minimal_time_horizon_t_star": 2,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_1",
+      "contradiction_chain": [
+        "Wavefront(t=1, i=-1 | t_center=2): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 1,
+      "candidate_word": "0",
+      "refuted": true,
+      "minimal_left_depth_k_star": 5,
+      "minimal_time_horizon_t_star": 8,
+      "periods_elapsed_past_T": 5.0,
+      "reason": "BooleanMacaulaySyzygyAtRow_12",
+      "contradiction_chain": [
+        "InteriorDiag1(t=3, i=-2 | t_center=5): r3 + r4 == 1",
+        "InteriorDiag1(t=4, i=-3 | t_center=7): r4 + r6 + r4*r5 == 1",
+        "Vacuum(t=2, i=-4 | t_center=6): r2 + r4 + r5 + r2*r4 == 0",
+        "Vacuum(t=3, i=-4 | t_center=7): r3 + r5 + r6 + r3*r5 == 0",
+        "Wavefront(t=4, i=-4 | t_center=8): r4 + r6 + r7 + r4*r6 == 1",
+        "Vacuum(t=2, i=-5 | t_center=7): r2 + r3 + r4 + r6 + r2*r4 + r2*r5 + r3*r5 + r4*r5 + r2*r3*r5 == 0",
+        "Vacuum(t=3, i=-5 | t_center=8): r3 + r4 + r5 + r7 + r3*r5 + r3*r6 + r4*r6 + r5*r6 + r3*r4*r6 == 0"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 1,
+      "candidate_word": "1",
+      "refuted": true,
+      "minimal_left_depth_k_star": 3,
+      "minimal_time_horizon_t_star": 6,
+      "periods_elapsed_past_T": 3.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_33",
+      "contradiction_chain": [
+        "Wavefront(t=3, i=-3 | t_center=6): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 2,
+      "candidate_word": "00",
+      "refuted": true,
+      "minimal_left_depth_k_star": 5,
+      "minimal_time_horizon_t_star": 8,
+      "periods_elapsed_past_T": 2.5,
+      "reason": "BooleanMacaulaySyzygyAtRow_12",
+      "contradiction_chain": [
+        "InteriorDiag1(t=3, i=-2 | t_center=5): r3 + r4 == 1",
+        "InteriorDiag1(t=4, i=-3 | t_center=7): r4 + r6 + r4*r5 == 1",
+        "Vacuum(t=2, i=-4 | t_center=6): r2 + r4 + r5 + r2*r4 == 0",
+        "Vacuum(t=3, i=-4 | t_center=7): r3 + r5 + r6 + r3*r5 == 0",
+        "Wavefront(t=4, i=-4 | t_center=8): r4 + r6 + r7 + r4*r6 == 1",
+        "Vacuum(t=2, i=-5 | t_center=7): r2 + r3 + r4 + r6 + r2*r4 + r2*r5 + r3*r5 + r4*r5 + r2*r3*r5 == 0",
+        "Vacuum(t=3, i=-5 | t_center=8): r3 + r4 + r5 + r7 + r3*r5 + r3*r6 + r4*r6 + r5*r6 + r3*r4*r6 == 0"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 2,
+      "candidate_word": "01",
+      "refuted": true,
+      "minimal_left_depth_k_star": 4,
+      "minimal_time_horizon_t_star": 9,
+      "periods_elapsed_past_T": 3.0,
+      "reason": "BooleanMacaulaySyzygyAtRow_6",
+      "contradiction_chain": [
+        "Wavefront(t=3, i=-3 | t_center=6): 1 + r5 == 1",
+        "InteriorDiag1(t=5, i=-4 | t_center=9): r5*r7 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 2,
+      "candidate_word": "10",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.5,
+      "reason": "RoucheCapelliSyzygyAtRow_12",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 2,
+      "candidate_word": "11",
+      "refuted": true,
+      "minimal_left_depth_k_star": 3,
+      "minimal_time_horizon_t_star": 6,
+      "periods_elapsed_past_T": 1.5,
+      "reason": "Direct1MaskConstantCollisionAtRow_35",
+      "contradiction_chain": [
+        "Wavefront(t=3, i=-3 | t_center=6): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 3,
+      "candidate_word": "000",
+      "refuted": true,
+      "minimal_left_depth_k_star": 5,
+      "minimal_time_horizon_t_star": 8,
+      "periods_elapsed_past_T": 1.667,
+      "reason": "BooleanMacaulaySyzygyAtRow_12",
+      "contradiction_chain": [
+        "InteriorDiag1(t=3, i=-2 | t_center=5): r3 + r4 == 1",
+        "InteriorDiag1(t=4, i=-3 | t_center=7): r4 + r6 + r4*r5 == 1",
+        "Vacuum(t=2, i=-4 | t_center=6): r2 + r4 + r5 + r2*r4 == 0",
+        "Vacuum(t=3, i=-4 | t_center=7): r3 + r5 + r6 + r3*r5 == 0",
+        "Wavefront(t=4, i=-4 | t_center=8): r4 + r6 + r7 + r4*r6 == 1",
+        "Vacuum(t=2, i=-5 | t_center=7): r2 + r3 + r4 + r6 + r2*r4 + r2*r5 + r3*r5 + r4*r5 + r2*r3*r5 == 0",
+        "Vacuum(t=3, i=-5 | t_center=8): r3 + r4 + r5 + r7 + r3*r5 + r3*r6 + r4*r6 + r5*r6 + r3*r4*r6 == 0"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 3,
+      "candidate_word": "001",
+      "refuted": true,
+      "minimal_left_depth_k_star": 4,
+      "minimal_time_horizon_t_star": 9,
+      "periods_elapsed_past_T": 2.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_21",
+      "contradiction_chain": [
+        "InteriorDiag1(t=5, i=-4 | t_center=9): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 3,
+      "candidate_word": "010",
+      "refuted": true,
+      "minimal_left_depth_k_star": 4,
+      "minimal_time_horizon_t_star": 8,
+      "periods_elapsed_past_T": 1.667,
+      "reason": "Direct1MaskConstantCollisionAtRow_21",
+      "contradiction_chain": [
+        "Wavefront(t=4, i=-4 | t_center=8): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 3,
+      "candidate_word": "011",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 5,
+      "periods_elapsed_past_T": 0.667,
+      "reason": "RoucheCapelliSyzygyAtRow_15",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): 1 + r2 + r3 == 1",
+        "InteriorDiag1(t=3, i=-2 | t_center=5): 1 + r3 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 3,
+      "candidate_word": "100",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.333,
+      "reason": "RoucheCapelliSyzygyAtRow_10",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 3,
+      "candidate_word": "101",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.333,
+      "reason": "RoucheCapelliSyzygyAtRow_14",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 3,
+      "candidate_word": "110",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 5,
+      "periods_elapsed_past_T": 0.667,
+      "reason": "Direct1MaskConstantCollisionAtRow_16",
+      "contradiction_chain": [
+        "InteriorDiag1(t=3, i=-2 | t_center=5): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 3,
+      "candidate_word": "111",
+      "refuted": true,
+      "minimal_left_depth_k_star": 3,
+      "minimal_time_horizon_t_star": 6,
+      "periods_elapsed_past_T": 1.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_37",
+      "contradiction_chain": [
+        "Wavefront(t=3, i=-3 | t_center=6): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 4,
+      "candidate_word": "0000",
+      "refuted": true,
+      "minimal_left_depth_k_star": 5,
+      "minimal_time_horizon_t_star": 8,
+      "periods_elapsed_past_T": 1.25,
+      "reason": "BooleanMacaulaySyzygyAtRow_12",
+      "contradiction_chain": [
+        "InteriorDiag1(t=3, i=-2 | t_center=5): r3 + r4 == 1",
+        "InteriorDiag1(t=4, i=-3 | t_center=7): r4 + r6 + r4*r5 == 1",
+        "Vacuum(t=2, i=-4 | t_center=6): r2 + r4 + r5 + r2*r4 == 0",
+        "Vacuum(t=3, i=-4 | t_center=7): r3 + r5 + r6 + r3*r5 == 0",
+        "Wavefront(t=4, i=-4 | t_center=8): r4 + r6 + r7 + r4*r6 == 1",
+        "Vacuum(t=2, i=-5 | t_center=7): r2 + r3 + r4 + r6 + r2*r4 + r2*r5 + r3*r5 + r4*r5 + r2*r3*r5 == 0",
+        "Vacuum(t=3, i=-5 | t_center=8): r3 + r4 + r5 + r7 + r3*r5 + r3*r6 + r4*r6 + r5*r6 + r3*r4*r6 == 0"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 4,
+      "candidate_word": "0001",
+      "refuted": true,
+      "minimal_left_depth_k_star": 7,
+      "minimal_time_horizon_t_star": 15,
+      "periods_elapsed_past_T": 3.0,
+      "reason": "RoucheCapelliSyzygyAtRow_15",
+      "contradiction_chain": [
+        "InteriorDiag1(t=5, i=-4 | t_center=9): 1 + r5 + r8 + r5*r7 == 1",
+        "Wavefront(t=5, i=-5 | t_center=10): 1 + r5 + r8 + r9 + r5*r7 + r7*r8 == 1",
+        "Wavefront(t=6, i=-6 | t_center=12): 1 + r8 + r11 + r7*r8 + r8*r9 == 1",
+        "InteriorDiag1(t=7, i=-6 | t_center=13): r7 + r11 + r12 + r7*r8 + r7*r9*r11 + r8*r9*r11 == 1",
+        "Vacuum(t=6, i=-7 | t_center=13): 1 + r7 + r8 + r11 + r12 + r7*r11 + r8*r9 + r8*r11 + r9*r11 + r7*r8*r9 + r7*r9*r11 == 0",
+        "Wavefront(t=7, i=-7 | t_center=14): r7 + r9 + r13 + r7*r8 + r7*r12 + r9*r11 + r11*r12 + r7*r8*r9 + r7*r8*r12 + r7*r9*r11 + r7*r9*r12 + r8*r9*r11 == 1",
+        "InteriorDiag1(t=8, i=-7 | t_center=15): r12 + r12*r13 + r8*r9*r11*r13 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 4,
+      "candidate_word": "0010",
+      "refuted": true,
+      "minimal_left_depth_k_star": 7,
+      "minimal_time_horizon_t_star": 14,
+      "periods_elapsed_past_T": 2.75,
+      "reason": "RoucheCapelliSyzygyAtRow_15",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): r2 == 1",
+        "InteriorDiag1(t=3, i=-2 | t_center=5): 1 + r3 + r4 == 1",
+        "Vacuum(t=2, i=-3 | t_center=5): 1 + r2 + r4 + r2*r3 == 0",
+        "Wavefront(t=3, i=-3 | t_center=6): 1 + r3*r4 == 1",
+        "Vacuum(t=3, i=-5 | t_center=8): r4 + r7 + r4*r6 + r3*r4*r6 == 0",
+        "Vacuum(t=2, i=-6 | t_center=8): r2 + r6 + r7 + r2*r3 + r2*r4*r6 + r3*r4*r6 == 0",
+        "Vacuum(t=0, i=-7 | t_center=7): r2 + r3 + r4 + r6 + r2*r3*r4 == 0",
+        "Vacuum(t=1, i=-7 | t_center=8): 1 + r2 + r3 + r6 + r7 + r2*r6 + r3*r4 + r3*r6 + r4*r6 + r2*r3*r4 + r2*r4*r6 == 0",
+        "Wavefront(t=7, i=-7 | t_center=14): r11 + r11*r12 + r7*r8*r10*r12 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 4,
+      "candidate_word": "0011",
+      "refuted": true,
+      "minimal_left_depth_k_star": 3,
+      "minimal_time_horizon_t_star": 6,
+      "periods_elapsed_past_T": 0.75,
+      "reason": "BooleanMacaulaySyzygyAtRow_4",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 + r3 == 1",
+        "Wavefront(t=3, i=-3 | t_center=6): r3*r4 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 4,
+      "candidate_word": "0100",
+      "refuted": true,
+      "minimal_left_depth_k_star": 4,
+      "minimal_time_horizon_t_star": 9,
+      "periods_elapsed_past_T": 1.5,
+      "reason": "RoucheCapelliSyzygyAtRow_7",
+      "contradiction_chain": [
+        "Wavefront(t=3, i=-3 | t_center=6): r5 == 1",
+        "InteriorDiag1(t=5, i=-4 | t_center=9): r7 + r5*r7 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 4,
+      "candidate_word": "0101",
+      "refuted": true,
+      "minimal_left_depth_k_star": 4,
+      "minimal_time_horizon_t_star": 9,
+      "periods_elapsed_past_T": 1.5,
+      "reason": "BooleanMacaulaySyzygyAtRow_6",
+      "contradiction_chain": [
+        "Wavefront(t=3, i=-3 | t_center=6): 1 + r5 == 1",
+        "InteriorDiag1(t=5, i=-4 | t_center=9): r5*r7 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 4,
+      "candidate_word": "0110",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 5,
+      "periods_elapsed_past_T": 0.5,
+      "reason": "RoucheCapelliSyzygyAtRow_14",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): 1 + r2 + r3 == 1",
+        "InteriorDiag1(t=3, i=-2 | t_center=5): 1 + r3 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 4,
+      "candidate_word": "0111",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 5,
+      "periods_elapsed_past_T": 0.5,
+      "reason": "RoucheCapelliSyzygyAtRow_17",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): 1 + r2 + r3 == 1",
+        "InteriorDiag1(t=3, i=-2 | t_center=5): 1 + r3 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 4,
+      "candidate_word": "1000",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.25,
+      "reason": "RoucheCapelliSyzygyAtRow_9",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 4,
+      "candidate_word": "1001",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.25,
+      "reason": "RoucheCapelliSyzygyAtRow_12",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 4,
+      "candidate_word": "1010",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.25,
+      "reason": "RoucheCapelliSyzygyAtRow_13",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 4,
+      "candidate_word": "1011",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.25,
+      "reason": "RoucheCapelliSyzygyAtRow_16",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 4,
+      "candidate_word": "1100",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 5,
+      "periods_elapsed_past_T": 0.5,
+      "reason": "Direct1MaskConstantCollisionAtRow_14",
+      "contradiction_chain": [
+        "InteriorDiag1(t=3, i=-2 | t_center=5): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 4,
+      "candidate_word": "1101",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 5,
+      "periods_elapsed_past_T": 0.5,
+      "reason": "Direct1MaskConstantCollisionAtRow_17",
+      "contradiction_chain": [
+        "InteriorDiag1(t=3, i=-2 | t_center=5): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 4,
+      "candidate_word": "1110",
+      "refuted": true,
+      "minimal_left_depth_k_star": 4,
+      "minimal_time_horizon_t_star": 8,
+      "periods_elapsed_past_T": 1.25,
+      "reason": "Direct1MaskConstantCollisionAtRow_40",
+      "contradiction_chain": [
+        "Wavefront(t=4, i=-4 | t_center=8): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 3,
+      "period_P": 4,
+      "candidate_word": "1111",
+      "refuted": true,
+      "minimal_left_depth_k_star": 3,
+      "minimal_time_horizon_t_star": 6,
+      "periods_elapsed_past_T": 0.75,
+      "reason": "Direct1MaskConstantCollisionAtRow_39",
+      "contradiction_chain": [
+        "Wavefront(t=3, i=-3 | t_center=6): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 1,
+      "candidate_word": "0",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "RoucheCapelliSyzygyAtRow_5",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 1,
+      "candidate_word": "1",
+      "refuted": true,
+      "minimal_left_depth_k_star": 3,
+      "minimal_time_horizon_t_star": 6,
+      "periods_elapsed_past_T": 2.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_35",
+      "contradiction_chain": [
+        "Wavefront(t=3, i=-3 | t_center=6): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 2,
+      "candidate_word": "00",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "RoucheCapelliSyzygyAtRow_5",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 2,
+      "candidate_word": "01",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "RoucheCapelliSyzygyAtRow_12",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 2,
+      "candidate_word": "10",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 5,
+      "periods_elapsed_past_T": 0.5,
+      "reason": "Direct1MaskConstantCollisionAtRow_13",
+      "contradiction_chain": [
+        "InteriorDiag1(t=3, i=-2 | t_center=5): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 2,
+      "candidate_word": "11",
+      "refuted": true,
+      "minimal_left_depth_k_star": 3,
+      "minimal_time_horizon_t_star": 6,
+      "periods_elapsed_past_T": 1.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_37",
+      "contradiction_chain": [
+        "Wavefront(t=3, i=-3 | t_center=6): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 3,
+      "candidate_word": "000",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "RoucheCapelliSyzygyAtRow_5",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 3,
+      "candidate_word": "001",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "RoucheCapelliSyzygyAtRow_10",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 3,
+      "candidate_word": "010",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "RoucheCapelliSyzygyAtRow_10",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 3,
+      "candidate_word": "011",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "RoucheCapelliSyzygyAtRow_15",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 3,
+      "candidate_word": "100",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 5,
+      "periods_elapsed_past_T": 0.333,
+      "reason": "Direct1MaskConstantCollisionAtRow_11",
+      "contradiction_chain": [
+        "InteriorDiag1(t=3, i=-2 | t_center=5): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 3,
+      "candidate_word": "101",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 5,
+      "periods_elapsed_past_T": 0.333,
+      "reason": "Direct1MaskConstantCollisionAtRow_16",
+      "contradiction_chain": [
+        "InteriorDiag1(t=3, i=-2 | t_center=5): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 3,
+      "candidate_word": "110",
+      "refuted": true,
+      "minimal_left_depth_k_star": 4,
+      "minimal_time_horizon_t_star": 8,
+      "periods_elapsed_past_T": 1.333,
+      "reason": "Direct1MaskConstantCollisionAtRow_31",
+      "contradiction_chain": [
+        "Wavefront(t=4, i=-4 | t_center=8): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 3,
+      "candidate_word": "111",
+      "refuted": true,
+      "minimal_left_depth_k_star": 3,
+      "minimal_time_horizon_t_star": 6,
+      "periods_elapsed_past_T": 0.667,
+      "reason": "Direct1MaskConstantCollisionAtRow_39",
+      "contradiction_chain": [
+        "Wavefront(t=3, i=-3 | t_center=6): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 4,
+      "candidate_word": "0000",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "RoucheCapelliSyzygyAtRow_5",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 4,
+      "candidate_word": "0001",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "RoucheCapelliSyzygyAtRow_9",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 4,
+      "candidate_word": "0010",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "RoucheCapelliSyzygyAtRow_9",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 4,
+      "candidate_word": "0011",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "RoucheCapelliSyzygyAtRow_13",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 4,
+      "candidate_word": "0100",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "RoucheCapelliSyzygyAtRow_9",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 4,
+      "candidate_word": "0101",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "RoucheCapelliSyzygyAtRow_13",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 4,
+      "candidate_word": "0110",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "RoucheCapelliSyzygyAtRow_13",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 4,
+      "candidate_word": "0111",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 4,
+      "periods_elapsed_past_T": 0.0,
+      "reason": "RoucheCapelliSyzygyAtRow_17",
+      "contradiction_chain": [
+        "InteriorDiag1(t=2, i=-1 | t_center=3): 1 + r2 == 1",
+        "Wavefront(t=2, i=-2 | t_center=4): r2 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 4,
+      "candidate_word": "1000",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 5,
+      "periods_elapsed_past_T": 0.25,
+      "reason": "Direct1MaskConstantCollisionAtRow_10",
+      "contradiction_chain": [
+        "InteriorDiag1(t=3, i=-2 | t_center=5): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 4,
+      "candidate_word": "1001",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 5,
+      "periods_elapsed_past_T": 0.25,
+      "reason": "Direct1MaskConstantCollisionAtRow_14",
+      "contradiction_chain": [
+        "InteriorDiag1(t=3, i=-2 | t_center=5): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 4,
+      "candidate_word": "1010",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 5,
+      "periods_elapsed_past_T": 0.25,
+      "reason": "Direct1MaskConstantCollisionAtRow_14",
+      "contradiction_chain": [
+        "InteriorDiag1(t=3, i=-2 | t_center=5): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 4,
+      "candidate_word": "1011",
+      "refuted": true,
+      "minimal_left_depth_k_star": 2,
+      "minimal_time_horizon_t_star": 5,
+      "periods_elapsed_past_T": 0.25,
+      "reason": "Direct1MaskConstantCollisionAtRow_18",
+      "contradiction_chain": [
+        "InteriorDiag1(t=3, i=-2 | t_center=5): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 4,
+      "candidate_word": "1100",
+      "refuted": true,
+      "minimal_left_depth_k_star": 7,
+      "minimal_time_horizon_t_star": 14,
+      "periods_elapsed_past_T": 2.5,
+      "reason": "BooleanMacaulaySyzygyAtRow_8",
+      "contradiction_chain": [
+        "Wavefront(t=4, i=-4 | t_center=8): 1 + r7 == 1",
+        "InteriorDiag1(t=7, i=-6 | t_center=13): r7 + r10 + r11 + r7*r10 + r7*r11 == 1",
+        "Vacuum(t=5, i=-7 | t_center=12): 1 + r7 + r10 + r11 + r7*r10 == 0",
+        "Wavefront(t=7, i=-7 | t_center=14): r7 + r7*r10 + r7*r11 + r7*r10*r11 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 4,
+      "candidate_word": "1101",
+      "refuted": true,
+      "minimal_left_depth_k_star": 4,
+      "minimal_time_horizon_t_star": 8,
+      "periods_elapsed_past_T": 1.0,
+      "reason": "Direct1MaskConstantCollisionAtRow_38",
+      "contradiction_chain": [
+        "Wavefront(t=4, i=-4 | t_center=8): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 4,
+      "candidate_word": "1110",
+      "refuted": true,
+      "minimal_left_depth_k_star": 3,
+      "minimal_time_horizon_t_star": 6,
+      "periods_elapsed_past_T": 0.5,
+      "reason": "Direct1MaskConstantCollisionAtRow_30",
+      "contradiction_chain": [
+        "Wavefront(t=3, i=-3 | t_center=6): 0 == 1"
+      ]
+    },
+    {
+      "transient_T": 4,
+      "period_P": 4,
+      "candidate_word": "1111",
+      "refuted": true,
+      "minimal_left_depth_k_star": 3,
+      "minimal_time_horizon_t_star": 6,
+      "periods_elapsed_past_T": 0.5,
+      "reason": "Direct1MaskConstantCollisionAtRow_41",
+      "contradiction_chain": [
+        "Wavefront(t=3, i=-3 | t_center=6): 0 == 1"
+      ]
+    }
+  ]
+}
