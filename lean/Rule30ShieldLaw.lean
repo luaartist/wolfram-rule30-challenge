@@ -205,4 +205,142 @@ theorem center_ones_run_bound (t L : Nat) (_hL : 1 <= L)
   · exact even_offset_collision t L (t + 2) hrun (by omega) (by omega) hbig
   · exact even_offset_collision t L (t + 1) hrun (by omega) (by omega) (by omega)
 
+/-! ### The 2-phase fiber step: window + shield strobing
+
+Period-1 (Condrey) dies because an all-ones center column keeps the shield
+UP at every step. A word with 0s (`01`, `001`, `0011`) strobes between two
+phases: during 0-phases the inversion is LINEAR (the right neighbor passes
+into the left cone as an F2 variable); during 1-phases the shield slams
+shut. The fiber lemmas pin the left neighbor column for one full period of
+the word; the strobes iterate them under the pure periodic hypothesis. -/
+
+/-- **The linear window (0-phase).** When the center cell is white, the
+inversion turns purely linear: the left neighbor is the XOR of the center
+column's next value and the RIGHT neighbor - the right half-plane leaks
+into the left cone. -/
+theorem cell_pass_zero_left (t : Nat) (i : Int) (hz : cell t i = false) :
+    cell t (i - 1) = xor (cell (t + 1) i) (cell t (i + 1)) := by
+  rw [cell_left t i, hz]
+  have h_or : (false || cell t (i + 1)) = cell t (i + 1) := by
+    cases cell t (i + 1) <;> rfl
+  rw [h_or]
+
+theorem xor_false_left (b : Bool) : xor false b = b := by cases b <;> rfl
+
+/-- **Period-2 (01) fiber, one period.** With `01` on the center column at
+`t, t+1, t+2` (window, shield, window-next), the left neighbor column `-1`
+is: BLACK (constant) at the shield phase, and the NOT of the right neighbor
+at the window phase. -/
+theorem fiber_01 (t : Nat)
+    (h0 : cell t 0 = false) (h1 : cell (t + 1) 0 = true)
+    (h2 : cell (t + 2) 0 = false) :
+    cell (t + 1) (-1 : Int) = true ∧
+    cell t (-1 : Int) = !(cell t 1) := by
+  have hpW1 : ((0 : Int) - (1 : Int)) = (-1 : Int) := by omega
+  have hpW1' : ((0 : Int) + (1 : Int)) = (1 : Int) := by omega
+  have hpS1 : ((0 : Int) - ((1 : Nat) : Int)) = (-1 : Int) := by omega
+  refine ⟨?_, ?_⟩
+  · have hrun : forall m, m < 1 -> cell (t + 1 + m) 0 = true := by
+      intro m hm
+      have hm0 : m = 0 := by omega
+      rw [hm0]
+      exact h1
+    have hshield := run_shield (t + 1) 0 1 1 (by omega) (by omega) hrun
+    rw [hpS1] at hshield
+    rw [hshield, show (t + 1 + 1) = t + 2 from by omega, h2]
+    rfl
+  · have hwin := cell_pass_zero_left t 0 h0
+    rw [hpW1, hpW1'] at hwin
+    rw [hwin, h1, xor_true_def]
+
+/-- **Period-2 (01) strobe (iterated fiber).** If the center column is the
+pure word `01` from time `t` on, then the left neighbor column is BLACK at
+every shield phase and the negated copy of the right neighbor at every
+window phase: the fiber couples column `-1` to column `1`. If additionally
+column `1` is eventually periodic, then so is column `-1` - and then the
+center column and column `-1` are TWO eventually periodic columns, which
+Jen's theorem forbids. -/
+theorem strobe_01 (t : Nat)
+    (hpat : forall k, cell (t + 2 * k) 0 = false ∧ cell (t + 2 * k + 1) 0 = true) :
+    forall k, cell (t + 2 * k + 1) (-1 : Int) = true ∧
+      cell (t + 2 * k) (-1 : Int) = !(cell (t + 2 * k) 1) := by
+  intro k
+  obtain ⟨ha, hb⟩ := hpat k
+  obtain ⟨hc, _⟩ := hpat (k + 1)
+  have h2' : cell (t + 2 * k + 2) 0 = false := by
+    rw [show t + 2 * k + 2 = t + 2 * (k + 1) from by omega]
+    exact hc
+  exact fiber_01 (t + 2 * k) ha hb h2'
+
+/-- **Period-4 (0011) fiber, one period.** With `0011` on the center column
+at `t, ..., t+4`, the left cone is pinned: the two window phases give a
+pure copy and a negated copy of the right neighbor (column `1`), and the
+two-step shield pins depth 1 to WHITE at `t+2` and BLACK at `t+3`, with
+depth 2 WHITE at `t+2`. -/
+theorem fiber_0011 (t : Nat)
+    (h0 : cell t 0 = false) (h1 : cell (t + 1) 0 = false)
+    (h2 : cell (t + 2) 0 = true) (h3 : cell (t + 3) 0 = true)
+    (h4 : cell (t + 4) 0 = false) :
+    cell t (-1 : Int) = cell t 1 ∧
+    cell (t + 1) (-1 : Int) = !(cell (t + 1) 1) ∧
+    cell (t + 2) (-1 : Int) = false ∧
+    cell (t + 2) (-2 : Int) = false ∧
+    cell (t + 3) (-1 : Int) = true := by
+  have hpW1 : ((0 : Int) - (1 : Int)) = (-1 : Int) := by omega
+  have hpW1' : ((0 : Int) + (1 : Int)) = (1 : Int) := by omega
+  have hpS1 : ((0 : Int) - ((1 : Nat) : Int)) = (-1 : Int) := by omega
+  have hpS2 : ((0 : Int) - ((2 : Nat) : Int)) = (-2 : Int) := by omega
+  have hrun2 : forall m, m < 2 -> cell (t + 2 + m) 0 = true := by
+    intro m hm
+    have hm' : m = 0 ∨ m = 1 := by omega
+    rcases hm' with h | h
+    · rw [h]; exact h2
+    · rw [h]; exact h3
+  have hrun1 : forall m, m < 1 -> cell (t + 3 + m) 0 = true := by
+    intro m hm
+    have hm0 : m = 0 := by omega
+    rw [hm0]
+    exact h3
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · have hwin := cell_pass_zero_left t 0 h0
+    rw [hpW1, hpW1'] at hwin
+    rw [hwin, h1, xor_false_left]
+  · have hwin := cell_pass_zero_left (t + 1) 0 h1
+    rw [hpW1, hpW1'] at hwin
+    rw [hwin, h2, xor_true_def]
+  · have hshield := run_shield (t + 2) 0 2 1 (by omega) (by omega) hrun2
+    rw [hpS1] at hshield
+    rw [hshield, show (t + 2 + 1) = t + 3 from by omega, h3]
+    rfl
+  · have hshield := run_shield (t + 2) 0 2 2 (by omega) (by omega) hrun2
+    rw [hpS2] at hshield
+    rw [hshield, show (t + 2 + 2) = t + 4 from by omega, h4]
+    rfl
+  · have hshield := run_shield (t + 3) 0 1 1 (by omega) (by omega) hrun1
+    rw [hpS1] at hshield
+    rw [hshield, show (t + 3 + 1) = t + 4 from by omega, h4]
+    rfl
+
+/-- **Period-4 (0011) strobe (iterated fiber).** If the center column is
+the pure word `0011` from time `t` on, then at every period the left
+neighbor column reads `[copy, !copy, false, true]` at depth 1, and depth 2
+is WHITE during the shield phase: the 2-phase strobing pins a full
+period-4 left-cone block per period, coupling column `-1` to column `1`
+through the windows while pinning the shield depths absolutely. -/
+theorem strobe_0011 (t : Nat)
+    (hpat : forall k, cell (t + 4 * k) 0 = false ∧ cell (t + 4 * k + 1) 0 = false ∧
+      cell (t + 4 * k + 2) 0 = true ∧ cell (t + 4 * k + 3) 0 = true) :
+    forall k, cell (t + 4 * k) (-1 : Int) = cell (t + 4 * k) 1 ∧
+      cell (t + 4 * k + 1) (-1 : Int) = !(cell (t + 4 * k + 1) 1) ∧
+      cell (t + 4 * k + 2) (-1 : Int) = false ∧
+      cell (t + 4 * k + 2) (-2 : Int) = false ∧
+      cell (t + 4 * k + 3) (-1 : Int) = true := by
+  intro k
+  obtain ⟨ha, hb, hc, hd⟩ := hpat k
+  obtain ⟨he, _, _, _⟩ := hpat (k + 1)
+  have h4' : cell (t + 4 * k + 4) 0 = false := by
+    rw [show t + 4 * k + 4 = t + 4 * (k + 1) from by omega]
+    exact he
+  exact fiber_0011 (t + 4 * k) ha hb hc hd h4'
+
 end Rule30ShieldLaw
