@@ -91,3 +91,36 @@ crystal x = 2 mod 7).
    and avoid `00` (`golden`) and `11111` (`col1_black_among_five`). Using width-`K` right-strip
    transfer operators to extract all forbidden words of `s_k` at higher widths tests how fast
    the topological entropy of the allowed free-bit subshift drops with `K`.
+
+## Addendum: the kit's pre-existing sideways machinery (discovered same night)
+
+Grep of Rule30PrizeKit/lean revealed the sideways story is PARTIALLY built:
+
+- Rule30PeriodTwoSideways.lean: `Psi R` (the sideways reconstruction of the
+  left half from the right half against the alternating center), `Psi_unique`,
+  and the reduction `CQ01_iff_Psi : CQ01 <-> forall R, FinSupp R -> not FinSupp (Psi R)`
+  - the period-2 question is ALREADY reduced in the kit to: the reconstructed
+    left row is infinitely supported for every finitely supported R.
+- Rule30ZeroBoundary.lean: `back` (backward transducer), `back_fin_iff`
+  (line 427: when the preimage is finitely supported), and
+  `Q01_iff_Theta : Q01 <-> forall f, not FinSupp (Theta f)` (line 762).
+- Rule30ZeroBoundaryStripe.lean: a finitely supported row never evolves into
+  a stripe-tailed one (the ...10101 stripe = the Condrey standing wave).
+
+Connection to tonight's work: the Wolfram transducer reconstructLeftSeed is a
+finite-window computation of Psi R; the sawtooth data (forced 1s at about
+w + gap marching out with the width) is the empirical shape of
+not FinSupp (Psi R). Rule30TimeShiftReduction.lean (new, compiles clean) adds
+the missing piece for the FULL-LINE prize setting: transient T reduces to pure
+start of width W = w0 + T, so the full problem reduces to the T = 0
+pure-periodic bound at width W = T - the same shape the sideways files
+establish on the left half.
+
+## Next targets (updated)
+
+1. The 001 ether: find the crystal hosting period 3 (p3 survival grows to
+   24 at w = 14, 15, so SOME obstruction exists - likely a larger torus).
+2. The T <= w + C(p) theorem: the forcing induction on the crystal, making
+   the sawtooth law a theorem rather than data - connect to Psi R and
+   CQ01_iff_Psi for the period-2 case.
+3. Port the transducer itself to Lean for per-w decide certificates.
