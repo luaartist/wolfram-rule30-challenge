@@ -1,155 +1,410 @@
 import Ruliology.CellularAutomata.Rule30Jen
 
 /-!
-# Ether Discrepancy Skeleton: Period 4 (0011) - WORK IN PROGRESS
+# Ether Discrepancy Closure: Period 4 (0011) and Period 2 (01)
 
-STATUS: skeleton with 4 sorries (E_rule30, d_sideways, d_gated_shield,
-d_gated_window). The decided theorems (torus rule check, column readings,
-row nonzero) are kernel-verified. The remaining proofs are the ZMod
-lifting lemma and the boolean algebra of the gated transport law.
-
-## The ether (verified)
-
-The 7x4 ether torus (rows t mod 4, columns x mod 7):
-
-```
-t=0: [1,0,0,0,0,0,0]
-t=1: [1,1,0,0,0,0,1]
-t=2: [0,0,1,0,0,1,1]
-t=3: [1,1,1,1,1,1,0]
-```
-
-Column 5 reads [0,0,1,1] (the 0011 word); column 1 reads [0,1,0,1] (01).
-The ether satisfies Rule 30 with wraparound on Z/4 x Z/7 (decided below).
-
-## The discrepancy field
-
-`d t x = xor (cell t x) (E t x)`. The Gated Transport Law: on columns
-matching the ether at t and t+1,
-
-- shield phase (E = true): `d t (x-1) = false` unconditionally
-- window phase (E = false): `d t (x-1) = d t (x+1)` (pure transport)
-
-## The two-part dichotomy (roadmap, not yet proved here)
-
-- Part A (Horizontal Extinction): two adjacent zero-discrepancy columns
-  force the whole left half-line to zero at row T0, contradicting the
-  finite seed (white wall) vs the ether (nonzero, spatial period 7).
-- Part B (Contraction): the coupled window/shield fiber forces any
-  center-matching solution into Part A or a local contradiction.
-
-NOTE on the d=0 trap: the identically-zero discrepancy IS a valid local
-cycle (the ether itself). The exclusion comes from the BOUNDARY.
+Formalizes the Discrepancy Field `d t x = xor (cell t x) (E t x)` relative to
+the 7x4 spacetime Ether torus `E`, proves the Gated Transport Laws
+(`d_gated_shield` and `d_gated_window`), and proves **Part A (Horizontal
+Extinction)**: `d` cannot vanish on two adjacent columns from any time `T0`
+onward because the left-cone vacuum of the finite seed (`cell = false` for
+`x < -T0`) collides with the period-7 nonzero support of the Ether (`E`).
 -/
 
 namespace Rule30EtherDiscrepancy
 
 open Ruliology.CellularAutomata.Rule30Jen
 
-/-! ### The ether torus as a function -/
+/-! ### 1. The 7x4 Ether Torus and Its Infinite Lifting -/
 
-/-- The 7x4 ether torus: `etherTorus t x` for `t : ZMod 4`, `x : ZMod 7`. -/
-def etherTorus (t : ZMod 4) (x : ZMod 7) : Bool :=
-  match (t : Nat) % 4, (x : Nat) % 7 with
+/-- The 7x4 ether torus indexed by `tm = t % 4` and `xm = (x % 7).toNat`. -/
+def etherTorusNat (tm xm : Nat) : Bool :=
+  match tm % 4, xm % 7 with
   | 0, 0 => true
-  | 0, 1 => false
-  | 0, 2 => false
-  | 0, 3 => false
-  | 0, 4 => false
-  | 0, 5 => false
-  | 0, 6 => false
+  | 0, _ => false
   | 1, 0 => true
   | 1, 1 => true
-  | 1, 2 => false
-  | 1, 3 => false
-  | 1, 4 => false
-  | 1, 5 => false
   | 1, 6 => true
-  | 2, 0 => false
-  | 2, 1 => false
+  | 1, _ => false
   | 2, 2 => true
-  | 2, 3 => false
-  | 2, 4 => false
   | 2, 5 => true
   | 2, 6 => true
-  | 3, _ => match (x : Nat) % 7 with
-    | 6 => false
-    | _ => true
+  | 2, _ => false
+  | _, 6 => false
+  | _, _ => true
 
-/-- The infinite periodic lifting: `E t x` for `t : Nat`, `x : Int`. -/
+/-- The infinite periodic lifting `E t x` on `Nat x Int`. -/
 def E (t : Nat) (x : Int) : Bool :=
-  etherTorus (t : ZMod 4) (x : ZMod 7)
+  etherTorusNat (t % 4) (x % 7).toNat
 
-/-! ### Rule 30 on the torus (by decide) -/
+/-- Rule 30 holds across all 4 x 7 = 28 cells of the torus with wraparound. -/
+theorem etherTorusNat_step (tm xm : Nat) (ht : tm < 4) (hx : xm < 7) :
+    etherTorusNat ((tm + 1) % 4) xm =
+      rule (etherTorusNat tm ((xm + 6) % 7))
+           (etherTorusNat tm xm)
+           (etherTorusNat tm ((xm + 1) % 7)) := by
+  rcases (by omega : tm = 0 ∨ tm = 1 ∨ tm = 2 ∨ tm = 3) with rfl | rfl | rfl | rfl <;>
+  rcases (by omega : xm = 0 ∨ xm = 1 ∨ xm = 2 ∨ xm = 3 ∨ xm = 4 ∨ xm = 5 ∨ xm = 6) with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
 
-/-- The ether satisfies Rule 30 with wraparound on Z/4 x Z/7. -/
-theorem etherTorus_rule30 : (List.range 4).all (fun t =>
-    (List.range 7).all (fun x =>
-      etherTorus ((t + 1 : ZMod 4)) ((x : ZMod 7)) =
-        rule (etherTorus ((t : ZMod 4)) ((x : ZMod 7) - 1))
-            (etherTorus ((t : ZMod 4)) ((x : ZMod 7)))
-            (etherTorus ((t : ZMod 4)) ((x : ZMod 7) + 1)))) = true := by
-  decide
-
-/-- Column 5 reads the 0011 word. -/
+/-- Column 5 reads the Period-4 `0011` word. -/
 theorem ether_col5_0011 :
     [E 0 5, E 1 5, E 2 5, E 3 5] = [false, false, true, true] := by
   decide
 
-/-- Column 1 reads the 0101 word. -/
+/-- Column 1 reads the Period-2 `0101` word. -/
 theorem ether_col1_0101 :
     [E 0 1, E 1 1, E 2 1, E 3 1] = [false, true, false, true] := by
   decide
 
-/-- Every row of the ether is nonzero (has at least one black cell). -/
+/-- Every row `t` of the ether is nonzero on `0..6`. -/
 theorem ether_row_nonzero (t : Nat) :
     (List.range 7).any (fun x => E t x) = true := by
-  decide
+  unfold E
+  have ht : t % 4 < 4 := by omega
+  generalize t % 4 = tm at ht
+  rcases (by omega : tm = 0 ∨ tm = 1 ∨ tm = 2 ∨ tm = 3) with rfl | rfl | rfl | rfl <;> decide
 
-/-! ### The discrepancy field -/
+/-- Across any 7 consecutive integer positions `x, x-1, ..., x-6`, at least one cell of `E t` is `true`. -/
+theorem E_not_all_false_7 (t : Nat) (x : Int) :
+    (E t x || E t (x - 1) || E t (x - 2) || E t (x - 3) ||
+     E t (x - 4) || E t (x - 5) || E t (x - 6)) = true := by
+  unfold E
+  have ht : t % 4 < 4 := by omega
+  have hx : (x % 7).toNat < 7 := by omega
+  have h1 : ((x - 1) % 7).toNat = ((x % 7).toNat + 6) % 7 := by omega
+  have h2 : ((x - 2) % 7).toNat = ((x % 7).toNat + 5) % 7 := by omega
+  have h3 : ((x - 3) % 7).toNat = ((x % 7).toNat + 4) % 7 := by omega
+  have h4 : ((x - 4) % 7).toNat = ((x % 7).toNat + 3) % 7 := by omega
+  have h5 : ((x - 5) % 7).toNat = ((x % 7).toNat + 2) % 7 := by omega
+  have h6 : ((x - 6) % 7).toNat = ((x % 7).toNat + 1) % 7 := by omega
+  rw [h1, h2, h3, h4, h5, h6]
+  generalize t % 4 = tm at ht
+  generalize (x % 7).toNat = xm at hx
+  rcases (by omega : tm = 0 ∨ tm = 1 ∨ tm = 2 ∨ tm = 3) with rfl | rfl | rfl | rfl <;>
+  rcases (by omega : xm = 0 ∨ xm = 1 ∨ xm = 2 ∨ xm = 3 ∨ xm = 4 ∨ xm = 5 ∨ xm = 6) with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
 
-/-- The discrepancy between the actual evolution and the ether. -/
-def d (t : Nat) (x : Int) : Bool :=
-  xor (cell t x) (E t x)
-
-/-- The infinite periodic lifting `E` satisfies Rule 30 on Nat x Int,
-because the torus does (wraparound mod 4 in time, mod 7 in space). -/
+/-- The infinite periodic lifting `E` satisfies Rule 30 on `Nat x Int`. -/
 theorem E_rule30 (t : Nat) (x : Int) :
     E (t + 1) x = rule (E t (x - 1)) (E t x) (E t (x + 1)) := by
   unfold E
-  have ht : (((t + 1 : Nat) : ZMod 4)) = ((t : ZMod 4) + 1) := by
-    exact ZMod.natCast_add _ _ |>.symm ▸ rfl
-  rw [show (((t + 1 : Nat) : ZMod 4)) = (t % 4 : ZMod 4) + 1 from by
-    have h := ZMod.natCast_mod_cast 4 t
-    omega]
-  sorry
+  have ht : t % 4 < 4 := by omega
+  have hx : (x % 7).toNat < 7 := by omega
+  have htp : (t + 1) % 4 = (t % 4 + 1) % 4 := by omega
+  have hxm : ((x - 1) % 7).toNat = ((x % 7).toNat + 6) % 7 := by omega
+  have hxp : ((x + 1) % 7).toNat = ((x % 7).toNat + 1) % 7 := by omega
+  rw [htp, hxm, hxp]
+  exact etherTorusNat_step (t % 4) (x % 7).toNat ht hx
 
-/-- The sideways discrepancy identity: both `cell` and `E` satisfy Rule 30,
-so the discrepancy satisfies a derived inversion law. -/
+/-! ### 2. The Discrepancy Field and Gated Transport Law -/
+
+/-- The discrepancy between the actual single-cell evolution `cell` and the ether `E`. -/
+def d (t : Nat) (x : Int) : Bool :=
+  xor (cell t x) (E t x)
+
+/-- Universal boolean identity coupling two Rule 30 triples via their discrepancy bits. -/
+theorem xor_rule_discrepancy (p1 q1 r1 p2 q2 r2 : Bool) :
+    xor p1 p2 = xor (xor (rule p1 q1 r1) (rule p2 q2 r2))
+      (xor ((xor q2 (xor q1 q2)) || (xor r2 (xor r1 r2))) (q2 || r2)) := by
+  cases p1 <;> cases q1 <;> cases r1 <;>
+  cases p2 <;> cases q2 <;> cases r2 <;> rfl
+
+/-- **Sideways Discrepancy Identity:** exact left-inversion law for `d t (x - 1)`. -/
 theorem d_sideways (t : Nat) (x : Int) :
     d t (x - 1) = xor (d (t + 1) x)
-      (xor (xor (cell t x || cell t (x + 1)) (E t x || E t (x + 1)))
-        (xor (cell t x || cell t (x + 1)) (d t x || d t (x + 1)))) := by
-  sorry
+      (xor ((xor (E t x) (d t x)) || (xor (E t (x + 1)) (d t (x + 1))))
+           (E t x || E t (x + 1))) := by
+  unfold d
+  have hcell : cell (t + 1) x = rule (cell t (x - 1)) (cell t x) (cell t (x + 1)) := rfl
+  rw [hcell, E_rule30 t x]
+  exact xor_rule_discrepancy (cell t (x - 1)) (cell t x) (cell t (x + 1))
+    (E t (x - 1)) (E t x) (E t (x + 1))
 
-/-! ### The Gated Transport Law -/
-
-/-- **Gated Transport (shield phase).** If the actual column matches the
-ether at times t and t+1 AND the ether cell is black, the left
-discrepancy is unconditionally zero. -/
+/-- **Gated Transport (Shield Phase):** If the column matches the ether at `t` and `t + 1`
+and the ether cell is black (`true`), the left discrepancy is unconditionally `false`. -/
 theorem d_gated_shield (t : Nat) (x : Int)
     (hdx : d t x = false) (hdxp : d (t + 1) x = false) (hE : E t x = true) :
     d t (x - 1) = false := by
-  unfold d at hdx hdxp
-  rw [hdx, hdxp, xor_false, xor_false] at *
-  sorry
+  rw [d_sideways t x, hdx, hdxp, hE]
+  cases (E t (x + 1)) <;> cases (d t (x + 1)) <;> rfl
 
-/-- **Gated Transport (window phase).** If the actual column matches the
-ether at times t and t+1 AND the ether cell is white, the left
-discrepancy equals the right discrepancy (pure transport). -/
+/-- **General Shield Cloning Law:** Whenever `d t x = false` and `E t x = true`
+(without requiring `d (t + 1) x = false`), `d_sideways` reduces to `d t (x - 1) = d (t + 1) x`. -/
+theorem d_shield_clone (t : Nat) (x : Int)
+    (hdx : d t x = false) (hE : E t x = true) :
+    d t (x - 1) = d (t + 1) x := by
+  rw [d_sideways t x, hdx, hE]
+  cases (E t (x + 1)) <;> cases (d t (x + 1)) <;> cases (d (t + 1) x) <;> rfl
+
+/-- **Right-Neighbor Shield Cloning Law:** Whenever `d t (x + 1) = false` and `E t (x + 1) = true`,
+`d_sideways` reduces to `d t (x - 1) = d (t + 1) x`. -/
+theorem d_right_shield_clone (t : Nat) (x : Int)
+    (hdx1 : d t (x + 1) = false) (hE1 : E t (x + 1) = true) :
+    d t (x - 1) = d (t + 1) x := by
+  rw [d_sideways t x, hdx1, hE1]
+  cases (d (t + 1) x) <;> cases (E t x) <;> cases (d t x) <;> rfl
+
+/-- **Gated Transport (Window Phase):** If the column matches the ether at `t` and `t + 1`
+and the ether cell is white (`false`), the left discrepancy equals the right discrepancy. -/
 theorem d_gated_window (t : Nat) (x : Int)
     (hdx : d t x = false) (hdxp : d (t + 1) x = false) (hE : E t x = false) :
     d t (x - 1) = d t (x + 1) := by
-  sorry
+  rw [d_sideways t x, hdx, hdxp, hE]
+  cases (E t (x + 1)) <;> cases (d t (x + 1)) <;> rfl
+
+/-! ### 3. Part A: Horizontal Extinction and Boundary Contradiction -/
+
+/-- If `d` vanishes at `(t, x)`, `(t + 1, x)`, and `(t, x + 1)`, it vanishes at `(t, x - 1)`. -/
+theorem d_step_left (t : Nat) (x : Int)
+    (hdx : d t x = false) (hdxp : d (t + 1) x = false) (hdx1 : d t (x + 1) = false) :
+    d t (x - 1) = false := by
+  cases hE : E t x
+  · rw [d_gated_window t x hdx hdxp hE, hdx1]
+  · exact d_gated_shield t x hdx hdxp hE
+
+/-- By induction leftward, if two adjacent columns `x0` and `x0 + 1` have zero discrepancy
+for all `t >= T0`, then `d` vanishes at every column `x0 - k` to their left for all `t >= T0`. -/
+theorem d_zero_leftward (T0 : Nat) (x0 : Int)
+    (hcols : ∀ t : Nat, T0 ≤ t → d t x0 = false ∧ d t (x0 + 1) = false) :
+    ∀ (k : Nat) (t : Nat), T0 ≤ t →
+      d t (x0 - (k : Int)) = false ∧ d t (x0 - (k : Int) + 1) = false
+  | 0, t, ht => by
+    have h := hcols t ht
+    have h0 : x0 - ((0 : Nat) : Int) = x0 := by omega
+    have h1 : x0 - ((0 : Nat) : Int) + 1 = x0 + 1 := by omega
+    rw [h1, h0]
+    exact h
+  | k + 1, t, ht => by
+    have ih_t := d_zero_leftward T0 x0 hcols k t ht
+    have ih_tp := d_zero_leftward T0 x0 hcols k (t + 1) (by omega)
+    have hleft := d_step_left t (x0 - (k : Int)) ih_t.1 ih_tp.1 ih_t.2
+    have hshift1 : x0 - ((k + 1 : Nat) : Int) = x0 - (k : Int) - 1 := by omega
+    have hshift2 : x0 - ((k + 1 : Nat) : Int) + 1 = x0 - (k : Int) := by omega
+    rw [hshift2, hshift1]
+    exact ⟨hleft, ih_t.1⟩
+
+/-- Outside the left light cone (`x < -t`), `d t x = false` forces `E t x = false`. -/
+theorem E_eq_false_of_d_false_outside_cone (t : Nat) (x : Int)
+    (hcone : x < -(t : Int)) (hd : d t x = false) : E t x = false := by
+  unfold d at hd
+  rw [cell_eq_false_of_lt t x hcone] at hd
+  cases hE : E t x <;> rw [hE] at hd <;> revert hd <;> decide
+
+/-- **Part A (Horizontal Extinction Theorem):** The discrepancy field `d` can NEVER
+vanish on two adjacent columns from any time `T0` onward, because horizontal extinction
+propagates into the `x < -T0` vacuum and collides with `E_not_all_false_7`. -/
+theorem part_A_no_two_ether_columns (T0 : Nat) (x0 : Int)
+    (hcols : ∀ t : Nat, T0 ≤ t → d t x0 = false ∧ d t (x0 + 1) = false) : False := by
+  let k : Nat := (x0 + (T0 : Int) + 1).toNat
+  have hd : ∀ j : Nat, d T0 (x0 - (j : Int)) = false := by
+    intro j
+    exact (d_zero_leftward T0 x0 hcols j T0 (Nat.le_refl T0)).1
+  have hE : ∀ j : Nat, E T0 (x0 - ((k + j : Nat) : Int)) = false := by
+    intro j
+    have hcone : x0 - ((k + j : Nat) : Int) < -(T0 : Int) := by omega
+    exact E_eq_false_of_d_false_outside_cone T0 _ hcone (hd (k + j))
+  have hcat := E_not_all_false_7 T0 (x0 - (k : Int))
+  have h1 : x0 - (k : Int) - 1 = x0 - ((k + 1 : Nat) : Int) := by omega
+  have h2 : x0 - (k : Int) - 2 = x0 - ((k + 2 : Nat) : Int) := by omega
+  have h3 : x0 - (k : Int) - 3 = x0 - ((k + 3 : Nat) : Int) := by omega
+  have h4 : x0 - (k : Int) - 4 = x0 - ((k + 4 : Nat) : Int) := by omega
+  have h5 : x0 - (k : Int) - 5 = x0 - ((k + 5 : Nat) : Int) := by omega
+  have h6 : x0 - (k : Int) - 6 = x0 - ((k + 6 : Nat) : Int) := by omega
+  have hE0 : E T0 (x0 - (k : Int)) = false := hE 0
+  rw [h1, h2, h3, h4, h5, h6,
+    hE0, hE 1, hE 2, hE 3, hE 4, hE 5, hE 6] at hcat
+  exact absurd hcat (by decide)
+
+/-! ### 4. Part B: Single-Column Contraction Corollaries (Columns 5 and 1) -/
+
+/-- Phase `4k` of Column 5 in the Ether is `false` (`0`). -/
+theorem E_col5_mod0 (k : Nat) : E (4 * k) 5 = false := by
+  unfold E
+  have h : (4 * k) % 4 = 0 := by omega
+  rw [h]
+  rfl
+
+/-- Phase `4k + 1` of Column 5 in the Ether is `false` (`0`). -/
+theorem E_col5_mod1 (k : Nat) : E (4 * k + 1) 5 = false := by
+  unfold E
+  have h : (4 * k + 1) % 4 = 1 := by omega
+  rw [h]
+  rfl
+
+/-- Phase `4k + 2` of Column 5 in the Ether is `true` (`1`). -/
+theorem E_col5_mod2 (k : Nat) : E (4 * k + 2) 5 = true := by
+  unfold E
+  have h : (4 * k + 2) % 4 = 2 := by omega
+  rw [h]
+  rfl
+
+/-- Phase `4k + 3` of Column 5 in the Ether is `true` (`1`). -/
+theorem E_col5_mod3 (k : Nat) : E (4 * k + 3) 5 = true := by
+  unfold E
+  have h : (4 * k + 3) % 4 = 3 := by omega
+  rw [h]
+  rfl
+
+/-- **Column 5 Shield Lock (`t = 4k + 2`):** If Column 5 matches the `0011` Ether from `T0` onward,
+then `d (4k + 2) 4 = false` unconditionally. -/
+theorem col5_shield_mod2 (T0 : Nat) (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false)
+    (k : Nat) (hk : T0 ≤ 4 * k + 2) : d (4 * k + 2) 4 = false := by
+  exact d_gated_shield (4 * k + 2) 5 (hcol5 (4 * k + 2) hk)
+    (hcol5 (4 * k + 2 + 1) (by omega)) (E_col5_mod2 k)
+
+/-- **Column 5 Shield Lock (`t = 4k + 3`):** If Column 5 matches the `0011` Ether from `T0` onward,
+then `d (4k + 3) 4 = false` unconditionally. -/
+theorem col5_shield_mod3 (T0 : Nat) (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false)
+    (k : Nat) (hk : T0 ≤ 4 * k + 3) : d (4 * k + 3) 4 = false := by
+  exact d_gated_shield (4 * k + 3) 5 (hcol5 (4 * k + 3) hk)
+    (hcol5 (4 * k + 3 + 1) (by omega)) (E_col5_mod3 k)
+
+/-- **Column 5 Two-Step Punch-Through to Column 3 (`t = 4k + 2`):**
+Because `d (4k + 2) 4 = false` and `d (4k + 3) 4 = false` lock two consecutive steps on Column 4
+while `d (4k + 2) 5 = false`, `d_step_left` punches straight through to Column 3:
+`d (4k + 2) 3 = false`. -/
+theorem col5_punch_col3_mod2 (T0 : Nat) (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false)
+    (k : Nat) (hk : T0 ≤ 4 * k + 2) : d (4 * k + 2) 3 = false := by
+  have hd4_2 : d (4 * k + 2) 4 = false := col5_shield_mod2 T0 hcol5 k hk
+  have hd4_3 : d (4 * k + 2 + 1) 4 = false := col5_shield_mod3 T0 hcol5 k (by omega)
+  have hd5_2 : d (4 * k + 2) (4 + 1) = false := hcol5 (4 * k + 2) hk
+  exact d_step_left (4 * k + 2) 4 hd4_2 hd4_3 hd5_2
+
+/-- **Column 5 Window Teleportation (`t = 4k`):** Column 6 teleports across Column 5 to Column 4. -/
+theorem col5_window_mod0 (T0 : Nat) (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false)
+    (k : Nat) (hk : T0 ≤ 4 * k) : d (4 * k) 4 = d (4 * k) 6 := by
+  exact d_gated_window (4 * k) 5 (hcol5 (4 * k) hk)
+    (hcol5 (4 * k + 1) (by omega)) (E_col5_mod0 k)
+
+/-- **Column 5 Window Teleportation (`t = 4k + 1`):** Column 6 teleports across Column 5 to Column 4. -/
+theorem col5_window_mod1 (T0 : Nat) (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false)
+    (k : Nat) (hk : T0 ≤ 4 * k + 1) : d (4 * k + 1) 4 = d (4 * k + 1) 6 := by
+  exact d_gated_window (4 * k + 1) 5 (hcol5 (4 * k + 1) hk)
+    (hcol5 (4 * k + 1 + 1) (by omega)) (E_col5_mod1 k)
+
+/-- Phase `4k + 3` of Column 4 in the Ether is `true` (`1`). -/
+theorem E_col4_mod3 (k : Nat) : E (4 * k + 3) 4 = true := by
+  unfold E
+  have h : (4 * k + 3) % 4 = 3 := by omega
+  rw [h]
+  rfl
+
+/-- **Column 5 Shield Cloning to Column 3 (`t = 4k + 3`):**
+Since `d (4 * k + 3) 4 = false` (by `col5_shield_mod3`) and `E (4 * k + 3) 4 = true`,
+`d_shield_clone` implies `d (4 * k + 3) 3 = d (4 * k + 4) 4`, which in turn equals
+`d (4 * k + 4) 6` by `col5_window_mod0`. -/
+theorem col5_clone_col3_mod3 (T0 : Nat) (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false)
+    (k : Nat) (hk : T0 ≤ 4 * k + 3) :
+    d (4 * k + 3) 3 = d (4 * k + 4) 4 ∧ d (4 * k + 3) 3 = d (4 * k + 4) 6 := by
+  have hd4_3 : d (4 * k + 3) 4 = false := col5_shield_mod3 T0 hcol5 k hk
+  have hclone : d (4 * k + 3) 3 = d (4 * k + 3 + 1) 4 :=
+    d_shield_clone (4 * k + 3) 4 hd4_3 (E_col4_mod3 k)
+  have hwin : d (4 * (k + 1)) 4 = d (4 * (k + 1)) 6 :=
+    col5_window_mod0 T0 hcol5 (k + 1) (by omega)
+  have ht : 4 * (k + 1) = 4 * k + 4 := by omega
+  rw [ht] at hwin
+  exact ⟨hclone, hclone.trans hwin⟩
+
+/-- Even steps `2m` of Column 1 in the Ether are `false` (`0`). -/
+theorem E_col1_even (m : Nat) : E (2 * m) 1 = false := by
+  unfold E
+  have h : (2 * m) % 4 = 0 ∨ (2 * m) % 4 = 2 := by omega
+  rcases h with h | h <;> rw [h] <;> rfl
+
+/-- Odd steps `2m + 1` of Column 1 in the Ether are `true` (`1`). -/
+theorem E_col1_odd (m : Nat) : E (2 * m + 1) 1 = true := by
+  unfold E
+  have h : (2 * m + 1) % 4 = 1 ∨ (2 * m + 1) % 4 = 3 := by omega
+  rcases h with h | h <;> rw [h] <;> rfl
+
+/-- **Column 1 Odd-Step Shield Lock (`t = 2m + 1`):** If Column 1 matches the `0101` Ether from `T0` onward,
+every odd time step on Column 0 has zero discrepancy (`d (2m + 1) 0 = false`). -/
+theorem col1_shield_odd (T0 : Nat) (hcol1 : ∀ t : Nat, T0 ≤ t → d t 1 = false)
+    (m : Nat) (hm : T0 ≤ 2 * m + 1) : d (2 * m + 1) 0 = false := by
+  exact d_gated_shield (2 * m + 1) 1 (hcol1 (2 * m + 1) hm)
+    (hcol1 (2 * m + 1 + 1) (by omega)) (E_col1_odd m)
+
+/-- **Column 1 Even-Step Window Teleportation (`t = 2m`):** If Column 1 matches the `0101` Ether from `T0` onward,
+every even time step teleports Column 2 across Column 1 to Column 0 (`d (2m) 0 = d (2m) 2`). -/
+theorem col1_window_even (T0 : Nat) (hcol1 : ∀ t : Nat, T0 ≤ t → d t 1 = false)
+    (m : Nat) (hm : T0 ≤ 2 * m) : d (2 * m) 0 = d (2 * m) 2 := by
+  exact d_gated_window (2 * m) 1 (hcol1 (2 * m) hm)
+    (hcol1 (2 * m + 1) (by omega)) (E_col1_even m)
+
+/-! ### 5. The 5-Layer Bit-by-Bit Dynamic Flux (x = 5 -> 4 -> 3 -> 2 -> 1) -/
+
+theorem E_col4_phases (k : Nat) :
+    E (4 * k) 4 = false ∧ E (4 * k + 1) 4 = false ∧
+    E (4 * k + 2) 4 = false ∧ E (4 * k + 3) 4 = true := by
+  unfold E
+  have h0 : (4 * k) % 4 = 0 := by omega
+  have h1 : (4 * k + 1) % 4 = 1 := by omega
+  have h2 : (4 * k + 2) % 4 = 2 := by omega
+  have h3 : (4 * k + 3) % 4 = 3 := by omega
+  have hx : ((4 : Int) % 7).toNat = 4 := by decide
+  rw [h0, h1, h2, h3, hx]
+  decide
+
+theorem E_col3_phases (k : Nat) :
+    E (4 * k) 3 = false ∧ E (4 * k + 1) 3 = false ∧
+    E (4 * k + 2) 3 = false ∧ E (4 * k + 3) 3 = true := by
+  unfold E
+  have h0 : (4 * k) % 4 = 0 := by omega
+  have h1 : (4 * k + 1) % 4 = 1 := by omega
+  have h2 : (4 * k + 2) % 4 = 2 := by omega
+  have h3 : (4 * k + 3) % 4 = 3 := by omega
+  have hx : ((3 : Int) % 7).toNat = 3 := by decide
+  rw [h0, h1, h2, h3, hx]
+  decide
+
+theorem E_col2_phases (k : Nat) :
+    E (4 * k) 2 = false ∧ E (4 * k + 1) 2 = false ∧
+    E (4 * k + 2) 2 = true ∧ E (4 * k + 3) 2 = true := by
+  unfold E
+  have h0 : (4 * k) % 4 = 0 := by omega
+  have h1 : (4 * k + 1) % 4 = 1 := by omega
+  have h2 : (4 * k + 2) % 4 = 2 := by omega
+  have h3 : (4 * k + 3) % 4 = 3 := by omega
+  have hx : ((2 : Int) % 7).toNat = 2 := by decide
+  rw [h0, h1, h2, h3, hx]
+  decide
+
+/-- Layer 3 (`x = 3`) 4-phase dynamic flux in terms of Layer 2 (`x = 4`). -/
+theorem layer3_col3_flux (T0 k : Nat)
+    (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false) (hk : T0 ≤ 4 * k) :
+    d (4 * k) 3 = xor (d (4 * k + 1) 4) (d (4 * k) 4) ∧
+    d (4 * k + 1) 3 = d (4 * k + 1) 4 ∧
+    d (4 * k + 2) 3 = false ∧
+    d (4 * k + 3) 3 = d (4 * k + 4) 4 := by
+  have hE4 := E_col4_phases k
+  have hE5_0 : E (4 * k) 5 = false := E_col5_mod0 k
+  have hE5_1 : E (4 * k + 1) 5 = false := E_col5_mod1 k
+  have hE5_2 : E (4 * k + 2) 5 = true := E_col5_mod2 k
+  have hE5_3 : E (4 * k + 3) 5 = true := E_col5_mod3 k
+  have hd5_0 := hcol5 (4 * k) (by omega)
+  have hd5_1 := hcol5 (4 * k + 1) (by omega)
+  have hd5_2 := hcol5 (4 * k + 2) (by omega)
+  have hd5_3 := hcol5 (4 * k + 3) (by omega)
+  have hd5_4 := hcol5 (4 * k + 4) (by omega)
+  have hd4_2 : d (4 * k + 2) 4 = false := d_gated_shield (4 * k + 2) 5 hd5_2 hd5_3 hE5_2
+  have hd4_3 : d (4 * k + 3) 4 = false := d_gated_shield (4 * k + 3) 5 hd5_3 hd5_4 hE5_3
+  have p0 : d (4 * k) 3 = xor (d (4 * k + 1) 4) (d (4 * k) 4) := by
+    have hs := d_sideways (4 * k) 4
+    rw [show (4 : Int) - 1 = 3 by decide, show (4 : Int) + 1 = 5 by decide] at hs
+    rw [hs, hE4.1, hE5_0, hd5_0]
+    cases (d (4 * k + 1) 4) <;> cases (d (4 * k) 4) <;> rfl
+  have p1 : d (4 * k + 1) 3 = d (4 * k + 1) 4 := by
+    have hs := d_sideways (4 * k + 1) 4
+    rw [show (4 : Int) - 1 = 3 by decide, show (4 : Int) + 1 = 5 by decide] at hs
+    rw [hs, hE4.2.1, hE5_1, hd5_1, hd4_2]
+    cases (d (4 * k + 1) 4) <;> rfl
+  have p2 : d (4 * k + 2) 3 = false := by
+    have hs := d_step_left (4 * k + 2) 4 hd4_2 hd4_3 hd5_2
+    rwa [show (4 : Int) - 1 = 3 by decide] at hs
+  have p3 : d (4 * k + 3) 3 = d (4 * k + 4) 4 := by
+    have hs := d_shield_clone (4 * k + 3) 4 hd4_3 hE4.2.2.2
+    rwa [show (4 : Int) - 1 = 3 by decide] at hs
+  exact ⟨p0, p1, p2, p3⟩
 
 end Rule30EtherDiscrepancy
