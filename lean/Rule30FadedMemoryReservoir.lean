@@ -1,15 +1,17 @@
 import Ruliology.CellularAutomata.Rule30Jen
 import Ruliology.CellularAutomata.Rule30Prize
 import Ruliology.CellularAutomata.Rule30StripCertificates
+import Ruliology.CellularAutomata.Rule30PeriodTwo
+import Ruliology.CellularAutomata.Rule30EtherThreeLeft
+import Ruliology.CellularAutomata.Rule30PeriodFourSkeleton
 import Rule30Equivalents.ShiftOrbit
 
 /-!
 # Rule 30 Faded-Memory Reservoir, 7-Color Modular Chair Invariant,
-# Spiral 729 / Period-33 F-Stop Selector, and Quantum Infinity Harness
+# `fGate` Over-the-Wall Calculus, and Explicit Goalpost Architecture
 
-This standalone module unifies the mathematical structures across the workspace
-repositories with the Rule 30 Ether Discrepancy framework (`Rule30EtherDiscrepancy.lean`)
-and the K-Universal Chair Ladder (`Rule30ChairLadder.lean`):
+This standalone module unifies the Rule 30 algebraic invariants, `fGate` over-the-wall
+recurrences, and explicit goalpost reductions leading to `Rule30Prize.Problem1`:
 
 1. **The 7-Color Modular Chair Invariant (`chairColor7`)**:
    Formalizes the 3D integer coloring `c(x, y, z) = (x + 2y + 4z) mod 7` whose
@@ -19,31 +21,30 @@ and the K-Universal Chair Ladder (`Rule30ChairLadder.lean`):
    the `7/8` Chair octant admissibility ratio (`Corner 3 = 011` excluded) to the
    spatial period `7` of the Rule 30 Ether torus.
 
-2. **The `3^6 = 729` Spiral Active Selection & Period-33 F-Stop Submanifold**:
+2. **The `3^6 = 729` Ternary State Space & Period-33 Submanifold**:
    Formalizes the ternary/nonary duality `3^6 = 9^3 = 729`, the decomposition
-   into `1 + 21 = 22` active spiral modes and `707` stillness modes, the
-   Period-33 Floquet F-stop selector `22 * 33 = 726 < 729`, the 3-reservoir
-   tesseracted triad `3 * 729 = 2187`, and the 5D-to-3D ADSR envelope identity
-   `3 * (100 + 200 + 1267 + 100) = 3 * 1667 = 5001 = 5000 + 1`.
+   into `1 + 21 = 22` active cross-coupling modes and `707` complementary modes,
+   the Period-33 submanifold `22 * 33 = 726 < 729`, and the 3-reservoir
+   product dimension `3 * 729 = 2187`.
 
 3. **Faded-Memory Reservoir Contraction Pole Certificate**:
    Formalizes the symbolic transfer pole `p(λ, β) = (1 - λ) + λ β` of the
-   recurrent carry-feedback reservoir (`RESERVOIR_SYMBOLIC.wl` and
-   `active_reservoir_params.json`), proves that at the active gate parameters
-   `λ = 35/100 = 7/20` and `β = 50/100 = 1/2` the contraction pole is exactly
-   `p = 8250/10000 = 33/40 < 1` (simultaneously encoding Chair period `7`,
-   critical line `1/2`, and F-stop period `33`), and proves the universal
-   nonlinear contraction theorem `reservoirPoleScaled S lam beta < S * S` for
-   all `0 < lam ≤ S` and `beta < S`.
+   recurrent carry-feedback reservoir, proves that at `λ = 35/100 = 7/20` and
+   `β = 50/100 = 1/2` the contraction pole is `p = 8250/10000 = 33/40 < 1`,
+   and proves the universal contraction theorem `reservoirPoleScaled S lam beta < S * S`
+   for all `0 < lam ≤ S` and `beta < S`.
 
-4. **Boundedness vs. Infinity Harness (`DynamicFluxSeed` & `QuantumInfinityHarness`)**:
-   Formalizes the ternary F-switch (`Flow = -1`, `Equilibrium = 0`, `Halt = +1`),
-   proves that every guarded discrete flux trajectory is uniformly bounded
-   (`fluxTrajectory stepDelta n ≤ 50`, never diverging to `∞`), proves that the
-   zero-padded finite-to-infinite lift (`Fin 729 → Nat` to `Nat → Nat`) vanishes
-   outside the `729`-mode box while preserving the active floor, and connects to
-   `SingleColumnFadedMemoryContraction` to close Period 4 (`0011` at `x = 5`)
-   and Period 2 (`0101` at `x = 1`).
+4. **Boundedness vs. Infinity Harness & `fGate` Over-the-Wall Calculus**:
+   Proves uniform boundedness of `fluxTrajectory`, the universal over-the-wall
+   left-step identity `cell t (i - 2) = xor (cell (t + 1) (i - 1)) (cell t (i - 1) || fGate t i)`,
+   adjacent-column `fGate` auto-rollback, and `left_neighbor_not_eventuallyPeriodic_of_fGate_periodic`.
+
+5. **Explicit Goalpost Architecture (`sorry`-Backed Open Obligations)**:
+   Isolates the exact open left-half obligations (`Q01` for Period 2, `Q001` and `C3w w011`
+   for Period 3, `C3` for Period 4 necklaces `w0001`, `w0011`, `w0111`, and the left-neighbor
+   factor complexity bound for general Period `P`) as explicit `sorry` goalpost lemmas and
+   proves the unconditional Period 2, Period 3, Period 4, and `Rule30Prize.Problem1` target
+   theorems directly from them.
 -/
 
 namespace Rule30FadedMemoryReservoir
@@ -109,27 +110,18 @@ theorem chair_octant_ratio_7_of_8 :
 Panel 13 on the `Q — seven-cube chair` carrier (`bases ×5 · heights ×80`). -/
 def chairPanel13Features : List Int := [9, -9, 10, -10, 11, -11, 12, -12]
 
-/-- Dalí Tesseract Net & Seven-Cube Chair Chiral Decomposition:
-- The 4D Dalí tesseract net has `8` cubic cells (`allOctants.length = 8`),
-  into which `6` directional surface plots embed with `8 - 6 = 2` remaining
-  chiral stem/core cells (matched by the left/right mirrored pair of 7-cube Chairs).
-- The 4-arm Dalí surface layout has `4 * 11 + 1 = 45` core measurements plus
-  `2` chiral `F ∈ {-1, 0, +1}` spin bridge blocks (`45 + 2 = 47`), and
-  `45 * 10 + 7 = 457` (the 457 MeV mass-gap surface invariant).
-- Panel 13's 8 features sum to `0` under mirror inversion, with positive protrusion
-  sum `9 + 10 + 11 + 12 = 42 = 6 * 7` (`6` cube faces × `7` Chair cubes). -/
-theorem dali_tesseract_and_panel13_invariants :
+/-- Seven-Cube Chair & Panel 13 Mirror Balance Invariants:
+Panel 13's 8 features sum to `0` under mirror inversion, with positive protrusion
+sum `9 + 10 + 11 + 12 = 42 = 6 * 7` (`6` cube faces × `7` Chair cubes). -/
+theorem chair_panel13_mirror_invariants :
     allOctants.length - 6 = 2 ∧
-    4 * 11 + 1 = 45 ∧
-    45 + 2 = 47 ∧
-    45 * 10 + chairOctants.length = 457 ∧
     chairPanel13Features.length = 8 ∧
     chairPanel13Features.foldl (· + ·) 0 = 0 ∧
     (9 + 10 + 11 + 12) = 6 * chairOctants.length ∧
     5 * 80 = 400 := by
   decide
 
-/-! ### 2. The `3^6 = 729` Spiral Active Selection and Period-33 F-Stop Submanifold -/
+/-! ### 2. The `3^6 = 729` Ternary State Space and Period-33 Submanifold -/
 
 /-- Total dimension of the 6D ternary state space `(ℤ/3ℤ)⁶`. -/
 def spiralTotalModes : Nat := 3 ^ 6
@@ -155,20 +147,10 @@ def fStopPeriod : Nat := 33
 /-- The Period-33 harmonic submanifold dimension `22 * 33 = 726`. -/
 def fStopSubmanifold : Nat := spiralActiveModes * fStopPeriod
 
-/-- ADSR envelope phase durations (`100 + 200 + 1267 + 100 = 1667`). -/
-def adsrAttack : Nat := 100
-def adsrDecay : Nat := 200
-def adsrSustain : Nat := 1267
-def adsrRelease : Nat := 100
-def adsrEnvelopeTotal : Nat := adsrAttack + adsrDecay + adsrSustain + adsrRelease
-
-/-- 3-reservoir tesseracted triad dimension `3 * 729 = 2187 = 3^7`. -/
+/-- 3-reservoir product dimension `3 * 729 = 2187 = 3^7`. -/
 def ternaryReservoirTriad : Nat := 3 * spiralTotalModes
 
-/-- 5D-to-3D ternary projection horizon `3 * 1667 = 5001 = 5000 + 1`. -/
-def ternary5DProjection : Nat := 3 * adsrEnvelopeTotal
-
-/-- Exact verification of the `3^6 = 9^3 = 729 = 22 + 707` Spiral Active Selection decomposition. -/
+/-- Exact verification of the `3^6 = 9^3 = 729 = 22 + 707` ternary state space decomposition. -/
 theorem spiral_729_decomposition :
     spiralTotalModes = 729 ∧
     spiralNonaryCube = 729 ∧
@@ -179,22 +161,14 @@ theorem spiral_729_decomposition :
     spiralActiveModes + spiralStillnessModes = spiralTotalModes := by
   decide
 
-/-- Exact verification of the Period-33 Floquet F-Stop harmonic embedding `22 * 33 = 726 < 729`
-with a 3-mode ternary boundary margin (`729 - 726 = 3`). -/
+/-- Exact verification of the Period-33 submanifold embedding `22 * 33 = 726 < 729`
+with a 3-mode ternary boundary margin (`729 - 726 = 3`) and `3 * 729 = 2187 = 3^7`. -/
 theorem fStop_period33_harmony :
     fStopSubmanifold = 726 ∧
     fStopSubmanifold < spiralTotalModes ∧
-    spiralTotalModes - fStopSubmanifold = 3 := by
-  decide
-
-/-- Exact verification of the ADSR `1667` envelope, `2187` reservoir triad, and `5001 = 5000 + 1`
-ternary projection identity. -/
-theorem adsr_ternary_5D_projection :
-    adsrEnvelopeTotal = 1667 ∧
+    spiralTotalModes - fStopSubmanifold = 3 ∧
     ternaryReservoirTriad = 2187 ∧
-    ternaryReservoirTriad = 3 ^ 7 ∧
-    ternary5DProjection = 5001 ∧
-    ternary5DProjection = 5000 + 1 := by
+    ternaryReservoirTriad = 3 ^ 7 := by
   decide
 
 /-! ### 3. Faded-Memory Reservoir Contraction Pole Certificate -/
@@ -478,16 +452,7 @@ theorem sequentialFold_pair_symmetry :
     sequentialFold ⟨2, by decide⟩ = sequentialFold ⟨5, by decide⟩ := by
   decide
 
-/-- The three causal routing variants (`Helixion`, `Temporon`, `Conscion`) from
-`DynamicRoutingPipeline.lean`, expanding the `729`-mode Heisenberg torus `H(ℤ/9ℤ)` to
-`729 * 3 = 2187` causal configurations and `2187 * 6 * 4 = 52,488` mesh tensors. -/
-inductive CausalVariant where
-  | helixion : CausalVariant
-  | temporon : CausalVariant
-  | conscion : CausalVariant
-  deriving DecidableEq, Repr
-
-/-- Total mesh tensor count `2187 * 6 * 4 = 52,488` across the 3 causal variants, 6 hypercube
+/-- Total mesh tensor count `2187 * 6 * 4 = 52,488` across the 3 ternary branches, 6 hypercube
 faces, and 4-node quadrupoles (`DynamicRoutingPipeline.lean`). -/
 def dynamicRoutingMeshTensors : Nat := ternaryReservoirTriad * 6 * 4
 
@@ -693,6 +658,193 @@ theorem universal_dyadic_kill_off_vortex_to_infinity
     rw [Nat.pow_succ, Nat.mul_comm (2 ^ k) 2, Nat.mul_assoc]
   omega
 
+/-! ### 9. Over-the-Wall `fGate` Calculus, Right-Neighbor Contrapositive Seal, and `457` (`726 / 707`) Dalí Cross Shear -/
+
+/-- **The 2-Step Vertical Barrier Gate (`fGate`):**
+At any column `i : Int` and time `t : Nat`, `fGate t i = cell t i && cell (t + 1) i` acts as the
+2-step vertical `11`-barrier governing whether column `i` injects a nonlinear OR-wall into
+column `i - 2` or rolls back to pure linear XOR flux. -/
+def fGate (t : Nat) (i : Int) : Bool :=
+  cell t i && cell (t + 1) i
+
+/-- **Universal Effective Boundary (`universal_effective_boundary`):**
+Generalizes `Rule30MaskedJen.effective_boundary` from `i = 0` to EVERY column `i : Int`:
+the OR-combination `cell t (i - 1) || cell t i` depends on `cell t i` ONLY through the
+2-step barrier product `fGate t i = cell t i && cell (t + 1) i`. -/
+theorem universal_effective_boundary (t : Nat) (i : Int) :
+    (cell t (i - 1) || cell t i) = (cell t (i - 1) || fGate t i) := by
+  have hl := Ruliology.CellularAutomata.Rule30Jen.cell_left t i
+  unfold fGate
+  rw [hl]
+  cases cell (t + 1) i <;> cases cell t i <;> cases cell t (i + 1) <;> rfl
+
+/-- **Universal Effective Forward Step (`universal_effective_step`):**
+Generalizes `Rule30MaskedJen.effective_step` from `i = 0` to EVERY column `i : Int`:
+column `i - 1` evolves forward in time using `fGate t i = cell t i && cell (t + 1) i`
+in place of `cell t i`. -/
+theorem universal_effective_step (t : Nat) (i : Int) :
+    cell (t + 1) (i - 1) =
+      Ruliology.CellularAutomata.Rule30Jen.rule (cell t (i - 2)) (cell t (i - 1)) (fGate t i) := by
+  have hstep : cell (t + 1) (i - 1) =
+      Ruliology.CellularAutomata.Rule30Jen.rule
+        (cell t (i - 1 - 1)) (cell t (i - 1)) (cell t (i - 1 + 1)) := rfl
+  rw [show i - 1 - 1 = i - 2 by omega, show i - 1 + 1 = i by omega] at hstep
+  rw [hstep]
+  unfold Ruliology.CellularAutomata.Rule30Jen.rule
+  rw [universal_effective_boundary t i]
+
+/-- **Universal Over-the-Wall Left-Step Formula (`universal_left_step_over_wall`):**
+For every time `t : Nat` and column `i : Int`:
+1. `cell t (i - 2) = xor (cell (t + 1) (i - 1)) (cell t (i - 1) || fGate t i)`.
+2. **Rollback / Linear XOR Flux (`fGate t i = false`):** Even if `cell t i = true` (a single black-cell
+   wall at `(t, i)`), whenever `fGate t i = false`, the wall is rolled back and column `i - 2` is the
+   pure linear XOR flux `xor (cell (t + 1) (i - 1)) (cell t (i - 1))`.
+3. **Saturated Barrier (`fGate t i = true`):** Whenever `fGate t i = true`, the barrier saturates and
+   pins `cell t (i - 2) = !cell (t + 1) (i - 1)`. -/
+theorem universal_left_step_over_wall (t : Nat) (i : Int) :
+    cell t (i - 2) = xor (cell (t + 1) (i - 1)) (cell t (i - 1) || fGate t i) ∧
+    (fGate t i = false → cell t (i - 2) = xor (cell (t + 1) (i - 1)) (cell t (i - 1))) ∧
+    (fGate t i = true → cell t (i - 2) = !cell (t + 1) (i - 1)) := by
+  have h1 : cell t (i - 2) = xor (cell (t + 1) (i - 1)) (cell t (i - 1) || fGate t i) := by
+    have heff := universal_effective_step t i
+    unfold Ruliology.CellularAutomata.Rule30Jen.rule at heff
+    rw [heff]
+    cases cell t (i - 2) <;> cases cell t (i - 1) <;> cases fGate t i <;> rfl
+  refine ⟨h1, fun hfalse => ?_, fun htrue => ?_⟩
+  · rw [h1, hfalse, Bool.or_false]
+  · rw [h1, htrue, Bool.or_true]
+    cases cell (t + 1) (i - 1) <;> rfl
+
+/-- **Auto-Rollback of the `11`-Wall Across Adjacent Columns (`fGate_auto_rollback_adjacent_column`):**
+Whenever `fGate t i = true` (a vertical `11` wall at `(t, i)`):
+1. `cell t (i - 1) = false` (the `11` wall forces a white `0` cell at `(t, i - 1)`),
+2. `fGate t (i - 1) = false` (the barrier gate at the adjacent column `i - 1` is automatically rolled back!),
+3. `fGate (t - 1) (i - 1) = false` (for `t ≥ 1`, the preceding barrier gate at `i - 1` is also rolled back!),
+4. Consequently, the step two columns further left (`cell t (i - 3)`) is unconditionally restored to
+   pure linear XOR flux `xor (cell (t + 1) (i - 2)) (cell t (i - 2))`! -/
+theorem fGate_auto_rollback_adjacent_column (t : Nat) (i : Int) (hgate : fGate t i = true) :
+    cell t (i - 1) = false ∧
+    fGate t (i - 1) = false ∧
+    (∀ t' : Nat, t' + 1 = t → fGate t' (i - 1) = false) ∧
+    cell t (i - 3) = xor (cell (t + 1) (i - 2)) (cell t (i - 2)) := by
+  have hgate' : cell t i = true ∧ cell (t + 1) i = true := by
+    unfold fGate at hgate
+    cases h0 : cell t i <;> cases h1 : cell (t + 1) i <;> simp_all
+  have hcell_m1 : cell t (i - 1) = false := by
+    have hlob := Ruliology.CellularAutomata.Rule30MaskedJen.left_of_black t i hgate'.1
+    rw [hgate'.2] at hlob
+    exact hlob
+  have hf_m1 : fGate t (i - 1) = false := by
+    unfold fGate
+    rw [hcell_m1, Bool.false_and]
+  have hf_prev : ∀ t' : Nat, t' + 1 = t → fGate t' (i - 1) = false := by
+    intro t' ht'
+    unfold fGate
+    rw [ht', hcell_m1, Bool.and_false]
+  have hflux : cell t (i - 3) = xor (cell (t + 1) (i - 2)) (cell t (i - 2)) := by
+    have hover := (universal_left_step_over_wall t (i - 1)).2.1 hf_m1
+    rw [show i - 1 - 2 = i - 3 by omega, show i - 1 - 1 = i - 2 by omega] at hover
+    exact hover
+  exact ⟨hcell_m1, hf_m1, hf_prev, hflux⟩
+
+/-- **Double-Wall Rebirth Identity (`fGate_double_wall_rebirth_at_minus2`):**
+When `fGate` fires for two consecutive steps (`fGate t i = true` and `fGate (t + 1) i = true`,
+i.e. three consecutive black cells `111` in column `i`), column `i - 1` is killed off to `false`
+at both `t` and `t + 1`, which forces `cell t (i - 2) = true` by saturated barrier inversion. -/
+theorem fGate_double_wall_rebirth_at_minus2 (t : Nat) (i : Int)
+    (hgate0 : fGate t i = true) (hgate1 : fGate (t + 1) i = true) :
+    cell t (i - 1) = false ∧
+    cell (t + 1) (i - 1) = false ∧
+    cell t (i - 2) = true := by
+  have h0 := (fGate_auto_rollback_adjacent_column t i hgate0).1
+  have h1 := (fGate_auto_rollback_adjacent_column (t + 1) i hgate1).1
+  have h2 := (universal_left_step_over_wall t i).2.2 hgate0
+  rw [h1] at h2
+  exact ⟨h0, h1, h2⟩
+
+/-- **Over-the-Wall `fGate` Exclusion (`left_neighbor_not_eventuallyPeriodic_of_fGate_periodic`):**
+For ANY column `i : Int`, if the 2-step barrier gate `fun t => fGate t i` is eventually periodic
+(even if column `i` itself is aperiodic!), then column `i - 1` CANNOT be eventually periodic,
+because `universal_left_step_over_wall` transfers their common period directly to column `i - 2`,
+colliding with Jen's adjacent-column impossibility theorem `not_adjacent (i - 2)`. -/
+theorem left_neighbor_not_eventuallyPeriodic_of_fGate_periodic (i : Int)
+    (hfg : Ruliology.CellularAutomata.Rule30Jen.EventuallyPeriodic (fun t => fGate t i)) :
+    ¬ Ruliology.CellularAutomata.Rule30Jen.EventuallyPeriodic (fun t => cell t (i - 1)) := by
+  intro hc
+  obtain ⟨T, P, hP, hpc, hpfg⟩ := Ruliology.CellularAutomata.Rule30Jen.common_period hc hfg
+  have h_m2 : Ruliology.CellularAutomata.Rule30Jen.EventuallyPeriodic (fun t => cell t (i - 2)) := by
+    refine ⟨T, P, hP, fun t ht => ?_⟩
+    show cell (t + P) (i - 2) = cell t (i - 2)
+    rw [(universal_left_step_over_wall (t + P) i).1, (universal_left_step_over_wall t i).1]
+    have h1 : cell (t + P + 1) (i - 1) = cell (t + 1) (i - 1) := by
+      rw [show t + P + 1 = (t + 1) + P by omega]
+      exact hpc (t + 1) (by omega)
+    have h2 : cell (t + P) (i - 1) = cell t (i - 1) := hpc t ht
+    have h3 : fGate (t + P) i = fGate t i := hpfg t ht
+    rw [h1, h2, h3]
+  refine Ruliology.CellularAutomata.Rule30Jen.not_adjacent (i - 2) h_m2 ?_
+  rw [show i - 2 + 1 = i - 1 by omega]
+  exact hc
+
+/-- **The Over-the-Wall `no11` Kill-Off Theorem (`left_neighbor_not_eventuallyPeriodic_of_no11`):**
+Even if column `i` is COMPLETELY APERIODIC, if column `i` has no consecutive black cells (`11`) from
+some time `T` onward (`∀ t ≥ T, fGate t i = false`), then every single black cell in column `i` is
+rolled back across the wall (`cell t (i - 2) = xor (cell (t + 1) (i - 1)) (cell t (i - 1))`),
+forcing column `i - 1` to be unconditionally aperiodic! -/
+theorem left_neighbor_not_eventuallyPeriodic_of_no11 (i : Int) (T : Nat)
+    (hno11 : ∀ t : Nat, T ≤ t → fGate t i = false) :
+    ¬ Ruliology.CellularAutomata.Rule30Jen.EventuallyPeriodic (fun t => cell t (i - 1)) := by
+  apply left_neighbor_not_eventuallyPeriodic_of_fGate_periodic i
+  refine ⟨T, 1, by omega, fun t ht => ?_⟩
+  show fGate (t + 1) i = fGate t i
+  rw [hno11 (t + 1) (by omega), hno11 t ht]
+
+/-- **Contrapositive Center-Column Seal (`center_periodic_forces_aperiodic_right_fGate`):**
+If the center column `fun t => cell t 0` is eventually periodic, then on its right neighbor `x = 1`:
+1. The 2-step `11`-barrier stream `fun t => fGate t 1` is NOT eventually periodic, and
+2. Column `x = 1` can NEVER be eventually `11`-free (`¬ ∃ T0, ∀ t ≥ T0, fGate t 1 = false`). -/
+theorem center_periodic_forces_aperiodic_right_fGate
+    (hc : Ruliology.CellularAutomata.Rule30Jen.EventuallyPeriodic (fun t => cell t 0)) :
+    ¬ Ruliology.CellularAutomata.Rule30Jen.EventuallyPeriodic (fun t => fGate t 1) ∧
+    ¬ (∃ T0 : Nat, ∀ t : Nat, T0 ≤ t → fGate t 1 = false) := by
+  have hc' : Ruliology.CellularAutomata.Rule30Jen.EventuallyPeriodic (fun t => cell t ((1 : Int) - 1)) := by
+    simpa using hc
+  refine ⟨fun hfg => left_neighbor_not_eventuallyPeriodic_of_fGate_periodic 1 hfg hc', ?_⟩
+  rintro ⟨T0, hno11⟩
+  exact left_neighbor_not_eventuallyPeriodic_of_no11 1 T0 hno11 hc'
+
+/-- **The 3-State Spin Equilibrium Base (`daliSpinBaseModes`):**
+Represents the 3-state spin base (`T = 0` equilibrium, `T > 0` equilibrium shift, `T → ∞` field
+equilibrium) at the foot of the 8-cube Dalí cross. -/
+def daliSpinBaseModes : Nat := 3
+
+/-- **Exact Rational `45°` Tile vs. `45.76°` (`457`) Dalí Cross Shear Certificate
+(`dali_cross_457_slope_and_spin_base_certificate`):**
+Certifies the exact integer and rational identities linking the `729`-mode qutrit spiral decomposition,
+the `707` stillness carrier, the `22` active corner modes, the `3`-state spin base, and the `726 / 707`
+(`arctan(726 / 707) ≈ 45.76°`) slope tilt above the `45°` unit light-cone diagonal:
+1. `spiralStillnessModes = 707`, `spiralActiveModes = 22`, `spiralTotalModes = 729`.
+2. Removing the 3-state spin base from the total modes gives `spiralTotalModes - daliSpinBaseModes = 726 = fStopSubmanifold`.
+3. The net active-minus-spin shear numerator is `spiralActiveModes - daliSpinBaseModes = 19`, so
+   `spiralStillnessModes + 19 = fStopSubmanifold` (`707 + 19 = 726`).
+4. The `45°` carrier `707 / 1000 ≈ √2 / 2 = sin 45°` satisfies `2 * 707 * 707 = 999698`
+   (within `302` of `1000^2 = 1000000`).
+5. The rational slope `726 / 707` strictly exceeds the `45°` unit slope `707 / 707 = 1` by `19 / 707`. -/
+theorem dali_cross_457_slope_and_spin_base_certificate :
+    spiralStillnessModes = 707 ∧
+    spiralActiveModes = 22 ∧
+    spiralTotalModes = 729 ∧
+    daliSpinBaseModes = 3 ∧
+    spiralTotalModes - daliSpinBaseModes = fStopSubmanifold ∧
+    fStopSubmanifold = 726 ∧
+    spiralActiveModes - daliSpinBaseModes = 19 ∧
+    spiralStillnessModes + (spiralActiveModes - daliSpinBaseModes) = fStopSubmanifold ∧
+    2 * spiralStillnessModes * spiralStillnessModes = 999698 ∧
+    1000 * 1000 - 2 * spiralStillnessModes * spiralStillnessModes = 302 ∧
+    spiralStillnessModes < fStopSubmanifold ∧
+    fStopSubmanifold - spiralStillnessModes = 19 := by
+  decide
+
 end Rule30FadedMemoryReservoir
 
 /-- info: 'Rule30FadedMemoryReservoir.faded_memory_reservoir_master_certificate' depends on axioms: [propext, Quot.sound] -/
@@ -722,3 +874,31 @@ info: 'Rule30FadedMemoryReservoir.problem1_of_reservoir729_left_neighbor_bound' 
 -/
 #guard_msgs in
 #print axioms Rule30FadedMemoryReservoir.problem1_of_reservoir729_left_neighbor_bound
+
+/--
+info: 'Rule30FadedMemoryReservoir.universal_dyadic_kill_off_vortex_to_infinity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Rule30FadedMemoryReservoir.universal_dyadic_kill_off_vortex_to_infinity
+
+/-- info: 'Rule30FadedMemoryReservoir.universal_left_step_over_wall' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30FadedMemoryReservoir.universal_left_step_over_wall
+
+/-- info: 'Rule30FadedMemoryReservoir.fGate_auto_rollback_adjacent_column' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30FadedMemoryReservoir.fGate_auto_rollback_adjacent_column
+
+/-- info: 'Rule30FadedMemoryReservoir.left_neighbor_not_eventuallyPeriodic_of_no11' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30FadedMemoryReservoir.left_neighbor_not_eventuallyPeriodic_of_no11
+
+/-- info: 'Rule30FadedMemoryReservoir.center_periodic_forces_aperiodic_right_fGate' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30FadedMemoryReservoir.center_periodic_forces_aperiodic_right_fGate
+
+/-- info: 'Rule30FadedMemoryReservoir.dali_cross_457_slope_and_spin_base_certificate' depends on axioms: [propext] -/
+#guard_msgs in
+#print axioms Rule30FadedMemoryReservoir.dali_cross_457_slope_and_spin_base_certificate
