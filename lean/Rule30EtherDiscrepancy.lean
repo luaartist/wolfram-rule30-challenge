@@ -1877,6 +1877,120 @@ theorem no_periodic_universal_period2_window (M0 M1 M : Nat) (x0 : Int) (hM : 0 
           (hper2 (m + 1) (by omega)).2, (hper2 m (by omega)).2]
   exact no_two_periodic_columns_any_periods T T (2 * M) 2 (x0 - 1) (by omega) (by decide) hp_left hp_right
 
+/-- **Exact Right-to-Left Window Inversion (`period2_window_eq_not_right_drive`):**
+For ANY column `x0 : Int` in the Period-2 `0101...` state (`∀ m ≥ M0, cell (2 * m) x0 = false ∧
+cell (2 * m + 1) x0 = true`), the even-step window bit `u_m = cell (2 * m) (x0 - 1)` on its left
+neighbor is the exact logical negation of the even-step drive bit `cell (2 * m) (x0 + 1)` on its
+right neighbor. -/
+theorem period2_window_eq_not_right_drive (M0 : Nat) (x0 : Int)
+    (hper2 : ∀ m : Nat, M0 ≤ m → cell (2 * m) x0 = false ∧ cell (2 * m + 1) x0 = true)
+    (m : Nat) (hm : M0 ≤ m) :
+    cell (2 * m) (x0 - 1) = !(cell (2 * m) (x0 + 1)) := by
+  rw [cell_left_inversion (2 * m) x0, (hper2 m hm).1, (hper2 m hm).2]
+  cases (cell (2 * m) (x0 + 1)) <;> rfl
+
+/-- **Universal Period-2 Right-Hand Drive Exclusion (`no_periodic_universal_period2_right_drive`):**
+For ANY column `x0 : Int` in the Period-2 `0101...` state, the even-step drive stream
+`v_m = cell (2 * m) (x0 + 1)` on its right neighbor `x0 + 1` can NEVER be eventually periodic
+with any period `M > 0`. -/
+theorem no_periodic_universal_period2_right_drive (M0 M1 M : Nat) (x0 : Int) (hM : 0 < M)
+    (hper2 : ∀ m : Nat, M0 ≤ m → cell (2 * m) x0 = false ∧ cell (2 * m + 1) x0 = true)
+    (hv : ∀ m : Nat, M1 ≤ m → cell (2 * (m + M)) (x0 + 1) = cell (2 * m) (x0 + 1)) :
+    False := by
+  apply no_periodic_universal_period2_window M0 (M0 + M1) M x0 hM hper2
+  intro m hm
+  rw [period2_window_eq_not_right_drive M0 x0 hper2 (m + M) (by omega),
+      period2_window_eq_not_right_drive M0 x0 hper2 m (by omega),
+      hv m (by omega)]
+
+/-- **Period-2 Cascade Layer 8 (`period2_col_minus8_window_reproduction` at `x0 - 8`):**
+If 5 consecutive even-step bits on `x0 - 1` alternate (`(u_m, u_{m+1}, u_{m+2}, u_{m+3}, u_{m+4}) =
+(c, !c, c, !c, c)`), then Column `x0 - 8` (one full 7-column torus period left of `x0 - 1`)
+reproduces both the even window bit `c` and the odd shield bit `true` of Column `x0 - 1` with
+zero phase shift:
+`cell (2 * m) (x0 - 8) = c ∧ cell (2 * m + 1) (x0 - 8) = true`. -/
+theorem period2_col_minus8_window_reproduction (M0 : Nat) (x0 : Int)
+    (hper2 : ∀ m : Nat, M0 ≤ m → cell (2 * m) x0 = false ∧ cell (2 * m + 1) x0 = true)
+    (m : Nat) (hm : M0 ≤ m) (c : Bool)
+    (hu0 : cell (2 * m) (x0 - 1) = c)
+    (hu1 : cell (2 * m + 2) (x0 - 1) = !c)
+    (hu2 : cell (2 * m + 4) (x0 - 1) = c)
+    (hu3 : cell (2 * m + 6) (x0 - 1) = !c)
+    (hu4 : cell (2 * m + 8) (x0 - 1) = c) :
+    cell (2 * m) (x0 - 8) = c ∧
+    cell (2 * m + 1) (x0 - 8) = true := by
+  rcases period2_col_minus6_phases M0 x0 hper2 m hm with ⟨hm6_0, _⟩
+  rcases period2_col_minus7_torus_emergence M0 x0 hper2 m hm c hu0 hu1 hu2 hu3 with
+    ⟨_, hm7_0, hm7_1⟩
+  have hu1' : cell (2 * (m + 1)) (x0 - 1) = !c := by
+    rw [show 2 * (m + 1) = 2 * m + 2 by omega]; exact hu1
+  have hu2' : cell (2 * (m + 1) + 2) (x0 - 1) = !(!c) := by
+    rw [show 2 * (m + 1) + 2 = 2 * m + 4 by omega, Bool.not_not]; exact hu2
+  have hu3' : cell (2 * (m + 1) + 4) (x0 - 1) = !c := by
+    rw [show 2 * (m + 1) + 4 = 2 * m + 6 by omega]; exact hu3
+  have hu4' : cell (2 * (m + 1) + 6) (x0 - 1) = !(!c) := by
+    rw [show 2 * (m + 1) + 6 = 2 * m + 8 by omega, Bool.not_not]; exact hu4
+  rcases period2_col_minus7_torus_emergence M0 x0 hper2 (m + 1) (by omega) (!c) hu1' hu2' hu3' hu4' with
+    ⟨_, hm7_2, _⟩
+  rw [show 2 * (m + 1) = 2 * m + 1 + 1 by omega] at hm7_2
+  refine ⟨?_, ?_⟩
+  · rw [show x0 - 8 = (x0 - 7) - 1 by omega,
+        cell_left_inversion (2 * m) (x0 - 7),
+        show (x0 - 7) + 1 = x0 - 6 by omega,
+        hm7_1, hm7_0, hm6_0, hu0, hu1, hu2]
+    cases c <;> rfl
+  · rw [show x0 - 8 = (x0 - 7) - 1 by omega,
+        cell_left_of_true (2 * m + 1) (x0 - 7) hm7_1,
+        hm7_2]
+    rfl
+
+/-- **Unconditional Exclusion of Constant Window Streams (`no_constant_universal_period2_window`):**
+For ANY Period-2 (`0101...`) column `x0 : Int`, the even-step window stream `u_m = cell (2 * m) (x0 - 1)`
+can NEVER settle to a constant bit `c : Bool`. -/
+theorem no_constant_universal_period2_window (M0 M1 : Nat) (x0 : Int) (c : Bool)
+    (hper2 : ∀ m : Nat, M0 ≤ m → cell (2 * m) x0 = false ∧ cell (2 * m + 1) x0 = true)
+    (hu : ∀ m : Nat, M1 ≤ m → cell (2 * m) (x0 - 1) = c) :
+    False := by
+  apply no_periodic_universal_period2_window M0 M1 1 x0 (by decide) hper2
+  intro m hm
+  rw [hu (m + 1) (by omega), hu m hm]
+
+/-- **Unconditional Exclusion of Alternating Window Streams (`no_alternating_universal_period2_window`):**
+For ANY Period-2 (`0101...`) column `x0 : Int`, the even-step window stream `u_m = cell (2 * m) (x0 - 1)`
+can NEVER settle to an alternating `(c, !c, c, !c, ...)` stream (`M = 2`), ruling out the
+spontaneous `7 × 4` torus attractor globally by left light-cone collision. -/
+theorem no_alternating_universal_period2_window (M0 M1 : Nat) (x0 : Int) (c : Bool)
+    (hper2 : ∀ m : Nat, M0 ≤ m → cell (2 * m) x0 = false ∧ cell (2 * m + 1) x0 = true)
+    (hu_even : ∀ k : Nat, M1 ≤ k → cell (4 * k) (x0 - 1) = c)
+    (hu_odd : ∀ k : Nat, M1 ≤ k → cell (4 * k + 2) (x0 - 1) = !c) :
+    False := by
+  apply no_periodic_universal_period2_window M0 (2 * M1) 2 x0 (by decide) hper2
+  intro m hm
+  let k := m / 2
+  have hm_div : m = 2 * k ∨ m = 2 * k + 1 := by omega
+  rcases hm_div with hm0 | hm1
+  · rw [hm0,
+        show 2 * (2 * k + 2) = 4 * (k + 1) by omega,
+        show 2 * (2 * k) = 4 * k by omega,
+        hu_even (k + 1) (by omega),
+        hu_even k (by omega)]
+  · rw [hm1,
+        show 2 * (2 * k + 1 + 2) = 4 * (k + 1) + 2 by omega,
+        show 2 * (2 * k + 1) = 4 * k + 2 by omega,
+        hu_odd (k + 1) (by omega),
+        hu_odd k (by omega)]
+
+/-- **Combined Exclusion of Constant & Alternating Window Streams (`no_constant_or_alternating_universal_period2_window`):**
+Packages `no_constant_universal_period2_window` (`M = 1`) and `no_alternating_universal_period2_window` (`M = 2`)
+for any Period-2 (`0101...`) column `x0 : Int`. -/
+theorem no_constant_or_alternating_universal_period2_window (M0 M1 : Nat) (x0 : Int) (c : Bool)
+    (hper2 : ∀ m : Nat, M0 ≤ m → cell (2 * m) x0 = false ∧ cell (2 * m + 1) x0 = true) :
+    (¬ ∀ m : Nat, M1 ≤ m → cell (2 * m) (x0 - 1) = c) ∧
+    (¬ ((∀ k : Nat, M1 ≤ k → cell (4 * k) (x0 - 1) = c) ∧
+        (∀ k : Nat, M1 ≤ k → cell (4 * k + 2) (x0 - 1) = !c))) :=
+  ⟨no_constant_universal_period2_window M0 M1 x0 c hper2,
+   fun ⟨h_ev, h_od⟩ => no_alternating_universal_period2_window M0 M1 x0 c hper2 h_ev h_od⟩
+
 /-! ### 6. Theoretical Closure Interface: Single-Column Faded-Memory Contraction -/
 
 /-- **Upgraded All-Period Faded-Memory Periodicity Hypothesis (`SingleColumnFadedMemoryPeriodicity`):**
