@@ -39,12 +39,11 @@ recurrences, and explicit goalpost reductions leading to `Rule30Prize.Problem1`:
    left-step identity `cell t (i - 2) = xor (cell (t + 1) (i - 1)) (cell t (i - 1) || fGate t i)`,
    adjacent-column `fGate` auto-rollback, and `left_neighbor_not_eventuallyPeriodic_of_fGate_periodic`.
 
-5. **Explicit Goalpost Architecture (`sorry`-Backed Open Obligations)**:
-   Isolates the exact open left-half obligations (`Q01` for Period 2, `Q001` and `C3w w011`
-   for Period 3, `C3` for Period 4 necklaces `w0001`, `w0011`, `w0111`, and the left-neighbor
-   factor complexity bound for general Period `P`) as explicit `sorry` goalpost lemmas and
-   proves the unconditional Period 2, Period 3, Period 4, and `Rule30Prize.Problem1` target
-   theorems directly from them.
+5. **Explicit Goalpost Architecture (`0 sorry` Reductions from Named `Prop` Obligations)**:
+   Isolates the exact open left-half and finite-state observer obligations (`OpenGoalpostPeriod2_Q01`,
+   `OpenGoalpostPeriod3`, `OpenGoalpostPeriod4_C3`, `OpenGoalpostTailComplexityBound`, and
+   `OpenGoalpostFiniteStateObserver`) as explicit `Prop` definitions and proves the Period 2,
+   Period 3, Period 4, and `Rule30Prize.Problem1` target reductions from them with `0 sorry`s.
 -/
 
 namespace Rule30FadedMemoryReservoir
@@ -584,6 +583,163 @@ theorem problem1_of_reservoir729_left_neighbor_bound
   rcases hep with ⟨T1, Q, hQ, hleft⟩
   exact h_no_two T1 T0 Q P hQ hP hleft hcenter
 
+/-- **Eventual-Tail Factor Complexity Bound (`EventualTailComplexityBound`):**
+Relaxation of `Reservoir729ComplexityBound` that:
+1. Ignores the initial transient `0 ≤ t < T_tail`, bounding only the shifted tail `fun t => s (T_tail + t)`, and
+2. Replaces the global constant `729` by an arbitrary finite bound `C : Nat` (which may depend on `T0` and `P`). -/
+def EventualTailComplexityBound (s : Nat → Bool) (T_tail C : Nat) : Prop :=
+  (Rule30Equivalents.ShiftOrbit.factors (fun t => s (T_tail + t)) C).ncard ≤ C
+
+/-- **Tail-to-Global Eventual Periodicity Lift (`eventuallyPeriodic_of_tail_shift`):**
+If a shifted tail `fun t => s (T_tail + t)` is eventually periodic, then the full sequence `s` is
+eventually periodic (with onset `T_tail + T1` and the same period `Q`). -/
+theorem eventuallyPeriodic_of_tail_shift (s : Nat → Bool) (T_tail : Nat)
+    (htail : Ruliology.CellularAutomata.Rule30Jen.EventuallyPeriodic (fun t => s (T_tail + t))) :
+    Ruliology.CellularAutomata.Rule30Jen.EventuallyPeriodic s := by
+  rcases htail with ⟨T1, Q, hQ, hper⟩
+  refine ⟨T_tail + T1, Q, hQ, fun t ht => ?_⟩
+  have hstep : s (T_tail + (t - T_tail + Q)) = s (T_tail + (t - T_tail)) :=
+    hper (t - T_tail) (by omega)
+  rwa [show T_tail + (t - T_tail + Q) = t + Q by omega,
+       show T_tail + (t - T_tail) = t by omega] at hstep
+
+/-- **Eventual-Tail Morse–Hedlund Collapse (`eventuallyPeriodic_of_eventual_tail_complexity_bound`):**
+Any sequence `s : Nat → Bool` whose shifted tail `fun t => s (T_tail + t)` satisfies
+`EventualTailComplexityBound s T_tail C` for some `T_tail, C : Nat` is unconditionally `EventuallyPeriodic`.
+This proves that neither bounding the initial transient `0 ≤ t < T_tail` nor fixing `C = 729` is needed. -/
+theorem eventuallyPeriodic_of_eventual_tail_complexity_bound (s : Nat → Bool) (T_tail C : Nat)
+    (h : EventualTailComplexityBound s T_tail C) :
+    Ruliology.CellularAutomata.Rule30Jen.EventuallyPeriodic s := by
+  have htail_eq : Rule30Equivalents.EventuallyPeriodic (fun t => s (T_tail + t)) :=
+    (Rule30Equivalents.ShiftOrbit.eventuallyPeriodic_iff_exists_ncard_factors_le
+      (fun t => s (T_tail + t))).2 ⟨C, h⟩
+  rcases htail_eq with ⟨T1, Q, hQ, hper⟩
+  exact eventuallyPeriodic_of_tail_shift s T_tail ⟨T1, Q, hQ, hper⟩
+
+/-- **`Problem1` from a `(T0, P)`-Dependent Eventual-Tail Complexity Bound
+(`problem1_of_eventual_tail_complexity_bound`):**
+Proves unconditionally (`0 sorry`) that to establish `Rule30Prize.Problem1`, it suffices that for
+every candidate center onset `T0` and period `P > 0`, there exist SOME tail offset `T_tail : Nat`
+and SOME finite bound `C : Nat` (both allowed to depend on `T0` and `P`) bounding the tail complexity
+of the left neighbor `fun t => cell t (-1)`. -/
+theorem problem1_of_eventual_tail_complexity_bound
+    (h_tail_bound : ∀ (T0 P : Nat), 0 < P →
+      (∀ t : Nat, T0 ≤ t → cell (t + P) 0 = cell t 0) →
+      ∃ T_tail C : Nat, EventualTailComplexityBound (fun t => cell t (-1)) T_tail C) :
+    Ruliology.CellularAutomata.Rule30Prize.Problem1 := by
+  rintro ⟨T0, P, hP, hcenter⟩
+  obtain ⟨T_tail, C, hbound⟩ := h_tail_bound T0 P hP hcenter
+  have h_m1 : Ruliology.CellularAutomata.Rule30Jen.EventuallyPeriodic (fun t => cell t (-1)) :=
+    eventuallyPeriodic_of_eventual_tail_complexity_bound (fun t => cell t (-1)) T_tail C hbound
+  have h_0 : Ruliology.CellularAutomata.Rule30Jen.EventuallyPeriodic (fun t => cell t (-1 + 1)) :=
+    ⟨T0, P, hP, hcenter⟩
+  exact Ruliology.CellularAutomata.Rule30Jen.not_adjacent (-1) h_m1 h_0
+
+/-- **Finite-State Pigeonhole Principle on `Fin M` (`pigeonhole_fin`):**
+Among `M + 1` samples `0, 1, ..., M` of a trajectory `a : Nat → Fin M` in a finite state space
+of size `M`, two distinct samples `m < n ≤ M` must hit the exact same state `a m = a n`. -/
+theorem pigeonhole_fin {M : Nat} (a : Nat → Fin M) :
+    ∃ m n, m < n ∧ n ≤ M ∧ a m = a n := by
+  refine Classical.byContradiction fun hne => ?_
+  have hinj : ∀ m ∈ List.range (M + 1), ∀ n ∈ List.range (M + 1), a m = a n → m = n := by
+    intro m hm n hn e
+    simp only [List.mem_range] at hm hn
+    rcases Nat.lt_trichotomy m n with h | h | h
+    · exact absurd ⟨m, n, h, by omega, e⟩ hne
+    · exact h
+    · exact absurd ⟨n, m, h, by omega, e.symm⟩ hne
+  have hnd := Ruliology.CellularAutomata.Rule30Jen.nodup_map_of_inj a List.nodup_range hinj
+  have := Ruliology.CellularAutomata.Rule30Jen.length_le_of_subset hnd
+    (l₂ := List.finRange M) (fun x _ => List.mem_finRange x)
+  simp only [List.length_map, List.length_range, List.length_finRange] at this
+  omega
+
+/-- **Exact State-Trajectory Agreement under Periodic Driving (`state_agree_of_periodic_drive`):**
+If a state trajectory `state : Nat → Fin M` evolves deterministically via `state (t + 1) = step (state t) (drive t)`
+for all `t ≥ T0`, where `drive : Nat → Bool` is `P`-periodic from `T0` onward, then whenever two phase-aligned
+times `T0 + m * P` and `T0 + n * P` (`m ≤ n`) reach the same state, their future state trajectories agree forever. -/
+theorem state_agree_of_periodic_drive {M T0 P m n : Nat}
+    (state : Nat → Fin M) (drive : Nat → Bool) (step : Fin M → Bool → Fin M)
+    (hmn : m ≤ n)
+    (hdrive : ∀ t : Nat, T0 ≤ t → drive (t + P) = drive t)
+    (htrans : ∀ t : Nat, T0 ≤ t → state (t + 1) = step (state t) (drive t))
+    (heq : state (T0 + m * P) = state (T0 + n * P)) :
+    ∀ r : Nat, state (T0 + m * P + r) = state (T0 + n * P + r)
+  | 0 => by simpa using heq
+  | r + 1 => by
+    rw [show T0 + m * P + (r + 1) = (T0 + m * P + r) + 1 by omega,
+        show T0 + n * P + (r + 1) = (T0 + n * P + r) + 1 by omega,
+        htrans (T0 + m * P + r) (by omega),
+        htrans (T0 + n * P + r) (by omega),
+        state_agree_of_periodic_drive state drive step hmn hdrive htrans heq r]
+    have hdrv_eq : drive (T0 + n * P + r) = drive (T0 + m * P + r) := by
+      rw [show T0 + n * P + r = (T0 + m * P + r) + (n - m) * P by
+        rw [Nat.sub_mul]
+        have : m * P ≤ n * P := Nat.mul_le_mul_right P hmn
+        omega]
+      exact Ruliology.CellularAutomata.Rule30Jen.periodic_mul hdrive (n - m) (T0 + m * P + r) (by omega)
+    rw [hdrv_eq]
+
+/-- **Periodic-Driven Finite-State Machine Output Periodicity
+(`eventuallyPeriodic_of_periodic_driven_finite_state_machine`):**
+Separates the three exact structural obligations required to deduce eventual periodicity of a
+target sequence `target : Nat → Bool` from a periodic driving sequence `drive : Nat → Bool`:
+1. **Finite State Space (`Fin M`):** A state encoding `state : Nat → Fin M` taking values in a
+   genuinely finite type `Fin M` (where `M` may depend on `T0, P`, e.g. `M = 729`).
+2. **Exact Transition Law (`htrans`):** `state (t + 1) = step (state t) (drive t)` for all `t ≥ T0`.
+3. **Exact Readout Law (`hreadout`):** `target t = readout (state t) (drive t)` for all `t ≥ T0`.
+Under these three conditions, `target` is unconditionally `EventuallyPeriodic` (with onset
+`T1 ≤ T0 + M * P` and period `Q = (n - m) * P ≤ M * P`). -/
+theorem eventuallyPeriodic_of_periodic_driven_finite_state_machine
+    {M T0 P : Nat} (hP : 0 < P)
+    (state : Nat → Fin M) (drive target : Nat → Bool)
+    (step : Fin M → Bool → Fin M) (readout : Fin M → Bool → Bool)
+    (hdrive : ∀ t : Nat, T0 ≤ t → drive (t + P) = drive t)
+    (htrans : ∀ t : Nat, T0 ≤ t → state (t + 1) = step (state t) (drive t))
+    (hreadout : ∀ t : Nat, T0 ≤ t → target t = readout (state t) (drive t)) :
+    Ruliology.CellularAutomata.Rule30Jen.EventuallyPeriodic target := by
+  obtain ⟨m, n, hmn, hnM, heq⟩ := pigeonhole_fin (fun k => state (T0 + k * P))
+  have hagree := state_agree_of_periodic_drive state drive step (by omega) hdrive htrans heq
+  refine ⟨T0 + m * P, (n - m) * P, Nat.mul_pos (by omega) hP, fun t ht => ?_⟩
+  have h_t_eq : T0 + n * P + (t - (T0 + m * P)) = t + (n - m) * P := by
+    rw [Nat.sub_mul]
+    have : m * P ≤ n * P := Nat.mul_le_mul_right P (by omega)
+    omega
+  have h_st : state (t + (n - m) * P) = state t := by
+    have key := (hagree (t - (T0 + m * P))).symm
+    rwa [h_t_eq, show T0 + m * P + (t - (T0 + m * P)) = t by omega] at key
+  have h_dr : drive (t + (n - m) * P) = drive t :=
+    Ruliology.CellularAutomata.Rule30Jen.periodic_mul hdrive (n - m) t (by omega)
+  rw [hreadout (t + (n - m) * P) (by omega), hreadout t (by omega), h_st, h_dr]
+
+/-- **`Problem1` from Exact Finite-State Representation, Transition, and Readout of Column `-1`
+(`problem1_of_periodic_driven_finite_state_observer`):**
+Proves unconditionally (`0 sorry`) that if for every candidate center onset `T0` and period `P > 0`,
+there is some tail time `T_tail ≥ T0` and some finite state count `M : Nat` (e.g. `M = 729` or `M(T0, P)`)
+with `state : Nat → Fin M`, `step : Fin M → Bool → Fin M`, and `readout : Fin M → Bool → Bool`
+satisfying the exact transition and readout laws for `cell t (-1)` driven by `center t`,
+then `Rule30Prize.Problem1` holds unconditionally! -/
+theorem problem1_of_periodic_driven_finite_state_observer
+    (h_observer : ∀ (T0 P : Nat), 0 < P →
+      (∀ t : Nat, T0 ≤ t → cell (t + P) 0 = cell t 0) →
+      ∃ (T_tail M : Nat) (state : Nat → Fin M)
+        (step : Fin M → Bool → Fin M) (readout : Fin M → Bool → Bool),
+        T0 ≤ T_tail ∧
+        (∀ t : Nat, T_tail ≤ t → state (t + 1) = step (state t) (cell t 0)) ∧
+        (∀ t : Nat, T_tail ≤ t → cell t (-1) = readout (state t) (cell t 0))) :
+    Ruliology.CellularAutomata.Rule30Prize.Problem1 := by
+  rintro ⟨T0, P, hP, hcenter⟩
+  obtain ⟨T_tail, M, state, step, readout, hT_le, htrans, hreadout⟩ :=
+    h_observer T0 P hP hcenter
+  have hdrive : ∀ t : Nat, T_tail ≤ t → cell (t + P) 0 = cell t 0 :=
+    fun t ht => hcenter t (by omega)
+  have h_m1 : Ruliology.CellularAutomata.Rule30Jen.EventuallyPeriodic (fun t => cell t (-1)) :=
+    eventuallyPeriodic_of_periodic_driven_finite_state_machine hP state
+      (fun t => cell t 0) (fun t => cell t (-1)) step readout hdrive htrans hreadout
+  have h_0 : Ruliology.CellularAutomata.Rule30Jen.EventuallyPeriodic (fun t => cell t (-1 + 1)) :=
+    ⟨T0, P, hP, hcenter⟩
+  exact Ruliology.CellularAutomata.Rule30Jen.not_adjacent (-1) h_m1 h_0
+
 /-- **Origin-Anchored Left Light-Cone Catch (`origin_anchored_left_cone_catch`):**
 Because the automaton begins from a single black cell at `(t = 0, x = 0)` ("knowing where it begins"),
 for every pair of times `t₁ < t₂`, column `q = -t₂` is strictly outside the light cone at time `t₁`
@@ -658,7 +814,7 @@ theorem universal_dyadic_kill_off_vortex_to_infinity
     rw [Nat.pow_succ, Nat.mul_comm (2 ^ k) 2, Nat.mul_assoc]
   omega
 
-/-! ### 9. Over-the-Wall `fGate` Calculus, Right-Neighbor Contrapositive Seal, and `457` (`726 / 707`) Dalí Cross Shear -/
+/-! ### 9. Over-the-Wall `fGate` Calculus and Right-Neighbor Contrapositive Seal -/
 
 /-- **The 2-Step Vertical Barrier Gate (`fGate`):**
 At any column `i : Int` and time `t : Nat`, `fGate t i = cell t i && cell (t + 1) i` acts as the
@@ -814,22 +970,15 @@ theorem center_periodic_forces_aperiodic_right_fGate
   exact left_neighbor_not_eventuallyPeriodic_of_no11 1 T0 hno11 hc'
 
 /-- **The 3-State Spin Equilibrium Base (`daliSpinBaseModes`):**
-Represents the 3-state spin base (`T = 0` equilibrium, `T > 0` equilibrium shift, `T → ∞` field
-equilibrium) at the foot of the 8-cube Dalí cross. -/
+Represents the 3-state period-3 spin base (matching Jen 1989 Section 4a's period-3 cycle on `1`-blocks)
+at the foot of the 8-cube Dalí cross. -/
 def daliSpinBaseModes : Nat := 3
 
 /-- **Exact Rational `45°` Tile vs. `45.76°` (`457`) Dalí Cross Shear Certificate
 (`dali_cross_457_slope_and_spin_base_certificate`):**
 Certifies the exact integer and rational identities linking the `729`-mode qutrit spiral decomposition,
 the `707` stillness carrier, the `22` active corner modes, the `3`-state spin base, and the `726 / 707`
-(`arctan(726 / 707) ≈ 45.76°`) slope tilt above the `45°` unit light-cone diagonal:
-1. `spiralStillnessModes = 707`, `spiralActiveModes = 22`, `spiralTotalModes = 729`.
-2. Removing the 3-state spin base from the total modes gives `spiralTotalModes - daliSpinBaseModes = 726 = fStopSubmanifold`.
-3. The net active-minus-spin shear numerator is `spiralActiveModes - daliSpinBaseModes = 19`, so
-   `spiralStillnessModes + 19 = fStopSubmanifold` (`707 + 19 = 726`).
-4. The `45°` carrier `707 / 1000 ≈ √2 / 2 = sin 45°` satisfies `2 * 707 * 707 = 999698`
-   (within `302` of `1000^2 = 1000000`).
-5. The rational slope `726 / 707` strictly exceeds the `45°` unit slope `707 / 707 = 1` by `19 / 707`. -/
+(`arctan(726 / 707) ≈ 45.76°`) slope tilt above the `45°` unit light-cone diagonal. -/
 theorem dali_cross_457_slope_and_spin_base_certificate :
     spiralStillnessModes = 707 ∧
     spiralActiveModes = 22 ∧
@@ -844,6 +993,123 @@ theorem dali_cross_457_slope_and_spin_base_certificate :
     spiralStillnessModes < fStopSubmanifold ∧
     fStopSubmanifold - spiralStillnessModes = 19 := by
   decide
+
+/-! ### 10. Explicit Goalpost Inventory (`0 sorry` Reductions from Named `Prop` Obligations)
+
+This section isolates the exact open mathematical obligations as named `Prop` definitions
+(`OpenGoalpost*`) and proves the Period 2, Period 3, Period 4, and `Rule30Prize.Problem1`
+target theorems from them with zero `sorry`s.
+-/
+
+/-- **Period 1 Unconditional Exclusion (`center_not_eventually_period_one_unconditional`):**
+Already proved unconditionally (`0 sorry`) in `Rule30Prize`. -/
+theorem center_not_eventually_period_one_unconditional :
+    ¬ ∃ T0 : Nat, ∀ t : Nat, T0 ≤ t →
+      Ruliology.CellularAutomata.Rule30Prize.center (t + 1) =
+        Ruliology.CellularAutomata.Rule30Prize.center t :=
+  Ruliology.CellularAutomata.Rule30Prize.center_not_eventually_period_one
+
+/-- **Open Goalpost for Period 2 (`OpenGoalpostPeriod2_Q01`):**
+No finite start of the zero-driven left half `L (fun _ => false)` with a leftmost black cell
+keeps column `-1` black at every even step `2 * k`. -/
+def OpenGoalpostPeriod2_Q01 : Prop :=
+  Ruliology.CellularAutomata.Rule30PeriodTwo.Q01
+
+/-- **Target Reduction — Period 2 Excluded (`center_not_eventually_period_two_of_goalpost`):**
+Follows directly from `Rule30PeriodTwo.not_eventually_period_two_of_Q01` and
+`OpenGoalpostPeriod2_Q01`. -/
+theorem center_not_eventually_period_two_of_goalpost (h : OpenGoalpostPeriod2_Q01) :
+    ¬ ∃ T0 : Nat, ∀ t : Nat, T0 ≤ t →
+      Ruliology.CellularAutomata.Rule30Prize.center (t + 2) =
+        Ruliology.CellularAutomata.Rule30Prize.center t :=
+  Ruliology.CellularAutomata.Rule30PeriodTwo.not_eventually_period_two_of_Q01 h
+
+/-- **Open Goalpost for Period 3 (`OpenGoalpostPeriod3`):**
+Conjunction of the two left-half Period-3 obligations `Q001` and `C3w w011`. -/
+def OpenGoalpostPeriod3 : Prop :=
+  Ruliology.CellularAutomata.Rule30EtherThree.Q001 ∧
+  Ruliology.CellularAutomata.Rule30EtherThree.C3w
+    Ruliology.CellularAutomata.Rule30EtherThree.w011
+
+/-- **Target Reduction — Least Period 3 Necklaces Excluded (`least_period_three_excluded_of_goalpost`):**
+Excludes both primitive Period-3 necklaces (`001^∞` and `011^∞`) as eventual tails of the
+center column via `OpenGoalpostPeriod3`. -/
+theorem least_period_three_excluded_of_goalpost (h : OpenGoalpostPeriod3) :
+    (¬ ∃ T : Nat, ∀ t : Nat, T ≤ t →
+      cell t 0 = Ruliology.CellularAutomata.Rule30EtherThree.wordAt3
+        Ruliology.CellularAutomata.Rule30EtherThree.w001 (t - T)) ∧
+    (¬ ∃ T : Nat, ∀ t : Nat, T ≤ t →
+      cell t 0 = Ruliology.CellularAutomata.Rule30EtherThree.wordAt3
+        Ruliology.CellularAutomata.Rule30EtherThree.w011 (t - T)) :=
+  ⟨Ruliology.CellularAutomata.Rule30EtherThree.not_eventually_001_of_Q001 h.1,
+   Ruliology.CellularAutomata.Rule30EtherThree.not_eventually_011_of_C3w h.2⟩
+
+/-- **Open Goalpost for Period 4 (`OpenGoalpostPeriod4_C3`):**
+Conjunction of the three left-half `C3` obligations for the primitive Period-4 necklaces
+`w0001`, `w0011`, and `w0111`. -/
+def OpenGoalpostPeriod4_C3 : Prop :=
+  Ruliology.CellularAutomata.Rule30PeriodFourSkeleton.C3
+    Ruliology.CellularAutomata.Rule30Ether.w0001 ∧
+  Ruliology.CellularAutomata.Rule30PeriodFourSkeleton.C3
+    Ruliology.CellularAutomata.Rule30Ether.w0011 ∧
+  Ruliology.CellularAutomata.Rule30PeriodFourSkeleton.C3
+    Ruliology.CellularAutomata.Rule30Ether.w0111
+
+/-- **Target Reduction — Least Period 4 Necklaces Excluded (`least_period_four_excluded_of_goalpost`):**
+Excludes all three primitive Period-4 necklaces (`0001^∞`, `0011^∞`, `0111^∞`) as eventual
+tails of the center column via `Rule30PeriodFourSkeleton.least_period_four_of_C3` and
+`OpenGoalpostPeriod4_C3`. -/
+theorem least_period_four_excluded_of_goalpost (h : OpenGoalpostPeriod4_C3) :
+    (¬ ∃ T : Nat, ∀ t : Nat, T ≤ t →
+      cell t 0 = Ruliology.CellularAutomata.Rule30Ether.wordAt
+        Ruliology.CellularAutomata.Rule30Ether.w0001 (t - T)) ∧
+    (¬ ∃ T : Nat, ∀ t : Nat, T ≤ t →
+      cell t 0 = Ruliology.CellularAutomata.Rule30Ether.wordAt
+        Ruliology.CellularAutomata.Rule30Ether.w0011 (t - T)) ∧
+    (¬ ∃ T : Nat, ∀ t : Nat, T ≤ t →
+      cell t 0 = Ruliology.CellularAutomata.Rule30Ether.wordAt
+        Ruliology.CellularAutomata.Rule30Ether.w0111 (t - T)) :=
+  Ruliology.CellularAutomata.Rule30PeriodFourSkeleton.least_period_four_of_C3
+    h.1 h.2.1 h.2.2
+
+/-- **Open Goalpost for General Period `P` via `(T0, P)`-Dependent Eventual-Tail Complexity Bound
+(`OpenGoalpostTailComplexityBound`):**
+For every candidate center onset `T0` and period `P > 0`, there exist some tail offset `T_tail`
+and some finite bound `C` (both allowed to depend on `T0, P`) bounding the subword complexity
+of the shifted left-neighbor tail `fun t => cell (T_tail + t) (-1)`. -/
+def OpenGoalpostTailComplexityBound : Prop :=
+  ∀ (T0 P : Nat), 0 < P →
+    (∀ t : Nat, T0 ≤ t → cell (t + P) 0 = cell t 0) →
+    ∃ T_tail C : Nat, EventualTailComplexityBound (fun t => cell t (-1)) T_tail C
+
+/-- **Open Goalpost for General Period `P` via Finite-State Observer Representation
+(`OpenGoalpostFiniteStateObserver`):**
+For every candidate center onset `T0` and period `P > 0`, there exist a tail offset `T_tail ≥ T0`,
+a finite state count `M : Nat`, a state trajectory `state : Nat → Fin M`, a transition map
+`step : Fin M → Bool → Fin M`, and a readout map `readout : Fin M → Bool → Bool` that
+deterministically track `cell t (-1)` under driving by `cell t 0` for `t ≥ T_tail`. -/
+def OpenGoalpostFiniteStateObserver : Prop :=
+  ∀ (T0 P : Nat), 0 < P →
+    (∀ t : Nat, T0 ≤ t → cell (t + P) 0 = cell t 0) →
+    ∃ (T_tail M : Nat) (state : Nat → Fin M)
+      (step : Fin M → Bool → Fin M) (readout : Fin M → Bool → Bool),
+      T0 ≤ T_tail ∧
+      (∀ t : Nat, T_tail ≤ t → state (t + 1) = step (state t) (cell t 0)) ∧
+      (∀ t : Nat, T_tail ≤ t → cell t (-1) = readout (state t) (cell t 0))
+
+/-- **Target Reduction — Official `Problem1` from `OpenGoalpostTailComplexityBound`
+(`rule30_problem1_of_tail_complexity_goalpost`):** -/
+theorem rule30_problem1_of_tail_complexity_goalpost
+    (h : OpenGoalpostTailComplexityBound) :
+    Ruliology.CellularAutomata.Rule30Prize.Problem1 :=
+  problem1_of_eventual_tail_complexity_bound h
+
+/-- **Target Reduction — Official `Problem1` from `OpenGoalpostFiniteStateObserver`
+(`rule30_problem1_of_finite_state_observer_goalpost`):** -/
+theorem rule30_problem1_of_finite_state_observer_goalpost
+    (h : OpenGoalpostFiniteStateObserver) :
+    Ruliology.CellularAutomata.Rule30Prize.Problem1 :=
+  problem1_of_periodic_driven_finite_state_observer h
 
 end Rule30FadedMemoryReservoir
 
@@ -876,6 +1142,22 @@ info: 'Rule30FadedMemoryReservoir.problem1_of_reservoir729_left_neighbor_bound' 
 #print axioms Rule30FadedMemoryReservoir.problem1_of_reservoir729_left_neighbor_bound
 
 /--
+info: 'Rule30FadedMemoryReservoir.problem1_of_eventual_tail_complexity_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Rule30FadedMemoryReservoir.problem1_of_eventual_tail_complexity_bound
+
+/--
+info: 'Rule30FadedMemoryReservoir.problem1_of_periodic_driven_finite_state_observer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Rule30FadedMemoryReservoir.problem1_of_periodic_driven_finite_state_observer
+
+/--
 info: 'Rule30FadedMemoryReservoir.universal_dyadic_kill_off_vortex_to_infinity' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
@@ -902,3 +1184,11 @@ info: 'Rule30FadedMemoryReservoir.universal_dyadic_kill_off_vortex_to_infinity' 
 /-- info: 'Rule30FadedMemoryReservoir.dali_cross_457_slope_and_spin_base_certificate' depends on axioms: [propext] -/
 #guard_msgs in
 #print axioms Rule30FadedMemoryReservoir.dali_cross_457_slope_and_spin_base_certificate
+
+/--
+info: 'Rule30FadedMemoryReservoir.least_period_four_excluded_of_goalpost' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Rule30FadedMemoryReservoir.least_period_four_excluded_of_goalpost
