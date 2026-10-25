@@ -773,6 +773,67 @@ theorem col_neg2_chiral_echo_zero (T0 k : Nat) (c : Bool)
     cases c <;> rfl
   exact ⟨p0, p1, p2, p3⟩
 
+/-- Ether phase profile at `x = -2 = 5 - 7` (`5 mod 7`), matching Column 5 (`0011`). -/
+theorem E_col_neg2_phases (k : Nat) :
+    E (4 * k) (-2) = false ∧ E (4 * k + 1) (-2) = false ∧
+    E (4 * k + 2) (-2) = true ∧ E (4 * k + 3) (-2) = true := by
+  unfold E
+  have h0 : (4 * k) % 4 = 0 := by omega
+  have h1 : (4 * k + 1) % 4 = 1 := by omega
+  have h2 : (4 * k + 2) % 4 = 2 := by omega
+  have h3 : (4 * k + 3) % 4 = 3 := by omega
+  have hx : ((-2 : Int) % 7).toNat = 5 := by decide
+  rw [h0, h1, h2, h3, hx]
+  decide
+
+/-- **Layer 9 (`x = -3 = 4 - 7`) Exact Chiral Reproduction (`col_neg3_chiral_reproduction`):**
+If four consecutive blocks `k, k + 1, k + 2, k + 3` on Column 4 take either the constant
+Left-Handed Chair state `(c, !c) = (true, false)` or the constant Right-Handed Chair state
+`(c, !c) = (false, true)`, then gated window and shield transport across the zero-discrepancy
+seam `x = -2` reproduces the exact same 4-phase chiral state `(c, !c, false, false)` at
+`x = -3 = 4 - 7` (one full 7-column torus period left of Column 4)! -/
+theorem col_neg3_chiral_reproduction (T0 k : Nat) (c : Bool)
+    (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false) (hk : T0 ≤ 4 * k)
+    (ha0 : d (4 * k) 4 = c) (hb0 : d (4 * k + 1) 4 = !c)
+    (ha1 : d (4 * k + 4) 4 = c) (hb1 : d (4 * k + 5) 4 = !c)
+    (ha2 : d (4 * k + 8) 4 = c) (hb2 : d (4 * k + 9) 4 = !c)
+    (ha3 : d (4 * k + 12) 4 = c) (hb3 : d (4 * k + 13) 4 = !c) :
+    d (4 * k) (-3) = c ∧
+    d (4 * k + 1) (-3) = !c ∧
+    d (4 * k + 2) (-3) = false ∧
+    d (4 * k + 3) (-3) = false := by
+  have hE_n2 := E_col_neg2_phases k
+  have hd_n2 := col_neg2_chiral_echo_zero T0 k c hcol5 hk ha0 hb0 ha1 hb1 ha2 hb2
+  have hd_n2_next := col_neg2_chiral_echo_zero T0 (k + 1) c hcol5 (by omega)
+    (by rw [show 4 * (k + 1) = 4 * k + 4 by omega]; exact ha1)
+    (by rw [show 4 * (k + 1) + 1 = 4 * k + 5 by omega]; exact hb1)
+    (by rw [show 4 * (k + 1) + 4 = 4 * k + 8 by omega]; exact ha2)
+    (by rw [show 4 * (k + 1) + 5 = 4 * k + 9 by omega]; exact hb2)
+    (by rw [show 4 * (k + 1) + 8 = 4 * k + 12 by omega]; exact ha3)
+    (by rw [show 4 * (k + 1) + 9 = 4 * k + 13 by omega]; exact hb3)
+  have hd_n2_next0 := hd_n2_next.1
+  rw [show 4 * (k + 1) = (4 * k + 3) + 1 by omega] at hd_n2_next0
+  have hL7 := layer7_col_neg1_flux T0 k hcol5 hk
+  have p0 : d (4 * k) (-3) = c := by
+    have hw0 := d_gated_window (4 * k) (-2) hd_n2.1 hd_n2.2.1 hE_n2.1
+    rw [show (-2 : Int) - 1 = -3 by decide, show (-2 : Int) + 1 = -1 by decide] at hw0
+    rw [hw0, hL7.1, ha0, hb0, ha1, hb1]
+    cases c <;> rfl
+  have p1 : d (4 * k + 1) (-3) = !c := by
+    have hw1 := d_gated_window (4 * k + 1) (-2) hd_n2.2.1
+      (by rw [show (4 * k + 1) + 1 = 4 * k + 2 by omega]; exact hd_n2.2.2.1) hE_n2.2.1
+    rw [show (-2 : Int) - 1 = -3 by decide, show (-2 : Int) + 1 = -1 by decide] at hw1
+    rw [hw1, hL7.2.1, hb0, ha1, hb1]
+    cases c <;> rfl
+  have p2 : d (4 * k + 2) (-3) = false := by
+    have hs2 := d_gated_shield (4 * k + 2) (-2) hd_n2.2.2.1
+      (by rw [show (4 * k + 2) + 1 = 4 * k + 3 by omega]; exact hd_n2.2.2.2) hE_n2.2.2.1
+    rwa [show (-2 : Int) - 1 = -3 by decide] at hs2
+  have p3 : d (4 * k + 3) (-3) = false := by
+    have hs3 := d_gated_shield (4 * k + 3) (-2) hd_n2.2.2.2 hd_n2_next0 hE_n2.2.2.2
+    rwa [show (-2 : Int) - 1 = -3 by decide] at hs3
+  exact ⟨p0, p1, p2, p3⟩
+
 /-- **Exact Vacuum Identity Outside the Left Light Cone (`d_eq_E_outside_cone`):**
 For all `x < -t`, the single-cell evolution is in the vacuum (`cell t x = false`), so the
 discrepancy `d t x` equals the Ether `E t x` identically. -/
@@ -952,6 +1013,173 @@ theorem no_col4_all_ones_window (T0 K0 : Nat)
           hL6.2.2.2, hL5.2.2.2, hE0.2.2.2, hE1.2.2.2, ha1]
       decide
   exact no_zero_one_cell_stripe T1 0 hstripe
+
+/-- Predicate asserting that column `x` has the 4-periodic discrepancy profile `(v0, v1, v2, v3)`
+for all blocks `k ≥ K1`. -/
+def Col4Phase (K1 : Nat) (x : Int) (v0 v1 v2 v3 : Bool) : Prop :=
+  ∀ k : Nat, K1 ≤ k →
+    d (4 * k) x = v0 ∧ d (4 * k + 1) x = v1 ∧
+    d (4 * k + 2) x = v2 ∧ d (4 * k + 3) x = v3
+
+/-- Evaluates `E` on the 4 phases of block `k` at any column `x` with `(x % 7).toNat = xm`. -/
+theorem E_phases_of_mod7 (k : Nat) (x : Int) (xm : Nat) (hxm : (x % 7).toNat = xm) :
+    E (4 * k) x = etherTorusNat 0 xm ∧
+    E (4 * k + 1) x = etherTorusNat 1 xm ∧
+    E (4 * k + 2) x = etherTorusNat 2 xm ∧
+    E (4 * k + 3) x = etherTorusNat 3 xm := by
+  unfold E
+  have h0 : (4 * k) % 4 = 0 := by omega
+  have h1 : (4 * k + 1) % 4 = 1 := by omega
+  have h2 : (4 * k + 2) % 4 = 2 := by omega
+  have h3 : (4 * k + 3) % 4 = 3 := by omega
+  rw [h0, h1, h2, h3, hxm]
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
+/-- Universal 4-periodic sideways step from `(x, xR)` to `xL = x - 1` with zero block lag. -/
+theorem col4Phase_step_left (K1 : Nat) (xL x xR : Int) (xm xmp1 : Nat)
+    (hxL : x - 1 = xL) (hxR : x + 1 = xR)
+    (hxm : (x % 7).toNat = xm) (hxmp1 : (xR % 7).toNat = xmp1)
+    (q0 q1 q2 q3 p0 p1 p2 p3 r0 r1 r2 r3 : Bool)
+    (hq : Col4Phase K1 x q0 q1 q2 q3)
+    (hp : Col4Phase K1 xR p0 p1 p2 p3)
+    (hr0 : xor q1 (xor ((xor (etherTorusNat 0 xm) q0) || (xor (etherTorusNat 0 xmp1) p0))
+                       (etherTorusNat 0 xm || etherTorusNat 0 xmp1)) = r0)
+    (hr1 : xor q2 (xor ((xor (etherTorusNat 1 xm) q1) || (xor (etherTorusNat 1 xmp1) p1))
+                       (etherTorusNat 1 xm || etherTorusNat 1 xmp1)) = r1)
+    (hr2 : xor q3 (xor ((xor (etherTorusNat 2 xm) q2) || (xor (etherTorusNat 2 xmp1) p2))
+                       (etherTorusNat 2 xm || etherTorusNat 2 xmp1)) = r2)
+    (hr3 : xor q0 (xor ((xor (etherTorusNat 3 xm) q3) || (xor (etherTorusNat 3 xmp1) p3))
+                       (etherTorusNat 3 xm || etherTorusNat 3 xmp1)) = r3) :
+    Col4Phase K1 xL r0 r1 r2 r3 := by
+  intro k hk
+  have hqk := hq k hk
+  have hqkp1 := (hq (k + 1) (by omega)).1
+  rw [show 4 * (k + 1) = (4 * k + 3) + 1 by omega] at hqkp1
+  have hpk := hp k hk
+  have hEx := E_phases_of_mod7 k x xm hxm
+  have hExR := E_phases_of_mod7 k xR xmp1 hxmp1
+  rw [← hxL]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [d_sideways (4 * k) x, hxR, hqk.1, hqk.2.1, hpk.1, hEx.1, hExR.1, hr0]
+  · rw [d_sideways (4 * k + 1) x, hxR, show (4 * k + 1) + 1 = 4 * k + 2 by omega,
+        hqk.2.1, hqk.2.2.1, hpk.2.1, hEx.2.1, hExR.2.1, hr1]
+  · rw [d_sideways (4 * k + 2) x, hxR, show (4 * k + 2) + 1 = 4 * k + 3 by omega,
+        hqk.2.2.1, hqk.2.2.2, hpk.2.2.1, hEx.2.2.1, hExR.2.2.1, hr2]
+  · rw [d_sideways (4 * k + 3) x, hxR, hqk.2.2.2, hqkp1, hpk.2.2.2, hEx.2.2.2, hExR.2.2.2, hr3]
+
+/-- **General 7-Column Chiral Torus Step (`chiral_step_7_columns`):**
+At any column `x0` congruent to `5 mod 7`, if `x0` has zero discrepancy (`Col4Phase K1 x0 false false false false`)
+and `x0 - 1` has the chiral profile `(c, !c, false, false)` from block `K1` onward, then stepping 7 columns
+left across the torus reproduces zero discrepancy at `x0 - 7` and the exact same chiral profile
+`(c, !c, false, false)` at `x0 - 8` with zero block lag (`K1` unchanged)! -/
+theorem chiral_step_7_columns (K1 : Nat) (x0 : Int) (c : Bool)
+    (hx0 : (x0 % 7).toNat = 5)
+    (h0 : Col4Phase K1 x0 false false false false)
+    (h1 : Col4Phase K1 (x0 - 1) c (!c) false false) :
+    Col4Phase K1 (x0 - 7) false false false false ∧
+    Col4Phase K1 (x0 - 8) c (!c) false false := by
+  have h2 : Col4Phase K1 (x0 - 2) true (!c) false c :=
+    col4Phase_step_left K1 (x0 - 2) (x0 - 1) x0 4 5 (by omega) (by omega) (by omega) hx0
+      c (!c) false false false false false false true (!c) false c h1 h0
+      (by cases c <;> rfl) (by cases c <;> rfl) (by cases c <;> rfl) (by cases c <;> rfl)
+  have h3 : Col4Phase K1 (x0 - 3) c (!c) c true :=
+    col4Phase_step_left K1 (x0 - 3) (x0 - 2) (x0 - 1) 3 4 (by omega) (by omega) (by omega) (by omega)
+      true (!c) false c c (!c) false false c (!c) c true h2 h1
+      (by cases c <;> rfl) (by cases c <;> rfl) (by cases c <;> rfl) (by cases c <;> rfl)
+  have h4 : Col4Phase K1 (x0 - 4) c true (!c) false :=
+    col4Phase_step_left K1 (x0 - 4) (x0 - 3) (x0 - 2) 2 3 (by omega) (by omega) (by omega) (by omega)
+      c (!c) c true true (!c) false c c true (!c) false h3 h2
+      (by cases c <;> rfl) (by cases c <;> rfl) (by cases c <;> rfl) (by cases c <;> rfl)
+  have h5 : Col4Phase K1 (x0 - 5) (!c) true c c :=
+    col4Phase_step_left K1 (x0 - 5) (x0 - 4) (x0 - 3) 1 2 (by omega) (by omega) (by omega) (by omega)
+      c true (!c) false c (!c) c true (!c) true c c h4 h3
+      (by cases c <;> rfl) (by cases c <;> rfl) (by cases c <;> rfl) (by cases c <;> rfl)
+  have h6 : Col4Phase K1 (x0 - 6) c (!c) (!c) (!c) :=
+    col4Phase_step_left K1 (x0 - 6) (x0 - 5) (x0 - 4) 0 1 (by omega) (by omega) (by omega) (by omega)
+      (!c) true c c c true (!c) false c (!c) (!c) (!c) h5 h4
+      (by cases c <;> rfl) (by cases c <;> rfl) (by cases c <;> rfl) (by cases c <;> rfl)
+  have h7 : Col4Phase K1 (x0 - 7) false false false false :=
+    col4Phase_step_left K1 (x0 - 7) (x0 - 6) (x0 - 5) 6 0 (by omega) (by omega) (by omega) (by omega)
+      c (!c) (!c) (!c) (!c) true c c false false false false h6 h5
+      (by cases c <;> rfl) (by cases c <;> rfl) (by cases c <;> rfl) (by cases c <;> rfl)
+  have h8 : Col4Phase K1 (x0 - 8) c (!c) false false :=
+    col4Phase_step_left K1 (x0 - 8) (x0 - 7) (x0 - 6) 5 6 (by omega) (by omega) (by omega) (by omega)
+      false false false false c (!c) (!c) (!c) c (!c) false false h7 h6
+      (by cases c <;> rfl) (by cases c <;> rfl) (by cases c <;> rfl) (by cases c <;> rfl)
+  exact ⟨h7, h8⟩
+
+/-- By induction on `m : Nat`, `chiral_step_7_columns` propagates the zero-discrepancy Column-5
+echo `5 - 7 * m` and the chiral Column-4 profile `5 - 7 * m - 1` across all torus periods `m`. -/
+theorem chiral_echo_7m (K1 : Nat) (c : Bool)
+    (h0 : Col4Phase K1 5 false false false false)
+    (h1 : Col4Phase K1 4 c (!c) false false) :
+    ∀ m : Nat,
+      Col4Phase K1 (5 - 7 * (m : Int)) false false false false ∧
+      Col4Phase K1 (5 - 7 * (m : Int) - 1) c (!c) false false
+  | 0 => by
+    have hs0 : (5 : Int) - 7 * ((0 : Nat) : Int) = 5 := by omega
+    have hs1 : (5 : Int) - 7 * ((0 : Nat) : Int) - 1 = 4 := by omega
+    rw [hs1, hs0]
+    exact ⟨h0, h1⟩
+  | m + 1 => by
+    have ih := chiral_echo_7m K1 c h0 h1 m
+    have hstep := chiral_step_7_columns K1 (5 - 7 * (m : Int)) c (by omega) ih.1 ih.2
+    have hs0 : (5 : Int) - 7 * ((m + 1 : Nat) : Int) = (5 - 7 * (m : Int)) - 7 := by omega
+    have hs1 : (5 : Int) - 7 * ((m + 1 : Nat) : Int) - 1 = (5 - 7 * (m : Int)) - 8 := by omega
+    rw [hs1, hs0]
+    exact hstep
+
+/-- **Unconditional Exclusion of Both Chiral Window States (`no_chiral_col4_window`):**
+Neither the Left-Handed Chair window `(true, false)` (`c = true`) nor the Right-Handed Chair
+window `(false, true)` (`c = false`) can persist on Column 4 from any block `K0` onward while
+Column 5 has zero Ether discrepancy, because `chiral_echo_7m` generates a uniform Period-7
+Column-5 echo `d t (5 - 7 * m) = false` that collides with `no_periodic_col5_echo`! -/
+theorem no_chiral_col4_window (T0 K0 : Nat) (c : Bool)
+    (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false)
+    (ha : ∀ k : Nat, K0 ≤ k → d (4 * k) 4 = c)
+    (hb : ∀ k : Nat, K0 ≤ k → d (4 * k + 1) 4 = !c) :
+    False := by
+  let K1 := T0 + K0 + 1
+  have h0 : Col4Phase K1 5 false false false false := by
+    intro k hk
+    exact ⟨hcol5 (4 * k) (by omega), hcol5 (4 * k + 1) (by omega),
+           hcol5 (4 * k + 2) (by omega), hcol5 (4 * k + 3) (by omega)⟩
+  have h1 : Col4Phase K1 4 c (!c) false false := by
+    intro k hk
+    exact ⟨ha k (by omega), hb k (by omega),
+           col5_shield_mod2 T0 hcol5 k (by omega),
+           col5_shield_mod3 T0 hcol5 k (by omega)⟩
+  have hecho : ∀ (m : Nat) (t : Nat), 4 * K1 ≤ t → d t (5 - 7 * (m : Int)) = false := by
+    intro m t ht
+    have hm := (chiral_echo_7m K1 c h0 h1 m).1
+    let k := t / 4
+    have hk : K1 ≤ k := by omega
+    have hmk := hm k hk
+    have hk_div : t = 4 * k ∨ t = 4 * k + 1 ∨ t = 4 * k + 2 ∨ t = 4 * k + 3 := by omega
+    rcases hk_div with ht0 | ht1 | ht2 | ht3
+    · rw [ht0]; exact hmk.1
+    · rw [ht1]; exact hmk.2.1
+    · rw [ht2]; exact hmk.2.2.1
+    · rw [ht3]; exact hmk.2.2.2
+  exact no_periodic_col5_echo (4 * K1) hecho
+
+/-- **Master 4-State Window Exclusion Theorem (`no_constant_col4_window`):**
+All 4 constant 2-bit window states `(a, b) ∈ Bool × Bool` on Column 4 are unconditionally
+impossible when Column 5 matches the Period-4 Ether from `T0` onward:
+- `(false, false)` is killed by `part_B_reduces_to_part_A_of_col4_zero` (Part A horizontal extinction),
+- `(false, true)` is killed by `no_chiral_col4_window` with `c = false` (Right-Handed Period-7 echo),
+- `(true, false)` is killed by `no_chiral_col4_window` with `c = true` (Left-Handed Period-7 echo),
+- `(true, true)` is killed by `no_col4_all_ones_window` (Ether cancellation into a `(0, 1)` stripe). -/
+theorem no_constant_col4_window (T0 K0 : Nat) (a b : Bool)
+    (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false)
+    (ha : ∀ k : Nat, K0 ≤ k → d (4 * k) 4 = a)
+    (hb : ∀ k : Nat, K0 ≤ k → d (4 * k + 1) 4 = b) :
+    False := by
+  cases a <;> cases b
+  · exact part_B_reduces_to_part_A_of_col4_zero T0 K0 hcol5 ha hb
+  · exact no_chiral_col4_window T0 K0 false hcol5 ha hb
+  · exact no_chiral_col4_window T0 K0 true hcol5 ha hb
+  · exact no_col4_all_ones_window T0 K0 hcol5 ha hb
 
 /-! ### 6. Theoretical Closure Interface: Single-Column Faded-Memory Contraction -/
 
