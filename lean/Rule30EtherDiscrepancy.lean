@@ -4293,6 +4293,300 @@ theorem period4_0111_col_minus1_to_minus4
     cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
   exact ⟨hm1 k hk, ⟨h2_0, h2_1, h2_2, h2_3⟩, ⟨h3_0, h3_1, h3_2, h3_3⟩, ⟨h4_0, h4_1, h4_2, h4_3⟩⟩
 
+/-! ### 6.6 Unconditional Period-4 (`0111`) Layers 5–7, Window Exclusions, `no11_0001` Left-Vacuum Clash & 16-Word Orbit Classification -/
+
+/-- **Unconditional Period-4 (`0111`) Universal Cascade at Layers 5–7 (`period4_0111_col_minus5_to_minus7`):**
+For ANY column `x0 : Int` in the weight-3 Period-4 `0111` state, stepping leftward from Layer 4
+(`(false, a_{k+1}, false, false)`) through Layers 5, 6, and 7 yields:
+- **Layer 5 (`x0 - 5`):** `(!(xor a_{k+1} a_k), true, !a_{k+1}, !a_{k+1})` (with unconditional `true` at `4 * k + 1`)
+- **Layer 6 (`x0 - 6`):** `(xor a_{k+1} a_k, a_{k+1}, false, a_{k+2})` (where `!a_{k+1}` cancels out of `!(xor a_{k+2} a_{k+1})` at `4 * k + 3`, leaving `a_{k+2}` and unconditional `false` at `4 * k + 2`)
+- **Layer 7 (`x0 - 7`):** `(!a_{k+1}, true, !(xor a_{k+2} a_{k+1}), !(a_{k+2} && !a_{k+1}))` (where `xor a_{k+1} a_k || !(xor a_{k+1} a_k) = true` annihilates `a_k` at `4 * k`). -/
+theorem period4_0111_col_minus5_to_minus7
+    (K0 : Nat) (x0 : Int)
+    (hper4_0111 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = true ∧
+      cell (4 * k + 2) x0 = true ∧ cell (4 * k + 3) x0 = true)
+    (k : Nat) (hk : K0 ≤ k) :
+    (cell (4 * k) (x0 - 5) = !(xor (cell (4 * k + 4) (x0 - 1)) (cell (4 * k) (x0 - 1))) ∧
+     cell (4 * k + 1) (x0 - 5) = true ∧
+     cell (4 * k + 2) (x0 - 5) = !(cell (4 * k + 4) (x0 - 1)) ∧
+     cell (4 * k + 3) (x0 - 5) = !(cell (4 * k + 4) (x0 - 1))) ∧
+    (cell (4 * k) (x0 - 6) = xor (cell (4 * k + 4) (x0 - 1)) (cell (4 * k) (x0 - 1)) ∧
+     cell (4 * k + 1) (x0 - 6) = cell (4 * k + 4) (x0 - 1) ∧
+     cell (4 * k + 2) (x0 - 6) = false ∧
+     cell (4 * k + 3) (x0 - 6) = cell (4 * k + 8) (x0 - 1)) ∧
+    (cell (4 * k) (x0 - 7) = !(cell (4 * k + 4) (x0 - 1)) ∧
+     cell (4 * k + 1) (x0 - 7) = true ∧
+     cell (4 * k + 2) (x0 - 7) = !(xor (cell (4 * k + 8) (x0 - 1)) (cell (4 * k + 4) (x0 - 1))) ∧
+     cell (4 * k + 3) (x0 - 7) = !(cell (4 * k + 8) (x0 - 1) && !(cell (4 * k + 4) (x0 - 1)))) := by
+  have hm5 : ∀ j : Nat, K0 ≤ j →
+      cell (4 * j) (x0 - 5) = !(xor (cell (4 * j + 4) (x0 - 1)) (cell (4 * j) (x0 - 1))) ∧
+      cell (4 * j + 1) (x0 - 5) = true ∧
+      cell (4 * j + 2) (x0 - 5) = !(cell (4 * j + 4) (x0 - 1)) ∧
+      cell (4 * j + 3) (x0 - 5) = !(cell (4 * j + 4) (x0 - 1)) := by
+    intro j hj
+    rcases period4_0111_col_minus1_to_minus4 K0 x0 hper4_0111 j hj with
+      ⟨_, _, ⟨h3_0, h3_1, h3_2, h3_3⟩, ⟨h4_0, h4_1, h4_2, h4_3⟩⟩
+    rcases period4_0111_col_minus1_to_minus4 K0 x0 hper4_0111 (j + 1) (by omega) with
+      ⟨_, _, _, ⟨h4_4, _, _, _⟩⟩
+    rw [show 4 * (j + 1) = 4 * j + 4 by omega] at h4_4
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · rw [show x0 - 5 = (x0 - 4) - 1 by omega,
+          cell_left_inversion (4 * j) (x0 - 4),
+          show (x0 - 4) + 1 = x0 - 3 by omega, h4_1, h4_0, h3_0]
+      cases (cell (4 * j + 4) (x0 - 1)) <;> cases (cell (4 * j) (x0 - 1)) <;> rfl
+    · rw [show x0 - 5 = (x0 - 4) - 1 by omega,
+          cell_left_inversion (4 * j + 1) (x0 - 4),
+          show (x0 - 4) + 1 = x0 - 3 by omega,
+          show 4 * j + 1 + 1 = 4 * j + 2 by omega, h4_2, h4_1, h3_1]
+      cases (cell (4 * j + 4) (x0 - 1)) <;> rfl
+    · rw [show x0 - 5 = (x0 - 4) - 1 by omega,
+          cell_left_inversion (4 * j + 2) (x0 - 4),
+          show (x0 - 4) + 1 = x0 - 3 by omega,
+          show 4 * j + 2 + 1 = 4 * j + 3 by omega, h4_3, h4_2, h3_2]
+      cases (cell (4 * j + 4) (x0 - 1)) <;> rfl
+    · rw [show x0 - 5 = (x0 - 4) - 1 by omega,
+          cell_left_inversion (4 * j + 3) (x0 - 4),
+          show (x0 - 4) + 1 = x0 - 3 by omega,
+          show 4 * j + 3 + 1 = 4 * j + 4 by omega, h4_4, h4_3, h3_3]
+      cases (cell (4 * j + 4) (x0 - 1)) <;> rfl
+  have hm6 : ∀ j : Nat, K0 ≤ j →
+      cell (4 * j) (x0 - 6) = xor (cell (4 * j + 4) (x0 - 1)) (cell (4 * j) (x0 - 1)) ∧
+      cell (4 * j + 1) (x0 - 6) = cell (4 * j + 4) (x0 - 1) ∧
+      cell (4 * j + 2) (x0 - 6) = false ∧
+      cell (4 * j + 3) (x0 - 6) = cell (4 * j + 8) (x0 - 1) := by
+    intro j hj
+    rcases (period4_0111_col_minus1_to_minus4 K0 x0 hper4_0111 j hj).2.2.2 with ⟨h4_0, _, h4_2, h4_3⟩
+    rcases hm5 j hj with ⟨h5_0, h5_1, h5_2, h5_3⟩
+    rcases hm5 (j + 1) (by omega) with ⟨h5_4, _, _, _⟩
+    rw [show 4 * (j + 1) + 4 = 4 * j + 8 by omega,
+        show 4 * (j + 1) = 4 * j + 4 by omega] at h5_4
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · rw [show x0 - 6 = (x0 - 5) - 1 by omega,
+          cell_left_inversion (4 * j) (x0 - 5),
+          show (x0 - 5) + 1 = x0 - 4 by omega, h5_1, h5_0, h4_0]
+      cases (cell (4 * j + 4) (x0 - 1)) <;> cases (cell (4 * j) (x0 - 1)) <;> rfl
+    · rw [show x0 - 6 = (x0 - 5) - 1 by omega,
+          cell_left_of_true (4 * j + 1) (x0 - 5) h5_1,
+          show 4 * j + 1 + 1 = 4 * j + 2 by omega, h5_2]
+      cases (cell (4 * j + 4) (x0 - 1)) <;> rfl
+    · rw [show x0 - 6 = (x0 - 5) - 1 by omega,
+          cell_left_inversion (4 * j + 2) (x0 - 5),
+          show (x0 - 5) + 1 = x0 - 4 by omega,
+          show 4 * j + 2 + 1 = 4 * j + 3 by omega, h5_3, h5_2, h4_2]
+      cases (cell (4 * j + 4) (x0 - 1)) <;> rfl
+    · rw [show x0 - 6 = (x0 - 5) - 1 by omega,
+          cell_left_inversion (4 * j + 3) (x0 - 5),
+          show (x0 - 5) + 1 = x0 - 4 by omega,
+          show 4 * j + 3 + 1 = 4 * j + 4 by omega, h5_4, h5_3, h4_3]
+      cases (cell (4 * j + 8) (x0 - 1)) <;> cases (cell (4 * j + 4) (x0 - 1)) <;> rfl
+  rcases hm5 k hk with ⟨h5_0, h5_1, h5_2, h5_3⟩
+  rcases hm6 k hk with ⟨h6_0, h6_1, h6_2, h6_3⟩
+  rcases hm6 (k + 1) (by omega) with ⟨h6_4, _, _, _⟩
+  rw [show 4 * (k + 1) + 4 = 4 * k + 8 by omega,
+      show 4 * (k + 1) = 4 * k + 4 by omega] at h6_4
+  have h7_0 : cell (4 * k) (x0 - 7) = !(cell (4 * k + 4) (x0 - 1)) := by
+    rw [show x0 - 7 = (x0 - 6) - 1 by omega,
+        cell_left_inversion (4 * k) (x0 - 6),
+        show (x0 - 6) + 1 = x0 - 5 by omega, h6_1, h6_0, h5_0]
+    cases (cell (4 * k + 4) (x0 - 1)) <;> cases (cell (4 * k) (x0 - 1)) <;> rfl
+  have h7_1 : cell (4 * k + 1) (x0 - 7) = true := by
+    rw [show x0 - 7 = (x0 - 6) - 1 by omega,
+        cell_left_inversion (4 * k + 1) (x0 - 6),
+        show (x0 - 6) + 1 = x0 - 5 by omega,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega, h6_2, h6_1, h5_1]
+    cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+  have h7_2 : cell (4 * k + 2) (x0 - 7) =
+      !(xor (cell (4 * k + 8) (x0 - 1)) (cell (4 * k + 4) (x0 - 1))) := by
+    rw [show x0 - 7 = (x0 - 6) - 1 by omega,
+        cell_left_inversion (4 * k + 2) (x0 - 6),
+        show (x0 - 6) + 1 = x0 - 5 by omega,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega, h6_3, h6_2, h5_2]
+    cases (cell (4 * k + 8) (x0 - 1)) <;> cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+  have h7_3 : cell (4 * k + 3) (x0 - 7) =
+      !(cell (4 * k + 8) (x0 - 1) && !(cell (4 * k + 4) (x0 - 1))) := by
+    rw [show x0 - 7 = (x0 - 6) - 1 by omega,
+        cell_left_inversion (4 * k + 3) (x0 - 6),
+        show (x0 - 6) + 1 = x0 - 5 by omega,
+        show 4 * k + 3 + 1 = 4 * k + 4 by omega, h6_4, h6_3, h5_3]
+    cases (cell (4 * k + 8) (x0 - 1)) <;> cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+  exact ⟨⟨h5_0, h5_1, h5_2, h5_3⟩, ⟨h6_0, h6_1, h6_2, h6_3⟩, ⟨h7_0, h7_1, h7_2, h7_3⟩⟩
+
+/-- **Unconditional Period-4 (`0111`) Aperiodic Antithetic Dipoles (`period4_0111_aperiodic_dipoles`):**
+Without any periodicity or pattern assumption on the window stream `a_k = cell (4 * k) (x0 - 1)`,
+every block `k ≥ K0` forces three unconditional antithetic dipoles across Layers 3–7:
+1. Same-time horizontal dipole at `t = 4 * k`: `cell (4 * k) (x0 - 6) = !(cell (4 * k) (x0 - 5))` (`xor a_{k+1} a_k` vs `!(xor a_{k+1} a_k)`)
+2. Diagonal dipole at `(x0 - 4, x0 - 3)`: `cell (4 * k + 1) (x0 - 4) = !(cell (4 * k + 2) (x0 - 3))` (`a_{k+1}` vs `!a_{k+1}`)
+3. Diagonal dipole at `(x0 - 7, x0 - 6)`: `cell (4 * k) (x0 - 7) = !(cell (4 * k + 1) (x0 - 6))` (`!a_{k+1}` vs `a_{k+1}`). -/
+theorem period4_0111_aperiodic_dipoles
+    (K0 : Nat) (x0 : Int)
+    (hper4_0111 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = true ∧
+      cell (4 * k + 2) x0 = true ∧ cell (4 * k + 3) x0 = true)
+    (k : Nat) (hk : K0 ≤ k) :
+    cell (4 * k) (x0 - 6) = !(cell (4 * k) (x0 - 5)) ∧
+    cell (4 * k + 1) (x0 - 4) = !(cell (4 * k + 2) (x0 - 3)) ∧
+    cell (4 * k) (x0 - 7) = !(cell (4 * k + 1) (x0 - 6)) := by
+  rcases period4_0111_col_minus1_to_minus4 K0 x0 hper4_0111 k hk with
+    ⟨_, _, ⟨_, _, h3_2, _⟩, ⟨_, h4_1, _, _⟩⟩
+  rcases period4_0111_col_minus5_to_minus7 K0 x0 hper4_0111 k hk with
+    ⟨⟨h5_0, _, _, _⟩, ⟨h6_0, h6_1, _, _⟩, ⟨h7_0, _, _, _⟩⟩
+  refine ⟨?_, ?_, ?_⟩
+  · rw [h6_0, h5_0]
+    cases (cell (4 * k + 4) (x0 - 1)) <;> cases (cell (4 * k) (x0 - 1)) <;> rfl
+  · rw [h4_1, h3_2]
+    cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+  · rw [h7_0, h6_1]
+
+/-- **Universal Period-4 (`0111`) Window Exclusion (`no_periodic_universal_period4_0111_window`):**
+For ANY column `x0 : Int` in the weight-3 Period-4 `0111` state, the 1-bit window stream
+`a_k = cell (4 * k) (x0 - 1)` on its left neighbor `x0 - 1` can NEVER be eventually periodic
+with any period `M > 0`. -/
+theorem no_periodic_universal_period4_0111_window
+    (K0 K1 M : Nat) (x0 : Int) (hM : 0 < M)
+    (hper4_0111 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = true ∧
+      cell (4 * k + 2) x0 = true ∧ cell (4 * k + 3) x0 = true)
+    (ha : ∀ k : Nat, K1 ≤ k → cell (4 * (k + M)) (x0 - 1) = cell (4 * k) (x0 - 1)) :
+    False := by
+  let T : Nat := 4 * (K0 + K1) + 4
+  have hp_left : ColPeriodic T (4 * M) (x0 - 1) := by
+    intro t ht
+    let k := t / 4
+    have hk_div : t = 4 * k ∨ t = 4 * k + 1 ∨ t = 4 * k + 2 ∨ t = 4 * k + 3 := by omega
+    rcases hk_div with ht0 | ht1 | ht2 | ht3
+    · rw [ht0, show 4 * k + 4 * M = 4 * (k + M) by omega]
+      exact ha k (by omega)
+    · rw [ht1, show 4 * k + 1 + 4 * M = 4 * (k + M) + 1 by omega,
+          (period4_0111_col_minus1_to_minus4 K0 x0 hper4_0111 (k + M) (by omega)).1.2.1,
+          (period4_0111_col_minus1_to_minus4 K0 x0 hper4_0111 k (by omega)).1.2.1]
+    · rw [ht2, show 4 * k + 2 + 4 * M = 4 * (k + M) + 2 by omega,
+          (period4_0111_col_minus1_to_minus4 K0 x0 hper4_0111 (k + M) (by omega)).1.2.2.1,
+          (period4_0111_col_minus1_to_minus4 K0 x0 hper4_0111 k (by omega)).1.2.2.1]
+    · rw [ht3, show 4 * k + 3 + 4 * M = 4 * (k + M) + 3 by omega,
+          (period4_0111_col_minus1_to_minus4 K0 x0 hper4_0111 (k + M) (by omega)).1.2.2.2,
+          (period4_0111_col_minus1_to_minus4 K0 x0 hper4_0111 k (by omega)).1.2.2.2]
+  have hp_right : ColPeriodic T 4 ((x0 - 1) + 1) := by
+    intro t ht
+    rw [show (x0 - 1) + 1 = x0 by omega]
+    let k := t / 4
+    have hk_div : t = 4 * k ∨ t = 4 * k + 1 ∨ t = 4 * k + 2 ∨ t = 4 * k + 3 := by omega
+    rcases hk_div with ht0 | ht1 | ht2 | ht3
+    · rw [ht0, show 4 * k + 4 = 4 * (k + 1) by omega,
+          (hper4_0111 (k + 1) (by omega)).1, (hper4_0111 k (by omega)).1]
+    · rw [ht1, show 4 * k + 1 + 4 = 4 * (k + 1) + 1 by omega,
+          (hper4_0111 (k + 1) (by omega)).2.1, (hper4_0111 k (by omega)).2.1]
+    · rw [ht2, show 4 * k + 2 + 4 = 4 * (k + 1) + 2 by omega,
+          (hper4_0111 (k + 1) (by omega)).2.2.1, (hper4_0111 k (by omega)).2.2.1]
+    · rw [ht3, show 4 * k + 3 + 4 = 4 * (k + 1) + 3 by omega,
+          (hper4_0111 (k + 1) (by omega)).2.2.2, (hper4_0111 k (by omega)).2.2.2]
+  exact no_two_periodic_columns_any_periods T T (4 * M) 4 (x0 - 1) (by omega) (by decide) hp_left hp_right
+
+/-- **Universal Period-4 (`0001`) Skeleton Window Exclusion (`no_periodic_universal_period4_0001_skeleton_window`):**
+For ANY column `x0 : Int` in the weight-1 Period-4 `0001` state satisfying the right-half skeleton
+lock `hskel` on `x0 - 1`, the remaining 1-bit window stream `b_k = cell (4 * k + 1) (x0 - 1)` can
+NEVER be eventually periodic with any period `M > 0`. -/
+theorem no_periodic_universal_period4_0001_skeleton_window
+    (K0 K1 M : Nat) (x0 : Int) (hM : 0 < M)
+    (hper4_0001 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = false ∧ cell (4 * k + 3) x0 = true)
+    (hskel : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) (x0 - 1) = false ∧
+      cell (4 * k + 2) (x0 - 1) = false ∧
+      cell (4 * k + 3) (x0 - 1) = true)
+    (hb : ∀ k : Nat, K1 ≤ k → cell (4 * (k + M) + 1) (x0 - 1) = cell (4 * k + 1) (x0 - 1)) :
+    False := by
+  let T : Nat := 4 * (K0 + K1) + 4
+  have hp_left : ColPeriodic T (4 * M) (x0 - 1) := by
+    intro t ht
+    let k := t / 4
+    have hk_div : t = 4 * k ∨ t = 4 * k + 1 ∨ t = 4 * k + 2 ∨ t = 4 * k + 3 := by omega
+    rcases hk_div with ht0 | ht1 | ht2 | ht3
+    · rw [ht0, show 4 * k + 4 * M = 4 * (k + M) by omega,
+          (hskel (k + M) (by omega)).1, (hskel k (by omega)).1]
+    · rw [ht1, show 4 * k + 1 + 4 * M = 4 * (k + M) + 1 by omega]
+      exact hb k (by omega)
+    · rw [ht2, show 4 * k + 2 + 4 * M = 4 * (k + M) + 2 by omega,
+          (hskel (k + M) (by omega)).2.1, (hskel k (by omega)).2.1]
+    · rw [ht3, show 4 * k + 3 + 4 * M = 4 * (k + M) + 3 by omega,
+          (hskel (k + M) (by omega)).2.2, (hskel k (by omega)).2.2]
+  have hp_right : ColPeriodic T 4 ((x0 - 1) + 1) := by
+    intro t ht
+    rw [show (x0 - 1) + 1 = x0 by omega]
+    let k := t / 4
+    have hk_div : t = 4 * k ∨ t = 4 * k + 1 ∨ t = 4 * k + 2 ∨ t = 4 * k + 3 := by omega
+    rcases hk_div with ht0 | ht1 | ht2 | ht3
+    · rw [ht0, show 4 * k + 4 = 4 * (k + 1) by omega,
+          (hper4_0001 (k + 1) (by omega)).1, (hper4_0001 k (by omega)).1]
+    · rw [ht1, show 4 * k + 1 + 4 = 4 * (k + 1) + 1 by omega,
+          (hper4_0001 (k + 1) (by omega)).2.1, (hper4_0001 k (by omega)).2.1]
+    · rw [ht2, show 4 * k + 2 + 4 = 4 * (k + 1) + 2 by omega,
+          (hper4_0001 (k + 1) (by omega)).2.2.1, (hper4_0001 k (by omega)).2.2.1]
+    · rw [ht3, show 4 * k + 3 + 4 = 4 * (k + 1) + 3 by omega,
+          (hper4_0001 (k + 1) (by omega)).2.2.2, (hper4_0001 k (by omega)).2.2.2]
+  exact no_two_periodic_columns_any_periods T T (4 * M) 4 (x0 - 1) (by omega) (by decide) hp_left hp_right
+
+/-- **Period-4 (`0001`) Golden-Ratio `no11_0001` Left-Vacuum Clash (`period4_0001_no11_left_vacuum_clash`):**
+Under `hper4_0001` and `hskel`, Layer 7 (`x0 - 7`) satisfies `cell (4 * j + 3) (x0 - 7) = !b_{j+2}`.
+Whenever `(4 * k + 7, x0 - 7)` lies in the left vacuum (`x0 - 7 < -(4 * k + 7)`), both
+`cell (4 * k + 3) (x0 - 7)` and `cell (4 * k + 7) (x0 - 7)` are `false`, forcing BOTH
+`b_{k+2} = cell (4 * k + 9) (x0 - 1) = true` AND `b_{k+3} = cell (4 * k + 13) (x0 - 1) = true`,
+which directly clashes with the Golden-Ratio constraint `b_{k+2} && b_{k+3} = false` (`no11_0001`)! -/
+theorem period4_0001_no11_left_vacuum_clash
+    (K0 : Nat) (x0 : Int)
+    (hper4_0001 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = false ∧ cell (4 * k + 3) x0 = true)
+    (hskel : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) (x0 - 1) = false ∧
+      cell (4 * k + 2) (x0 - 1) = false ∧
+      cell (4 * k + 3) (x0 - 1) = true)
+    (k : Nat) (hk : K0 ≤ k)
+    (hno11 : (cell (4 * k + 9) (x0 - 1) && cell (4 * k + 13) (x0 - 1)) = false)
+    (hcone : x0 - 7 < -((4 * k + 7 : Nat) : Int)) :
+    False := by
+  rcases period4_0001_skeleton_col_minus6_clone_and_minus7_zero K0 x0 hper4_0001 hskel k hk with
+    ⟨_, _, _, _, _, h7_3⟩
+  rcases period4_0001_skeleton_col_minus6_clone_and_minus7_zero K0 x0 hper4_0001 hskel (k + 1) (by omega) with
+    ⟨_, _, _, _, _, h7_7⟩
+  rw [show 4 * (k + 1) + 9 = 4 * k + 13 by omega,
+      show 4 * (k + 1) + 3 = 4 * k + 7 by omega] at h7_7
+  have hf3 := cell_eq_false_of_lt (4 * k + 3) (x0 - 7) (by omega)
+  have hf7 := cell_eq_false_of_lt (4 * k + 7) (x0 - 7) hcone
+  rw [hf3] at h7_3
+  rw [hf7] at h7_7
+  revert h7_3 h7_7 hno11
+  cases (cell (4 * k + 9) (x0 - 1)) <;> cases (cell (4 * k + 13) (x0 - 1)) <;> decide
+
+/-- **Exhaustive 16-State Period-4 Cyclic Orbit Classification (`period4_16_words_orbit_classification`):**
+Every 4-bit temporal period-4 word `(w0, w1, w2, w3 : Bool)` belongs to one of the 6 canonical
+cyclic-shift orbits:
+1. Period-1 `0000` (`(false, false, false, false)`)
+2. Period-1 `1111` (`(true, true, true, true)`)
+3. Period-2 `0101` / `1010` (`(false, true, false, true)` or `(true, false, true, false)`)
+4. Weight-3 `0111` orbit (`0111`, `1110`, `1101`, `1011`)
+5. Weight-2 `0011` orbit (`0011`, `0110`, `1100`, `1001`)
+6. Weight-1 `0001` orbit (`0001`, `0010`, `0100`, `1000`). -/
+theorem period4_16_words_orbit_classification (w0 w1 w2 w3 : Bool) :
+    (w0 = false ∧ w1 = false ∧ w2 = false ∧ w3 = false) ∨
+    (w0 = true ∧ w1 = true ∧ w2 = true ∧ w3 = true) ∨
+    ((w0 = false ∧ w1 = true ∧ w2 = false ∧ w3 = true) ∨
+     (w0 = true ∧ w1 = false ∧ w2 = true ∧ w3 = false)) ∨
+    ((w0 = false ∧ w1 = true ∧ w2 = true ∧ w3 = true) ∨
+     (w0 = true ∧ w1 = true ∧ w2 = true ∧ w3 = false) ∨
+     (w0 = true ∧ w1 = true ∧ w2 = false ∧ w3 = true) ∨
+     (w0 = true ∧ w1 = false ∧ w2 = true ∧ w3 = true)) ∨
+    ((w0 = false ∧ w1 = false ∧ w2 = true ∧ w3 = true) ∨
+     (w0 = false ∧ w1 = true ∧ w2 = true ∧ w3 = false) ∨
+     (w0 = true ∧ w1 = true ∧ w2 = false ∧ w3 = false) ∨
+     (w0 = true ∧ w1 = false ∧ w2 = false ∧ w3 = true)) ∨
+    ((w0 = false ∧ w1 = false ∧ w2 = false ∧ w3 = true) ∨
+     (w0 = false ∧ w1 = false ∧ w2 = true ∧ w3 = false) ∨
+     (w0 = false ∧ w1 = true ∧ w2 = false ∧ w3 = false) ∨
+     (w0 = true ∧ w1 = false ∧ w2 = false ∧ w3 = false)) := by
+  cases w0 <;> cases w1 <;> cases w2 <;> cases w3 <;> decide
+
 end Rule30EtherDiscrepancy
 
 /-! ### 6.3 Kernel Axiom Audit (`#guard_msgs` / `#print axioms` Verification) -/
@@ -4364,3 +4658,27 @@ end Rule30EtherDiscrepancy
 /-- info: 'Rule30EtherDiscrepancy.period4_0111_col_minus1_to_minus4' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in
 #print axioms Rule30EtherDiscrepancy.period4_0111_col_minus1_to_minus4
+
+/-- info: 'Rule30EtherDiscrepancy.period4_0111_col_minus5_to_minus7' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.period4_0111_col_minus5_to_minus7
+
+/-- info: 'Rule30EtherDiscrepancy.period4_0111_aperiodic_dipoles' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.period4_0111_aperiodic_dipoles
+
+/-- info: 'Rule30EtherDiscrepancy.no_periodic_universal_period4_0111_window' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.no_periodic_universal_period4_0111_window
+
+/-- info: 'Rule30EtherDiscrepancy.no_periodic_universal_period4_0001_skeleton_window' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.no_periodic_universal_period4_0001_skeleton_window
+
+/-- info: 'Rule30EtherDiscrepancy.period4_0001_no11_left_vacuum_clash' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.period4_0001_no11_left_vacuum_clash
+
+/-- info: 'Rule30EtherDiscrepancy.period4_16_words_orbit_classification' does not depend on any axioms -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.period4_16_words_orbit_classification
