@@ -663,6 +663,85 @@ theorem chiral_absorption_to_col_neg2 (T0 k : Nat)
   rw [hs, hEn1, hE0, hL6, hL7]
   cases (d (4 * k + 3) (-1)) <;> cases (d (4 * k + 4) 4) <;> cases (d (4 * k + 5) 4) <;> rfl
 
+/-- **Layer 8 Cubic 1/8 Gate (`col_neg2_cubic_gate_mod1`):**
+At the torus seam `x = -2 = 5 - 7` (one full 7-column period left of Column 5), phase `4 * k + 1`
+evaluates to the exact 1/8 cubic conjunction `(!a_{k+1} && b_{k+1} && !b_k)` (complementary to
+the 7/8 Chair octant ratio). -/
+theorem col_neg2_cubic_gate_mod1 (T0 k : Nat)
+    (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false) (hk : T0 ≤ 4 * k) :
+    d (4 * k + 1) (-2) = (!(d (4 * k + 4) 4) && d (4 * k + 5) 4 && !(d (4 * k + 1) 4)) := by
+  have hs := d_sideways (4 * k + 1) (-1)
+  rw [show (-1 : Int) - 1 = -2 by decide, show (-1 : Int) + 1 = 0 by decide] at hs
+  have hEn1 := (E_col_neg1_phases k).2.1
+  have hE0 := (E_col0_phases k).2.1
+  have hL6 := (layer6_col0_flux T0 k hcol5 hk).2.1
+  have hL7_1 := (layer7_col_neg1_flux T0 k hcol5 hk).2.1
+  have hL7_2 := (layer7_col_neg1_flux T0 k hcol5 hk).2.2.1
+  rw [hs, hEn1, hE0, hL6, hL7_1, hL7_2]
+  cases (d (4 * k + 4) 4) <;> cases (d (4 * k + 5) 4) <;> cases (d (4 * k + 1) 4) <;> rfl
+
+/-- **Layer 8 Chiral Single-Bit Echo (`col_neg2_chiral_flip_mod2`):**
+At the torus seam `x = -2 = 5 - 7`, phase `4 * k + 2` combines `d (4 * k + 3) (-1) = d (4 * k + 4) 0`
+with the Right-Handed gate `d (4 * k + 2) (-1) = (!a_{k+1} && b_{k+1})` via `(a ^^ b) ^^ (!a && b) = (a && !b)`,
+flipping the chiral gate back to Left-Handed XORed with `a_{k+2} = d (4 * k + 8) 4`. -/
+theorem col_neg2_chiral_flip_mod2 (T0 k : Nat)
+    (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false) (hk : T0 ≤ 4 * k) :
+    d (4 * k + 2) (-2) = xor (d (4 * k + 8) 4) (d (4 * k + 4) 4 && !(d (4 * k + 5) 4)) := by
+  have habs := chiral_absorption_to_col_neg2 T0 k hcol5 hk
+  have hL7_2 := (layer7_col_neg1_flux T0 k hcol5 hk).2.2.1
+  have hL7_3 := (layer7_col_neg1_flux T0 k hcol5 hk).2.2.2
+  have hL6_next := (layer6_col0_flux T0 (k + 1) hcol5 (by omega)).1
+  rw [show 4 * (k + 1) + 4 = 4 * k + 8 by omega,
+      show 4 * (k + 1) + 1 = 4 * k + 5 by omega,
+      show 4 * (k + 1) = 4 * k + 4 by omega] at hL6_next
+  rw [habs, hL7_3, hL6_next, hL7_2]
+  cases (d (4 * k + 8) 4) <;> cases (d (4 * k + 4) 4) <;> cases (d (4 * k + 5) 4) <;> rfl
+
+/-- **Combined Torus Seam Theorem at Layer 8 (`layer8_col_neg2_seam`):**
+Packages the cubic 1/8 gate at `4 * k + 1` and the chiral flip echo at `4 * k + 2` on `x = -2 = 5 - 7`. -/
+theorem layer8_col_neg2_seam (T0 k : Nat)
+    (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false) (hk : T0 ≤ 4 * k) :
+    d (4 * k + 1) (-2) = (!(d (4 * k + 4) 4) && d (4 * k + 5) 4 && !(d (4 * k + 1) 4)) ∧
+    d (4 * k + 2) (-2) = xor (d (4 * k + 8) 4) (d (4 * k + 4) 4 && !(d (4 * k + 5) 4)) :=
+  ⟨col_neg2_cubic_gate_mod1 T0 k hcol5 hk, col_neg2_chiral_flip_mod2 T0 k hcol5 hk⟩
+
+/-- **Exact Vacuum Identity Outside the Left Light Cone (`d_eq_E_outside_cone`):**
+For all `x < -t`, the single-cell evolution is in the vacuum (`cell t x = false`), so the
+discrepancy `d t x` equals the Ether `E t x` identically. -/
+theorem d_eq_E_outside_cone (t : Nat) (x : Int) (hcone : x < -(t : Int)) :
+    d t x = E t x := by
+  unfold d
+  rw [cell_eq_false_of_lt t x hcone]
+  cases (E t x) <;> rfl
+
+/-- Every Period-7 translate `5 - 7 * m` of Column 5 has Ether value `true` at phase `4 * k + 2`. -/
+theorem E_col5_shift_7m_mod2 (k m : Nat) :
+    E (4 * k + 2) (5 - 7 * (m : Int)) = true := by
+  unfold E
+  have ht : (4 * k + 2) % 4 = 2 := by omega
+  have hx : ((5 - 7 * (m : Int)) % 7).toNat = 5 := by omega
+  rw [ht, hx]
+  decide
+
+/-- **Unconditional Light-Cone Exclusion of Period-7 Column-5 Torus Echoes (`no_periodic_col5_echo`):**
+It is impossible for all Period-7 translates `x = 5 - 7 * m` of Column 5 to have zero Ether
+discrepancy from any uniform time `T0` onward, because at `k = T0` and `m = 4 * T0 + 8`,
+the column `5 - 7 * m` lies strictly outside the left light cone at time `t = 4 * k + 2`,
+forcing `d (4 * k + 2) (5 - 7 * m) = E (4 * k + 2) (5 - 7 * m) = true`. -/
+theorem no_periodic_col5_echo (T0 : Nat)
+    (hecho : ∀ (m : Nat) (t : Nat), T0 ≤ t → d t (5 - 7 * (m : Int)) = false) :
+    False := by
+  let k := T0
+  let m := 4 * T0 + 8
+  have hcone : 5 - 7 * (m : Int) < -((4 * k + 2 : Nat) : Int) := by omega
+  have hd_true : d (4 * k + 2) (5 - 7 * (m : Int)) = true := by
+    rw [d_eq_E_outside_cone (4 * k + 2) (5 - 7 * (m : Int)) hcone]
+    exact E_col5_shift_7m_mod2 k m
+  have hd_false : d (4 * k + 2) (5 - 7 * (m : Int)) = false :=
+    hecho m (4 * k + 2) (by omega)
+  rw [hd_true] at hd_false
+  exact Bool.noConfusion hd_false
+
 /-- **Faded-Memory Reduction from Part B to Part A (`part_B_reduces_to_part_A_of_col4_zero`):**
 If Column 5 has zero Ether discrepancy from `T0` onward (`d t 5 = false`), and the two free
 window bits `a_k = d (4 * k) 4` and `b_k = d (4 * k + 1) 4` on Column 4 vanish from any block
