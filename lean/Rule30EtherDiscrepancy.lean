@@ -1393,7 +1393,168 @@ theorem no_periodic_col0_window (T0 M0 M : Nat) (hM : 0 < M)
     rfl
   exact no_two_periodic_columns_with_nonzero T1 (4 * M) 0 (by omega) hp0 hp1 (2 * T1 + 1) (by omega) hnz
 
+/-- Strictly to the right of the forward light cone (`t < p`), every cell is `false`. -/
+theorem cell_eq_false_of_gt : ∀ (t : Nat) (p : Int), (t : Int) < p → cell t p = false
+  | 0, p, h => by simp [cell]; omega
+  | t + 1, p, h => by
+    show rule (cell t (p - 1)) (cell t p) (cell t (p + 1)) = false
+    rw [cell_eq_false_of_gt t (p - 1) (by omega), cell_eq_false_of_gt t p (by omega),
+        cell_eq_false_of_gt t (p + 1) (by omega)]
+    rfl
+
+/-- Every cell on the right light-cone diagonal (`p = t`) is `true`. -/
+theorem cell_right_edge : ∀ t : Nat, cell t (t : Int) = true
+  | 0 => rfl
+  | t + 1 => by
+    show rule (cell t (((t + 1 : Nat) : Int) - 1)) (cell t ((t + 1 : Nat) : Int))
+      (cell t (((t + 1 : Nat) : Int) + 1)) = true
+    rw [show ((t + 1 : Nat) : Int) - 1 = (t : Int) by omega, cell_right_edge t,
+        cell_eq_false_of_gt t _ (by omega), cell_eq_false_of_gt t _ (by omega)]
+    rfl
+
+/-- **Right Light-Cone Vacuum & Diagonal Theorem (`cell_right_cone_and_diagonal`):**
+For every time step `t`, the right light-cone diagonal cell is black (`cell t t = true`)
+and every cell strictly to the right (`t < x`) is white (`cell t x = false`). -/
+theorem cell_right_cone_and_diagonal (t : Nat) :
+    cell t (t : Int) = true ∧ ∀ x : Int, (t : Int) < x → cell t x = false :=
+  ⟨cell_right_edge t, fun x hx => cell_eq_false_of_gt t x hx⟩
+
+/-- **No Two Adjacent All-Zero Columns (`no_two_adjacent_zero_columns`):**
+No two adjacent columns `xStar` and `xStar + 1` in Rule 30 can both remain `false` for all `t ≥ T1`,
+because zero-lag rightward propagation (`cell_zero_rightward`) forces `cell t t = false` at
+`t = T1 + xStar.toNat`, contradicting `cell_right_cone_and_diagonal` (`cell t t = true`). -/
+theorem no_two_adjacent_zero_columns (T1 : Nat) (xStar : Int)
+    (hz : ∀ t : Nat, T1 ≤ t → cell t xStar = false ∧ cell t (xStar + 1) = false) :
+    False := by
+  let t : Nat := T1 + xStar.toNat
+  let n : Nat := ((t : Int) - xStar).toNat
+  have hzero := (cell_zero_rightward T1 xStar hz n t (by omega)).1
+  have hx : xStar + (n : Int) = (t : Int) := by omega
+  rw [hx, (cell_right_cone_and_diagonal t).1] at hzero
+  exact Bool.noConfusion hzero
+
+/-- If column `x` is periodic with period `P` from `T1` onward, it is also periodic with any
+multiple `P * Q` from `T1` onward. -/
+theorem colPeriodic_mul_right (T1 P : Nat) (x : Int) (h : ColPeriodic T1 P x) :
+    ∀ Q : Nat, ColPeriodic T1 (P * Q) x
+  | 0 => by
+    intro t _
+    rw [Nat.mul_zero, Nat.add_zero]
+  | Q + 1 => by
+    intro t ht
+    have ih := colPeriodic_mul_right T1 P x h Q t ht
+    rw [Nat.mul_succ, ← Nat.add_assoc,
+        h (t + P * Q) (by omega), ih]
+
+/-- **Universal Exclusion of Any Two Adjacent Periodic Columns (`no_two_periodic_columns_any_periods`):**
+No two adjacent columns `x0` and `x0 + 1` in Rule 30 can be eventually periodic for ANY
+periods `P0 > 0` and `P1 > 0` (even without assuming a non-zero cell or referencing the Ether):
+1. Both columns share the common period `P = P0 * P1 > 0` from `T = max T0 T1` onward.
+2. Zero-lag leftward periodicity (`colPeriodic_leftward`) and left-cone vacuum pinning
+   (`cell_eq_false_of_colPeriodic_outside_cone`) pin `xStar` and `xStar + 1` to `false` for all `t ≥ T`.
+3. Zero-lag rightward zero propagation hits the right light-cone diagonal (`no_two_adjacent_zero_columns`). -/
+theorem no_two_periodic_columns_any_periods (T0 T1 P0 P1 : Nat) (x0 : Int)
+    (hP0 : 0 < P0) (hP1 : 0 < P1)
+    (hp0 : ColPeriodic T0 P0 x0) (hp1 : ColPeriodic T1 P1 (x0 + 1)) :
+    False := by
+  let T : Nat := max T0 T1
+  let P : Nat := P0 * P1
+  have hP : 0 < P := Nat.mul_pos hP0 hP1
+  have hp0T : ColPeriodic T P x0 := by
+    intro t ht
+    exact colPeriodic_mul_right T0 P0 x0 hp0 P1 t (by omega)
+  have hp1T : ColPeriodic T P (x0 + 1) := by
+    intro t ht
+    have hmul := colPeriodic_mul_right T1 P1 (x0 + 1) hp1 P0 t (by omega)
+    rwa [show P1 * P0 = P by exact Nat.mul_comm P1 P0] at hmul
+  let m : Nat := (x0 + (T : Int) + (P : Int) + 2).toNat
+  let xStar : Int := x0 - (m : Int)
+  rcases colPeriodic_leftward T P x0 hp0T hp1T m with ⟨hper0, hper1⟩
+  have hz : ∀ t : Nat, T ≤ t → cell t xStar = false ∧ cell t (xStar + 1) = false := by
+    intro t ht
+    refine ⟨?_, ?_⟩
+    · exact cell_eq_false_of_colPeriodic_outside_cone T P xStar hP hper0 (by omega) t ht
+    · exact cell_eq_false_of_colPeriodic_outside_cone T P (xStar + 1) hP hper1 (by omega) t ht
+  exact no_two_adjacent_zero_columns T xStar hz
+
+/-- **Right-Hand Drive Exclusion at Column 6 (`no_periodic_col6_drive`):**
+Because `col5_window_mod0` and `col5_window_mod1` teleport the right-hand drive bits
+`(d (4 * k) 6, d (4 * k + 1) 6)` across Column 5 into the Column 4 aperture window,
+if Column 5 matches the Period-4 `0011` Ether (`d t 5 = false` for `t ≥ T0`), the Column 6
+drive stream at phases `0, 1 mod 4` can NEVER be periodic of any period `M > 0`. -/
+theorem no_periodic_col6_drive (T0 K0 M : Nat) (hM : 0 < M)
+    (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false)
+    (ha6 : ∀ k : Nat, K0 ≤ k → d (4 * (k + M)) 6 = d (4 * k) 6)
+    (hb6 : ∀ k : Nat, K0 ≤ k → d (4 * (k + M) + 1) 6 = d (4 * k + 1) 6) :
+    False := by
+  let K1 : Nat := K0 + T0
+  have ha4 : ∀ k : Nat, K1 ≤ k → d (4 * (k + M)) 4 = d (4 * k) 4 := by
+    intro k hk
+    rw [col5_window_mod0 T0 hcol5 (k + M) (by omega),
+        col5_window_mod0 T0 hcol5 k (by omega)]
+    exact ha6 k (by omega)
+  have hb4 : ∀ k : Nat, K1 ≤ k → d (4 * (k + M) + 1) 4 = d (4 * k + 1) 4 := by
+    intro k hk
+    rw [col5_window_mod1 T0 hcol5 (k + M) (by omega),
+        col5_window_mod1 T0 hcol5 k (by omega)]
+    exact hb6 k (by omega)
+  exact no_periodic_col4_window T0 K1 M hM hcol5 ha4 hb4
+
+/-- **Right-Hand Drive Exclusion at Column 2 (`no_periodic_col2_drive`):**
+Because `col1_window_even` teleports the even-step drive bits `d (2 * m) 2` across Column 1
+to Column 0, if Column 1 matches the Period-2 `0101` Ether (`d t 1 = false` for `t ≥ T0`),
+the even-step drive stream `d (2 * m) 2` on Column 2 can NEVER be periodic of any period `M > 0`. -/
+theorem no_periodic_col2_drive (T0 M0 M : Nat) (hM : 0 < M)
+    (hcol1 : ∀ t : Nat, T0 ≤ t → d t 1 = false)
+    (hu2 : ∀ m : Nat, M0 ≤ m → d (2 * (m + M)) 2 = d (2 * m) 2) :
+    False := by
+  let M1 : Nat := M0 + T0
+  have hu0 : ∀ m : Nat, M1 ≤ m → d (2 * (m + M)) 0 = d (2 * m) 0 := by
+    intro m hm
+    rw [col1_window_even T0 hcol1 (m + M) (by omega),
+        col1_window_even T0 hcol1 m (by omega)]
+    exact hu2 m (by omega)
+  exact no_periodic_col0_window T0 M1 M hM hcol1 hu0
+
 /-! ### 6. Theoretical Closure Interface: Single-Column Faded-Memory Contraction -/
+
+/-- **Upgraded All-Period Faded-Memory Periodicity Hypothesis (`SingleColumnFadedMemoryPeriodicity`):**
+Because `no_two_periodic_columns_any_periods` unconditionally rules out any two adjacent periodic
+columns for arbitrary periods `(Q, P)`, the faded-memory contraction / finite-state reservoir
+(`3^6 = 729` modes or `fluxTrajectory ≤ 50`) does not need to contract the left neighbor `x0 - 1`
+all the way to zero discrepancy (`d = false`); it suffices that a periodic column `x0` of period
+`P > 0` traps its left neighbor `x0 - 1` into ANY eventually periodic attractor of period `Q > 0`. -/
+structure SingleColumnFadedMemoryPeriodicity : Prop where
+  step_periodic :
+    ∀ (T0 P : Nat) (x0 : Int),
+      0 < P →
+      ColPeriodic T0 P x0 →
+      ∃ T1 Q : Nat, 0 < Q ∧ ColPeriodic T1 Q (x0 - 1)
+
+/-- **All-Period Single-Column Closure (`all_periods_single_column_closure`):**
+Under `SingleColumnFadedMemoryPeriodicity`, no column `x0` can ever become periodic of any
+period `P > 0` from any time `T0` onward. -/
+theorem all_periods_single_column_closure
+    (h : SingleColumnFadedMemoryPeriodicity)
+    (T0 P : Nat) (x0 : Int) (hP : 0 < P)
+    (hcol : ColPeriodic T0 P x0) :
+    False := by
+  rcases h.step_periodic T0 P x0 hP hcol with ⟨T1, Q, hQ, hleft⟩
+  have hright : ColPeriodic T0 P ((x0 - 1) + 1) := by
+    intro t ht
+    rw [show (x0 - 1) + 1 = x0 by omega]
+    exact hcol t ht
+  exact no_two_periodic_columns_any_periods T1 T0 Q P (x0 - 1) hQ hP hleft hright
+
+/-- **All-Period Center-Column Closure (`all_periods_center_column_closure`):**
+Under `SingleColumnFadedMemoryPeriodicity`, the center column `x = 0` can never become
+periodic with any period `P > 0` from any time `T0` onward (Problem 1 for all periods `P ≥ 1`). -/
+theorem all_periods_center_column_closure
+    (h : SingleColumnFadedMemoryPeriodicity)
+    (T0 P : Nat) (hP : 0 < P)
+    (hcenter : ColPeriodic T0 P 0) :
+    False :=
+  all_periods_single_column_closure h T0 P 0 hP hcenter
 
 /-- **Single-Column Faded-Memory Contraction Hypothesis (`SingleColumnFadedMemoryContraction`):**
 Formalizes the theoretical bridge step: if a single column `x0` has zero Ether discrepancy
