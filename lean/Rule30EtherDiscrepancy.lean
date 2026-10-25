@@ -2285,6 +2285,114 @@ theorem universal_period4_dali_diagonal_shift (K0 : Nat) (x0 : Int)
       show 4 * (k + 1) = 4 * k + 4 by omega] at hm3
   exact hm5.trans hm3.symm
 
+/-- **Universal Period-4 Cascade Layer 6 (`period4_col_minus6_phases` at `x0 - 6`):**
+Because `period4_col_minus4_phases` proves `cell (4 * k + 3) (x0 - 4) = true` unconditionally,
+stepping to Layer 6 (`x0 - 6`) makes the OR-gate at phase `4 * k + 3` evaluate to `true`
+unconditionally (`cell (4 * k + 3) (x0 - 5) || true = true`), annihilating `cell (4 * k + 3) (x0 - 5)`
+and producing a pure 3-tap linear parity `xor (xor A_{k+2} B_{k+1}) A_{k+1}` at `4 * k + 3`:
+- `cell (4 * k) (x0 - 6) = xor (xor (cell (4 * k + 5) (x0 - 1)) (cell (4 * k + 4) (x0 - 1) && !(cell (4 * k + 1) (x0 - 1)))) (!(cell (4 * k) (x0 - 1)) && xor (cell (4 * k + 4) (x0 - 1)) (cell (4 * k + 1) (x0 - 1)))`
+- `cell (4 * k + 1) (x0 - 6) = !(xor (cell (4 * k + 4) (x0 - 1)) (cell (4 * k + 5) (x0 - 1)) && cell (4 * k + 1) (x0 - 1))`
+- `cell (4 * k + 2) (x0 - 6) = (cell (4 * k + 4) (x0 - 1) || !(cell (4 * k + 5) (x0 - 1)))`
+- `cell (4 * k + 3) (x0 - 6) = xor (xor (cell (4 * k + 8) (x0 - 1)) (cell (4 * k + 5) (x0 - 1))) (cell (4 * k + 4) (x0 - 1))`. -/
+theorem period4_col_minus6_phases (K0 : Nat) (x0 : Int)
+    (hper4 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = true ∧ cell (4 * k + 3) x0 = true)
+    (k : Nat) (hk : K0 ≤ k) :
+    cell (4 * k) (x0 - 6) =
+      xor (xor (cell (4 * k + 5) (x0 - 1)) (cell (4 * k + 4) (x0 - 1) && !(cell (4 * k + 1) (x0 - 1))))
+          (!(cell (4 * k) (x0 - 1)) && xor (cell (4 * k + 4) (x0 - 1)) (cell (4 * k + 1) (x0 - 1))) ∧
+    cell (4 * k + 1) (x0 - 6) =
+      !(xor (cell (4 * k + 4) (x0 - 1)) (cell (4 * k + 5) (x0 - 1)) && cell (4 * k + 1) (x0 - 1)) ∧
+    cell (4 * k + 2) (x0 - 6) =
+      (cell (4 * k + 4) (x0 - 1) || !(cell (4 * k + 5) (x0 - 1))) ∧
+    cell (4 * k + 3) (x0 - 6) =
+      xor (xor (cell (4 * k + 8) (x0 - 1)) (cell (4 * k + 5) (x0 - 1))) (cell (4 * k + 4) (x0 - 1)) := by
+  rcases period4_col_minus4_phases K0 x0 hper4 k hk with ⟨hm4_0, hm4_1, hm4_2, hm4_3⟩
+  rcases period4_col_minus5_phases K0 x0 hper4 k hk with ⟨hm5_0, hm5_1, hm5_2, hm5_3⟩
+  rcases period4_col_minus5_phases K0 x0 hper4 (k + 1) (by omega) with ⟨hm5_4, _, _, _⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [show x0 - 6 = (x0 - 5) - 1 by omega,
+        cell_left_inversion (4 * k) (x0 - 5),
+        show (x0 - 5) + 1 = x0 - 4 by omega,
+        hm5_1, hm5_0, hm4_0]
+    cases (cell (4 * k + 5) (x0 - 1)) <;> cases (cell (4 * k + 4) (x0 - 1)) <;>
+    cases (cell (4 * k + 1) (x0 - 1)) <;> cases (cell (4 * k) (x0 - 1)) <;> rfl
+  · rw [show x0 - 6 = (x0 - 5) - 1 by omega,
+        cell_left_inversion (4 * k + 1) (x0 - 5),
+        show (x0 - 5) + 1 = x0 - 4 by omega,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega,
+        hm5_2, hm5_1, hm4_1]
+    cases (cell (4 * k + 5) (x0 - 1)) <;> cases (cell (4 * k + 4) (x0 - 1)) <;>
+    cases (cell (4 * k + 1) (x0 - 1)) <;> rfl
+  · rw [show x0 - 6 = (x0 - 5) - 1 by omega,
+        cell_left_inversion (4 * k + 2) (x0 - 5),
+        show (x0 - 5) + 1 = x0 - 4 by omega,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega,
+        hm5_3, hm5_2, hm4_2]
+    cases (cell (4 * k + 5) (x0 - 1)) <;> cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+  · rw [show x0 - 6 = (x0 - 5) - 1 by omega,
+        cell_left_inversion (4 * k + 3) (x0 - 5),
+        show (x0 - 5) + 1 = x0 - 4 by omega,
+        show 4 * k + 3 + 1 = 4 * (k + 1) by omega,
+        hm5_4,
+        show 4 * (k + 1) + 4 = 4 * k + 8 by omega,
+        show 4 * (k + 1) + 1 = 4 * k + 5 by omega,
+        show 4 * (k + 1) = 4 * k + 4 by omega,
+        hm5_3, hm4_3]
+    cases (cell (4 * k + 8) (x0 - 1)) <;> cases (cell (4 * k + 5) (x0 - 1)) <;>
+    cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+
+/-- **Universal Period-4 Spontaneous 7×4 Torus Emergence (`period4_col_minus7_torus_emergence`):**
+For ANY column `x0 : Int` in the Period-4 `0011` state, if three consecutive blocks `k, k + 1, k + 2`
+on its left neighbor `x0 - 1` take either chiral Chair state `(A, B) = (c, !c)` for `c : Bool`, then
+7 columns to the left at `x0 - 7`, the 4-step block `[4 * k .. 4 * k + 3]` spontaneously reproduces
+the exact `0011` pattern `(false, false, true, true)` of `x0`! -/
+theorem period4_col_minus7_torus_emergence (K0 : Nat) (x0 : Int)
+    (hper4 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = true ∧ cell (4 * k + 3) x0 = true)
+    (k : Nat) (hk : K0 ≤ k) (c : Bool)
+    (ha0 : cell (4 * k) (x0 - 1) = c) (hb0 : cell (4 * k + 1) (x0 - 1) = !c)
+    (ha1 : cell (4 * k + 4) (x0 - 1) = c) (hb1 : cell (4 * k + 5) (x0 - 1) = !c)
+    (ha2 : cell (4 * k + 8) (x0 - 1) = c) (hb2 : cell (4 * k + 9) (x0 - 1) = !c) :
+    cell (4 * k) (x0 - 7) = false ∧
+    cell (4 * k + 1) (x0 - 7) = false ∧
+    cell (4 * k + 2) (x0 - 7) = true ∧
+    cell (4 * k + 3) (x0 - 7) = true := by
+  rcases period4_col_minus5_phases K0 x0 hper4 k hk with ⟨hm5_0, hm5_1, hm5_2, hm5_3⟩
+  rcases period4_col_minus6_phases K0 x0 hper4 k hk with ⟨hm6_0, hm6_1, hm6_2, hm6_3⟩
+  rcases period4_col_minus6_phases K0 x0 hper4 (k + 1) (by omega) with ⟨hm6_4, _, _, _⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [show x0 - 7 = (x0 - 6) - 1 by omega,
+        cell_left_inversion (4 * k) (x0 - 6),
+        show (x0 - 6) + 1 = x0 - 5 by omega,
+        hm6_1, hm6_0, hm5_0, ha0, hb0, ha1, hb1]
+    cases c <;> rfl
+  · rw [show x0 - 7 = (x0 - 6) - 1 by omega,
+        cell_left_inversion (4 * k + 1) (x0 - 6),
+        show (x0 - 6) + 1 = x0 - 5 by omega,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega,
+        hm6_2, hm6_1, hm5_1, hb0, ha1, hb1]
+    cases c <;> rfl
+  · rw [show x0 - 7 = (x0 - 6) - 1 by omega,
+        cell_left_inversion (4 * k + 2) (x0 - 6),
+        show (x0 - 6) + 1 = x0 - 5 by omega,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega,
+        hm6_3, hm6_2, hm5_2, ha1, hb1, ha2]
+    cases c <;> rfl
+  · rw [show x0 - 7 = (x0 - 6) - 1 by omega,
+        cell_left_inversion (4 * k + 3) (x0 - 6),
+        show (x0 - 6) + 1 = x0 - 5 by omega,
+        show 4 * k + 3 + 1 = 4 * (k + 1) by omega,
+        hm6_4,
+        show 4 * (k + 1) + 5 = 4 * k + 9 by omega,
+        show 4 * (k + 1) + 4 = 4 * k + 8 by omega,
+        show 4 * (k + 1) + 1 = 4 * k + 5 by omega,
+        show 4 * (k + 1) = 4 * k + 4 by omega,
+        hm6_3, hm5_3, ha1, hb1, ha2, hb2]
+    cases c <;> rfl
+
 /-! ### 5.9 Position-Independent Period-3 (`011` and `001`) Cascades & Exclusions -/
 
 /-- **Universal Period-3 (`011`) Cascade Layer 1 (`period3_011_col_minus1_phases` at `x0 - 1`):**
@@ -2532,6 +2640,49 @@ theorem period3_011_col_minus7_phases (K0 : Nat) (x0 : Int)
         hm6_2, hm5_2]
     cases (cell (3 * k + 6) (x0 - 1)) <;> cases (cell (3 * k + 3) (x0 - 1)) <;> rfl
 
+/-- **Universal Period-3 (`011`) Cascade Layer 8 (`period3_011_col_minus8_phases` at `x0 - 8`):**
+At `x0 - 8`, two exact Boolean cancellations fire simultaneously:
+- At `3 * k + 1`, by De Morgan's Law `(!w_{k+2} && !w_{k+1}) = !(w_{k+1} || w_{k+2})`, which XORs
+  with `w_{k+1} || w_{k+2}` to yield `cell (3 * k + 1) (x0 - 8) = true` UNCONDITIONALLY!
+- At `3 * k + 2`, the OR-gate combines `(!w_{k+2} && !w_{k+1}) || (w_{k+2} && !w_{k+1}) = !w_{k+1}`,
+  annihilating `w_{k+2}` completely and leaving the pure 2-tap linear parity `xor w_{k+3} w_{k+1}`:
+- `cell (3 * k) (x0 - 8) = (!(cell (3 * k + 3) (x0 - 1)) || (cell (3 * k + 6) (x0 - 1) && cell (3 * k) (x0 - 1)))`
+- `cell (3 * k + 1) (x0 - 8) = true`
+- `cell (3 * k + 2) (x0 - 8) = xor (cell (3 * k + 9) (x0 - 1)) (cell (3 * k + 3) (x0 - 1))`. -/
+theorem period3_011_col_minus8_phases (K0 : Nat) (x0 : Int)
+    (hper3 : ∀ k : Nat, K0 ≤ k →
+      cell (3 * k) x0 = false ∧ cell (3 * k + 1) x0 = true ∧ cell (3 * k + 2) x0 = true)
+    (k : Nat) (hk : K0 ≤ k) :
+    cell (3 * k) (x0 - 8) =
+      (!(cell (3 * k + 3) (x0 - 1)) || (cell (3 * k + 6) (x0 - 1) && cell (3 * k) (x0 - 1))) ∧
+    cell (3 * k + 1) (x0 - 8) = true ∧
+    cell (3 * k + 2) (x0 - 8) = xor (cell (3 * k + 9) (x0 - 1)) (cell (3 * k + 3) (x0 - 1)) := by
+  rcases period3_011_col_minus6_phases K0 x0 hper3 k hk with ⟨hm6_0, hm6_1, hm6_2⟩
+  rcases period3_011_col_minus7_phases K0 x0 hper3 k hk with ⟨hm7_0, hm7_1, hm7_2⟩
+  rcases period3_011_col_minus7_phases K0 x0 hper3 (k + 1) (by omega) with ⟨hm7_3, _, _⟩
+  refine ⟨?_, ?_, ?_⟩
+  · rw [show x0 - 8 = (x0 - 7) - 1 by omega,
+        cell_left_inversion (3 * k) (x0 - 7),
+        show (x0 - 7) + 1 = x0 - 6 by omega,
+        hm7_1, hm7_0, hm6_0]
+    cases (cell (3 * k + 6) (x0 - 1)) <;> cases (cell (3 * k + 3) (x0 - 1)) <;>
+    cases (cell (3 * k) (x0 - 1)) <;> rfl
+  · rw [show x0 - 8 = (x0 - 7) - 1 by omega,
+        cell_left_inversion (3 * k + 1) (x0 - 7),
+        show (x0 - 7) + 1 = x0 - 6 by omega,
+        show 3 * k + 1 + 1 = 3 * k + 2 by omega,
+        hm7_2, hm7_1, hm6_1]
+    cases (cell (3 * k + 6) (x0 - 1)) <;> cases (cell (3 * k + 3) (x0 - 1)) <;> rfl
+  · rw [show x0 - 8 = (x0 - 7) - 1 by omega,
+        cell_left_inversion (3 * k + 2) (x0 - 7),
+        show (x0 - 7) + 1 = x0 - 6 by omega,
+        show 3 * k + 2 + 1 = 3 * (k + 1) by omega,
+        hm7_3,
+        show 3 * (k + 1) + 6 = 3 * k + 9 by omega,
+        hm7_2, hm6_2]
+    cases (cell (3 * k + 9) (x0 - 1)) <;> cases (cell (3 * k + 6) (x0 - 1)) <;>
+    cases (cell (3 * k + 3) (x0 - 1)) <;> rfl
+
 /-- **Universal Period-3 (`011`) Window Exclusion (`no_periodic_universal_period3_011_window`):**
 For ANY column `x0 : Int` in the weight-2 Period-3 `011` state, the 1-bit window stream
 `w_k = cell (3 * k) (x0 - 1)` on its left neighbor `x0 - 1` can NEVER be eventually periodic
@@ -2716,6 +2867,49 @@ theorem period3_001_col_minus4_phases (K0 : Nat) (x0 : Int)
         show 3 * (k + 1) = 3 * k + 3 by omega,
         hm3_2, hm2_2]
     cases (cell (3 * k + 4) (x0 - 1)) <;> cases (cell (3 * k + 3) (x0 - 1)) <;> rfl
+
+/-- **Universal Period-3 (`001`) Cascade Layer 5 (`period3_001_col_minus5_phases` at `x0 - 5`):**
+Because `period3_001_col_minus4_phases` proves `cell (3 * k + 2) (x0 - 4) = false` unconditionally,
+stepping to Layer 5 (`x0 - 5`) strips `cell (3 * k + 1) (x0 - 5)` down to a clean OR/XOR gate and
+re-linearizes `cell (3 * k + 2) (x0 - 5)` into a pure 3-tap linear parity `xor p_{k+2} (xor q_{k+1} p_{k+1})`:
+- `cell (3 * k) (x0 - 5) = xor (xor (cell (3 * k + 4) (x0 - 1)) (cell (3 * k + 3) (x0 - 1) || cell (3 * k + 1) (x0 - 1))) (!(cell (3 * k + 3) (x0 - 1)) || !(cell (3 * k) (x0 - 1) && !(cell (3 * k + 1) (x0 - 1))))`
+- `cell (3 * k + 1) (x0 - 5) = (cell (3 * k + 3) (x0 - 1) || xor (cell (3 * k + 4) (x0 - 1)) (cell (3 * k + 1) (x0 - 1)))`
+- `cell (3 * k + 2) (x0 - 5) = xor (cell (3 * k + 6) (x0 - 1)) (xor (cell (3 * k + 4) (x0 - 1)) (cell (3 * k + 3) (x0 - 1)))`. -/
+theorem period3_001_col_minus5_phases (K0 : Nat) (x0 : Int)
+    (hper3 : ∀ k : Nat, K0 ≤ k →
+      cell (3 * k) x0 = false ∧ cell (3 * k + 1) x0 = false ∧ cell (3 * k + 2) x0 = true)
+    (k : Nat) (hk : K0 ≤ k) :
+    cell (3 * k) (x0 - 5) =
+      xor (xor (cell (3 * k + 4) (x0 - 1)) (cell (3 * k + 3) (x0 - 1) || cell (3 * k + 1) (x0 - 1)))
+          (!(cell (3 * k + 3) (x0 - 1)) || !(cell (3 * k) (x0 - 1) && !(cell (3 * k + 1) (x0 - 1)))) ∧
+    cell (3 * k + 1) (x0 - 5) =
+      (cell (3 * k + 3) (x0 - 1) || xor (cell (3 * k + 4) (x0 - 1)) (cell (3 * k + 1) (x0 - 1))) ∧
+    cell (3 * k + 2) (x0 - 5) =
+      xor (cell (3 * k + 6) (x0 - 1)) (xor (cell (3 * k + 4) (x0 - 1)) (cell (3 * k + 3) (x0 - 1))) := by
+  rcases period3_001_col_minus3_phases K0 x0 hper3 k hk with ⟨hm3_0, hm3_1, hm3_2⟩
+  rcases period3_001_col_minus4_phases K0 x0 hper3 k hk with ⟨hm4_0, hm4_1, hm4_2⟩
+  rcases period3_001_col_minus4_phases K0 x0 hper3 (k + 1) (by omega) with ⟨hm4_3, _, _⟩
+  refine ⟨?_, ?_, ?_⟩
+  · rw [show x0 - 5 = (x0 - 4) - 1 by omega,
+        cell_left_inversion (3 * k) (x0 - 4),
+        show (x0 - 4) + 1 = x0 - 3 by omega,
+        hm4_1, hm4_0, hm3_0]
+  · rw [show x0 - 5 = (x0 - 4) - 1 by omega,
+        cell_left_inversion (3 * k + 1) (x0 - 4),
+        show (x0 - 4) + 1 = x0 - 3 by omega,
+        show 3 * k + 1 + 1 = 3 * k + 2 by omega,
+        hm4_2, hm4_1, hm3_1]
+    cases (cell (3 * k + 4) (x0 - 1)) <;> cases (cell (3 * k + 3) (x0 - 1)) <;>
+    cases (cell (3 * k + 1) (x0 - 1)) <;> rfl
+  · rw [show x0 - 5 = (x0 - 4) - 1 by omega,
+        cell_left_inversion (3 * k + 2) (x0 - 4),
+        show (x0 - 4) + 1 = x0 - 3 by omega,
+        show 3 * k + 2 + 1 = 3 * (k + 1) by omega,
+        hm4_3,
+        show 3 * (k + 1) + 3 = 3 * k + 6 by omega,
+        hm4_2, hm3_2]
+    cases (cell (3 * k + 6) (x0 - 1)) <;> cases (cell (3 * k + 4) (x0 - 1)) <;>
+    cases (cell (3 * k + 3) (x0 - 1)) <;> rfl
 
 /-- **Universal Period-3 (`001`) Window Exclusion (`no_periodic_universal_period3_001_window`):**
 For ANY column `x0 : Int` in the weight-1 Period-3 `001` state, the 2-bit window stream
