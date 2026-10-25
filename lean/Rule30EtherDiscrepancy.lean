@@ -1772,6 +1772,79 @@ theorem period2_col_minus6_phases (M0 : Nat) (x0 : Int)
     cases (cell (2 * m + 6) (x0 - 1)) <;> cases (cell (2 * m + 4) (x0 - 1)) <;>
     cases (cell (2 * m + 2) (x0 - 1)) <;> rfl
 
+/-- **Period-2 Cascade Layer 7 (`period2_col_minus7_phases` at `x0 - 7`):**
+At one full 7-column torus period left of `x0` (`x0 - 7`), `cell_left_inversion` at `x0 - 6`
+reduces:
+- the even step `2 * m` to the 3-tap linear parity `u_{m+3} ^^ u_{m+2} ^^ u_{m+1}` XORed with
+  the 1/8 cubic `101` gate `u_{m+2} && !u_{m+1} && u_m`:
+  `cell (2 * m) (x0 - 7) = xor (xor (xor (cell (2 * m + 6) (x0 - 1)) (cell (2 * m + 4) (x0 - 1))) (cell (2 * m + 2) (x0 - 1))) (cell (2 * m + 4) (x0 - 1) && !(cell (2 * m + 2) (x0 - 1)) && cell (2 * m) (x0 - 1))`
+- the odd step `2 * m + 1` to the 5/8 Dalí protrusion/recess shield `u_{m+3} || (u_{m+2} && !u_{m+1})`:
+  `cell (2 * m + 1) (x0 - 7) = (cell (2 * m + 6) (x0 - 1) || (cell (2 * m + 4) (x0 - 1) && !(cell (2 * m + 2) (x0 - 1))))` -/
+theorem period2_col_minus7_phases (M0 : Nat) (x0 : Int)
+    (hper2 : ∀ m : Nat, M0 ≤ m → cell (2 * m) x0 = false ∧ cell (2 * m + 1) x0 = true)
+    (m : Nat) (hm : M0 ≤ m) :
+    cell (2 * m) (x0 - 7) =
+      xor (xor (xor (cell (2 * m + 6) (x0 - 1)) (cell (2 * m + 4) (x0 - 1))) (cell (2 * m + 2) (x0 - 1)))
+          (cell (2 * m + 4) (x0 - 1) && !(cell (2 * m + 2) (x0 - 1)) && cell (2 * m) (x0 - 1)) ∧
+    cell (2 * m + 1) (x0 - 7) =
+      (cell (2 * m + 6) (x0 - 1) || (cell (2 * m + 4) (x0 - 1) && !(cell (2 * m + 2) (x0 - 1)))) := by
+  rcases period2_col_minus5_phases M0 x0 hper2 m hm with ⟨hm5_0, hm5_1⟩
+  rcases period2_col_minus6_phases M0 x0 hper2 m hm with ⟨hm6_0, hm6_1⟩
+  rcases period2_col_minus6_phases M0 x0 hper2 (m + 1) (by omega) with ⟨hm6_2, _⟩
+  refine ⟨?_, ?_⟩
+  · rw [show x0 - 7 = (x0 - 6) - 1 by omega,
+        cell_left_inversion (2 * m) (x0 - 6),
+        show (x0 - 6) + 1 = x0 - 5 by omega,
+        hm6_1, hm6_0, hm5_0]
+    cases (cell (2 * m + 6) (x0 - 1)) <;> cases (cell (2 * m + 4) (x0 - 1)) <;>
+    cases (cell (2 * m + 2) (x0 - 1)) <;> cases (cell (2 * m) (x0 - 1)) <;> rfl
+  · rw [show x0 - 7 = (x0 - 6) - 1 by omega,
+        cell_left_inversion (2 * m + 1) (x0 - 6),
+        show (x0 - 6) + 1 = x0 - 5 by omega,
+        show 2 * m + 1 + 1 = 2 * (m + 1) by omega,
+        hm6_2,
+        show 2 * (m + 1) + 4 = 2 * m + 6 by omega,
+        show 2 * (m + 1) + 2 = 2 * m + 4 by omega,
+        show 2 * (m + 1) = 2 * m + 2 by omega,
+        hm6_1, hm5_1]
+    cases (cell (2 * m + 6) (x0 - 1)) <;> cases (cell (2 * m + 4) (x0 - 1)) <;>
+    cases (cell (2 * m + 2) (x0 - 1)) <;> rfl
+
+/-- **Spontaneous 7×4 Torus Emergence (`period2_col_minus7_torus_emergence`):**
+For any `m ≥ M0` and any chirality bit `c : Bool`, if four consecutive even-step bits on `x0 - 1`
+alternate (`(u_m, u_{m+1}, u_{m+2}, u_{m+3}) = (c, !c, c, !c)`), then:
+1. Column `x0 - 3` forms the doubled Period-4 (`0011` / `1100`) block `(!c, !c, c, c)`:
+   `cell (2 * m) (x0 - 3) = !c ∧ cell (2 * m + 1) (x0 - 3) = !c ∧ cell (2 * m + 2) (x0 - 3) = c ∧ cell (2 * m + 3) (x0 - 3) = c`
+2. Column `x0 - 7` (one full 7-column torus period left of `x0`) annihilates the `101` cubic gate
+   against the 3-tap linear parity (`c ^^ c = false`) and saturates the odd step (`!c || c = true`),
+   reproducing the exact Period-2 (`0101`) phase profile of `x0`:
+   `cell (2 * m) (x0 - 7) = false ∧ cell (2 * m + 1) (x0 - 7) = true`. -/
+theorem period2_col_minus7_torus_emergence (M0 : Nat) (x0 : Int)
+    (hper2 : ∀ m : Nat, M0 ≤ m → cell (2 * m) x0 = false ∧ cell (2 * m + 1) x0 = true)
+    (m : Nat) (hm : M0 ≤ m) (c : Bool)
+    (hu0 : cell (2 * m) (x0 - 1) = c)
+    (hu1 : cell (2 * m + 2) (x0 - 1) = !c)
+    (hu2 : cell (2 * m + 4) (x0 - 1) = c)
+    (hu3 : cell (2 * m + 6) (x0 - 1) = !c) :
+    (cell (2 * m) (x0 - 3) = !c ∧
+     cell (2 * m + 1) (x0 - 3) = !c ∧
+     cell (2 * m + 2) (x0 - 3) = c ∧
+     cell (2 * m + 3) (x0 - 3) = c) ∧
+    (cell (2 * m) (x0 - 7) = false ∧
+     cell (2 * m + 1) (x0 - 7) = true) := by
+  rcases period2_col_minus3_pair_doubling M0 x0 hper2 m hm with ⟨hm3_0, hm3_1⟩
+  rcases period2_col_minus3_pair_doubling M0 x0 hper2 (m + 1) (by omega) with ⟨hm3_2, hm3_3⟩
+  rcases period2_col_minus7_phases M0 x0 hper2 m hm with ⟨hm7_0, hm7_1⟩
+  rw [show 2 * (m + 1) + 2 = 2 * m + 4 by omega,
+      show 2 * (m + 1) = 2 * m + 2 by omega] at hm3_2
+  rw [show 2 * (m + 1) + 2 = 2 * m + 4 by omega,
+      show 2 * (m + 1) + 1 = 2 * m + 3 by omega] at hm3_3
+  refine ⟨⟨hm3_0.trans hu1, hm3_1.trans hu1, hm3_2.trans hu2, hm3_3.trans hu2⟩, ?_, ?_⟩
+  · rw [hm7_0, hu0, hu1, hu2, hu3]
+    cases c <;> rfl
+  · rw [hm7_1, hu1, hu2, hu3]
+    cases c <;> rfl
+
 /-- **Universal Period-2 Window Exclusion (`no_periodic_universal_period2_window`):**
 For ANY column `x0 : Int` (including the center column `x0 = 0`), if `x0` settles into the
 Period-2 `0101...` alternation (`∀ m ≥ M0, cell (2 * m) x0 = false ∧ cell (2 * m + 1) x0 = true`),
