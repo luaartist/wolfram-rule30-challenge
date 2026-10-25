@@ -372,4 +372,36 @@ theorem faded_memory_closes_period4_and_period2
     exact hcol t (by omega)
   exact ⟨hSingle 5, hSingle 1⟩
 
+/-- **Faded-Memory Reservoir Master Certificate (`faded_memory_reservoir_master_certificate`):**
+Packages the 7-color modular Chair lattice invariants, the `7/8` Chair octant admissibility ratio,
+the `3^6 = 729 = 22 + 707` Spiral Active Selection and Period-33 F-stop identity, the universal
+faded-memory contraction pole `< 1`, the uniform boundedness of `fluxTrajectory`, and the closure
+of Period 4 (`0011` at `x = 5`) and Period 2 (`0101` at `x = 1`) under contraction. -/
+theorem faded_memory_reservoir_master_certificate :
+    (∀ x y z : Int,
+      chairColor7 x y z < 7 ∧
+      chairColor7 (x + 7) y z = chairColor7 x y z ∧
+      chairColor7 (x - 2) (y + 1) z = chairColor7 x y z ∧
+      chairColor7 (x - 4) y (z + 1) = chairColor7 x y z) ∧
+    (chairOctants.length = 7 ∧ allOctants.length = 8 ∧ (3 ∈ chairOctants) = false) ∧
+    (spiralTotalModes = 729 ∧ spiralActiveModes = 22 ∧ spiralStillnessModes = 707 ∧ fStopSubmanifold = 726) ∧
+    (reservoirPoleScaled 100 35 50 = 8250 ∧
+     ∀ S lam beta : Nat, 0 < lam → lam ≤ S → beta < S → reservoirPoleScaled S lam beta < S * S) ∧
+    (∀ stepDelta : Nat → Nat, ∀ n : Nat, fluxTrajectory stepDelta n ≤ fluxThreshold) ∧
+    (TwoColumnHorizontalExtinction →
+     SingleColumnFadedMemoryContraction →
+     ∀ T0 : Nat,
+       (¬ ∀ t : Nat, T0 ≤ t → d t 5 = false) ∧
+       (¬ ∀ t : Nat, T0 ≤ t → d t 1 = false)) :=
+  ⟨fun x y z => ⟨chairColor7_lt_7 x y z, chairColor7_shift_x x y z, chairColor7_shift_y x y z, chairColor7_shift_z x y z⟩,
+   chair_octant_ratio_7_of_8,
+   ⟨spiral_729_decomposition.1, spiral_729_decomposition.2.2.2.2.1, spiral_729_decomposition.2.2.2.2.2.1, fStop_period33_harmony.1⟩,
+   ⟨active_gate_contraction_certificate.1, reservoir_universal_contraction⟩,
+   fluxTrajectory_bounded,
+   faded_memory_closes_period4_and_period2⟩
+
 end Rule30FadedMemoryReservoir
+
+/-- info: 'Rule30FadedMemoryReservoir.faded_memory_reservoir_master_certificate' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30FadedMemoryReservoir.faded_memory_reservoir_master_certificate

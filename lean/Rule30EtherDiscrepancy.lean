@@ -3565,3 +3565,45 @@ theorem period2_vacuum_window_pinning
   cases cell (2 * m + 4) (x0 - 1) <;> decide
 
 end Rule30EtherDiscrepancy
+
+/-! ### 6.3 Kernel Axiom Audit (`#guard_msgs` / `#print axioms` Verification) -/
+
+/-- info: 'Rule30EtherDiscrepancy.problem1_of_faded_memory_periodicity' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.problem1_of_faded_memory_periodicity
+
+/-- info: 'Rule30EtherDiscrepancy.no_two_periodic_columns_any_periods' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.no_two_periodic_columns_any_periods
+
+/-- info: 'Rule30EtherDiscrepancy.no_constant_col4_window' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.no_constant_col4_window
+
+/-- info: 'Rule30EtherDiscrepancy.period2_col_minus7_torus_emergence' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.period2_col_minus7_torus_emergence
+
+/-- info: 'Rule30EtherDiscrepancy.period4_col_minus7_torus_emergence' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.period4_col_minus7_torus_emergence
+
+/-- info: 'Rule30EtherDiscrepancy.period3_011_12x3_torus_emergence' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.period3_011_12x3_torus_emergence
+
+/-- info: 'Rule30EtherDiscrepancy.period2_aperiodic_dipole' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.period2_aperiodic_dipole
+
+/-- info: 'Rule30EtherDiscrepancy.period4_aperiodic_dipole' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.period4_aperiodic_dipole
+
+/-- info: 'Rule30EtherDiscrepancy.period3_011_aperiodic_dipole' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.period3_011_aperiodic_dipole
+
+/-- info: 'Rule30EtherDiscrepancy.period3_001_aperiodic_dipole' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.period3_001_aperiodic_dipole

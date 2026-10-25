@@ -60,3 +60,19 @@ theorem ether_all_columns :
        [false, true, true, false]] := by decide
 
 end Rule30EtherTorusCheck
+
+/-- info: 'Rule30EtherTorusCheck.ether_torus_rule' depends on axioms: [propext] -/
+#guard_msgs in
+#print axioms Rule30EtherTorusCheck.ether_torus_rule
+
+/-- info: 'Rule30EtherTorusCheck.ether_col5_reads_0011' depends on axioms: [propext] -/
+#guard_msgs in
+#print axioms Rule30EtherTorusCheck.ether_col5_reads_0011
+
+/-- info: 'Rule30EtherTorusCheck.ether_col1_reads_0101' depends on axioms: [propext] -/
+#guard_msgs in
+#print axioms Rule30EtherTorusCheck.ether_col1_reads_0101
+
+/-- info: 'Rule30EtherTorusCheck.ether_all_columns' depends on axioms: [propext] -/
+#guard_msgs in
+#print axioms Rule30EtherTorusCheck.ether_all_columns
