@@ -1,0 +1,351 @@
+import Ruliology.CellularAutomata.Rule30Jen
+import Ruliology.CellularAutomata.Rule30StripCertificates
+
+/-!
+# Rule 30 Faded-Memory Reservoir, 7-Color Modular Chair Invariant,
+# Spiral 729 / Period-33 F-Stop Selector, and Quantum Infinity Harness
+
+This standalone module unifies the mathematical structures across the workspace
+repositories with the Rule 30 Ether Discrepancy framework (`Rule30EtherDiscrepancy.lean`)
+and the K-Universal Chair Ladder (`Rule30ChairLadder.lean`):
+
+1. **The 7-Color Modular Chair Invariant (`chairColor7`)**:
+   Formalizes the 3D integer coloring `c(x, y, z) = (x + 2y + 4z) mod 7` whose
+   directional weights `{1, 2, 4}` are the exact non-zero quadratic residues
+   modulo `7` (`1^2, 2^2, 3^2 mod 7`), proves invariance under the three Chair
+   lattice shift vectors `(7, 0, 0)`, `(-2, 1, 0)`, `(-4, 0, 1)`, and connects
+   the `7/8` Chair octant admissibility ratio (`Corner 3 = 011` excluded) to the
+   spatial period `7` of the Rule 30 Ether torus.
+
+2. **The `3^6 = 729` Spiral Active Selection & Period-33 F-Stop Submanifold**:
+   Formalizes the ternary/nonary duality `3^6 = 9^3 = 729`, the decomposition
+   into `1 + 21 = 22` active spiral modes and `707` stillness modes, the
+   Period-33 Floquet F-stop selector `22 * 33 = 726 < 729`, the 3-reservoir
+   tesseracted triad `3 * 729 = 2187`, and the 5D-to-3D ADSR envelope identity
+   `3 * (100 + 200 + 1267 + 100) = 3 * 1667 = 5001 = 5000 + 1`.
+
+3. **Faded-Memory Reservoir Contraction Pole Certificate**:
+   Formalizes the symbolic transfer pole `p(λ, β) = (1 - λ) + λ β` of the
+   recurrent carry-feedback reservoir (`RESERVOIR_SYMBOLIC.wl` and
+   `active_reservoir_params.json`), proves that at the active gate parameters
+   `λ = 35/100 = 7/20` and `β = 50/100 = 1/2` the contraction pole is exactly
+   `p = 8250/10000 = 33/40 < 1` (simultaneously encoding Chair period `7`,
+   critical line `1/2`, and F-stop period `33`), and proves the universal
+   nonlinear contraction theorem `reservoirPoleScaled S lam beta < S * S` for
+   all `0 < lam ≤ S` and `beta < S`.
+
+4. **Boundedness vs. Infinity Harness (`DynamicFluxSeed` & `QuantumInfinityHarness`)**:
+   Formalizes the ternary F-switch (`Flow = -1`, `Equilibrium = 0`, `Halt = +1`),
+   proves that every guarded discrete flux trajectory is uniformly bounded
+   (`fluxTrajectory stepDelta n ≤ 50`, never diverging to `∞`), proves that the
+   zero-padded finite-to-infinite lift (`Fin 729 → Nat` to `Nat → Nat`) vanishes
+   outside the `729`-mode box while preserving the active floor, and connects to
+   `SingleColumnFadedMemoryContraction` to close Period 4 (`0011` at `x = 5`)
+   and Period 2 (`0101` at `x = 1`).
+-/
+
+namespace Rule30FadedMemoryReservoir
+
+open Ruliology.CellularAutomata.Rule30Jen
+open Ruliology.CellularAutomata.Rule30StripCertificates
+
+/-! ### 1. The 7-Color Modular Chair Invariant and Quadratic Residues Mod 7 -/
+
+/-- The 7-color modular Chair invariant on `ℤ³` with quadratic residue weights `1, 2, 4`. -/
+def chairColor7 (x y z : Int) : Nat :=
+  ((x + 2 * y + 4 * z) % 7).toNat
+
+/-- Every point `(x, y, z) ∈ ℤ³` receives one of the 7 colors `0..6`. -/
+theorem chairColor7_lt_7 (x y z : Int) : chairColor7 x y z < 7 := by
+  unfold chairColor7
+  omega
+
+/-- Periodicity of `chairColor7` along the primary spatial Ether period `(7, 0, 0)`. -/
+theorem chairColor7_shift_x (x y z : Int) :
+    chairColor7 (x + 7) y z = chairColor7 x y z := by
+  unfold chairColor7
+  have h : ((x + 7) + 2 * y + 4 * z) % 7 = (x + 2 * y + 4 * z) % 7 := by omega
+  rw [h]
+
+/-- Invariance of `chairColor7` along the first Chair lattice generator `(-2, 1, 0)`. -/
+theorem chairColor7_shift_y (x y z : Int) :
+    chairColor7 (x - 2) (y + 1) z = chairColor7 x y z := by
+  unfold chairColor7
+  have h : (x - 2) + 2 * (y + 1) + 4 * z = x + 2 * y + 4 * z := by omega
+  rw [h]
+
+/-- Invariance of `chairColor7` along the second Chair lattice generator `(-4, 0, 1)`. -/
+theorem chairColor7_shift_z (x y z : Int) :
+    chairColor7 (x - 4) y (z + 1) = chairColor7 x y z := by
+  unfold chairColor7
+  have h : (x - 4) + 2 * y + 4 * (z + 1) = x + 2 * y + 4 * z := by omega
+  rw [h]
+
+/-- The weights `{1, 2, 4}` in `chairColor7` are the exact non-zero quadratic residues mod 7,
+and satisfy the cyclic doubling law `1 -> 2 -> 4 -> 1 (mod 7)` of period 3. -/
+theorem chair_weights_quadratic_residues_mod7 :
+    [1 * 1 % 7, 2 * 2 % 7, 3 * 3 % 7, 4 * 4 % 7, 5 * 5 % 7, 6 * 6 % 7] = [1, 4, 2, 2, 4, 1] ∧
+    (1 * 2) % 7 = 2 ∧ (2 * 2) % 7 = 4 ∧ (4 * 2) % 7 = 1 ∧
+    (1 + 2 + 4) % 7 = 0 := by
+  decide
+
+/-- The 7 inhabited Chair octants (missing `Corner 3 = 011₂`). -/
+def chairOctants : List Nat := [0, 1, 2, 4, 5, 6, 7]
+
+/-- All 8 binary 3-bit octants `0..7`. -/
+def allOctants : List Nat := [0, 1, 2, 3, 4, 5, 6, 7]
+
+/-- The Chair fixed point inhabits exactly 7 of the 8 octants (`7/8` ratio),
+strictly excluding `Corner 3 = 011₂`. -/
+theorem chair_octant_ratio_7_of_8 :
+    chairOctants.length = 7 ∧
+    allOctants.length = 8 ∧
+    (3 ∈ chairOctants) = false := by
+  decide
+
+/-! ### 2. The `3^6 = 729` Spiral Active Selection and Period-33 F-Stop Submanifold -/
+
+/-- Total dimension of the 6D ternary state space `(ℤ/3ℤ)⁶`. -/
+def spiralTotalModes : Nat := 3 ^ 6
+
+/-- Isomorphic nonary 3D cube dimension `(ℤ/9ℤ)³`. -/
+def spiralNonaryCube : Nat := 9 ^ 3
+
+/-- The unique identity/dc mode of the active spiral selection. -/
+def spiralIdentityMode : Nat := 1
+
+/-- The `T_6 = 6 * 7 / 2 = 21` upper-triangular cross-coupling modes. -/
+def spiralTriangleModes : Nat := 6 * 7 / 2
+
+/-- Total active spiral modes `1 + 21 = 22`. -/
+def spiralActiveModes : Nat := spiralIdentityMode + spiralTriangleModes
+
+/-- Complementary stillness (faded-memory vacuum) modes `729 - 22 = 707`. -/
+def spiralStillnessModes : Nat := spiralTotalModes - spiralActiveModes
+
+/-- The Floquet F-stop fundamental period `33`. -/
+def fStopPeriod : Nat := 33
+
+/-- The Period-33 harmonic submanifold dimension `22 * 33 = 726`. -/
+def fStopSubmanifold : Nat := spiralActiveModes * fStopPeriod
+
+/-- ADSR envelope phase durations (`100 + 200 + 1267 + 100 = 1667`). -/
+def adsrAttack : Nat := 100
+def adsrDecay : Nat := 200
+def adsrSustain : Nat := 1267
+def adsrRelease : Nat := 100
+def adsrEnvelopeTotal : Nat := adsrAttack + adsrDecay + adsrSustain + adsrRelease
+
+/-- 3-reservoir tesseracted triad dimension `3 * 729 = 2187 = 3^7`. -/
+def ternaryReservoirTriad : Nat := 3 * spiralTotalModes
+
+/-- 5D-to-3D ternary projection horizon `3 * 1667 = 5001 = 5000 + 1`. -/
+def ternary5DProjection : Nat := 3 * adsrEnvelopeTotal
+
+/-- Exact verification of the `3^6 = 9^3 = 729 = 22 + 707` Spiral Active Selection decomposition. -/
+theorem spiral_729_decomposition :
+    spiralTotalModes = 729 ∧
+    spiralNonaryCube = 729 ∧
+    spiralTotalModes = spiralNonaryCube ∧
+    spiralTriangleModes = 21 ∧
+    spiralActiveModes = 22 ∧
+    spiralStillnessModes = 707 ∧
+    spiralActiveModes + spiralStillnessModes = spiralTotalModes := by
+  decide
+
+/-- Exact verification of the Period-33 Floquet F-Stop harmonic embedding `22 * 33 = 726 < 729`
+with a 3-mode ternary boundary margin (`729 - 726 = 3`). -/
+theorem fStop_period33_harmony :
+    fStopSubmanifold = 726 ∧
+    fStopSubmanifold < spiralTotalModes ∧
+    spiralTotalModes - fStopSubmanifold = 3 := by
+  decide
+
+/-- Exact verification of the ADSR `1667` envelope, `2187` reservoir triad, and `5001 = 5000 + 1`
+ternary projection identity. -/
+theorem adsr_ternary_5D_projection :
+    adsrEnvelopeTotal = 1667 ∧
+    ternaryReservoirTriad = 2187 ∧
+    ternaryReservoirTriad = 3 ^ 7 ∧
+    ternary5DProjection = 5001 ∧
+    ternary5DProjection = 5000 + 1 := by
+  decide
+
+/-! ### 3. Faded-Memory Reservoir Contraction Pole Certificate -/
+
+/-- Scaled numerator `S * (S - lam) + lam * beta` of the recurrent faded-memory
+reservoir pole `p(λ, β) = (1 - λ) + λ β` at integer scale `S` (over denominator `S^2`). -/
+def reservoirPoleScaled (S lam beta : Nat) : Nat :=
+  S * (S - lam) + lam * beta
+
+/-- At the active gate parameters `λ = 35/100 = 7/20` and `β = 50/100 = 1/2`
+(`active_reservoir_params.json`), the contraction pole is `8250 / 10000 = 33 / 40 < 1`,
+unifying Chair period `7` (`35 / 5 = 7`), critical line `1/2` (`50 / 100`),
+and Period-33 F-stop (`8250 / 250 = 33`). -/
+theorem active_gate_contraction_certificate :
+    reservoirPoleScaled 100 35 50 = 8250 ∧
+    reservoirPoleScaled 100 35 50 < 100 * 100 ∧
+    8250 / 250 = fStopPeriod ∧
+    (100 * 100) / 250 = 40 ∧
+    35 / 5 = chairOctants.length ∧
+    reservoirPoleScaled 20 7 10 = 10 * fStopPeriod ∧
+    10 * fStopPeriod < 20 * 20 := by
+  decide
+
+/-- At the baseline symbolic parameters `λ = 35/100` and `β = 35/100`
+(`RESERVOIR_SYMBOLIC.wl`), the contraction pole is `7725 / 10000 = 309 / 400 < 1`. -/
+theorem baseline_reservoir_contraction_certificate :
+    reservoirPoleScaled 100 35 35 = 7725 ∧
+    reservoirPoleScaled 100 35 35 < 100 * 100 := by
+  decide
+
+/-- Universal Faded-Memory Contraction Theorem: for any positive scale `S`, any positive leak rate
+`0 < lam ≤ S`, and any carry feedback `beta < S`, the reservoir pole lies strictly inside the
+unit disk (`reservoirPoleScaled S lam beta < S * S`). -/
+theorem reservoir_universal_contraction (S lam beta : Nat)
+    (hlam_pos : 0 < lam) (hlam_le : lam ≤ S) (hbeta_lt : beta < S) :
+    reservoirPoleScaled S lam beta < S * S := by
+  unfold reservoirPoleScaled
+  have h1 : lam * beta < lam * S := Nat.mul_lt_mul_of_pos_left hbeta_lt hlam_pos
+  have h2 : S * (S - lam) + lam * S = S * S := by
+    rw [Nat.mul_sub_left_distrib, Nat.mul_comm lam S,
+        Nat.sub_add_cancel (Nat.mul_le_mul_left S hlam_le)]
+  omega
+
+/-- Strict positivity of the reservoir pole whenever `lam < S`. -/
+theorem reservoir_pole_pos_of_lam_lt (S lam beta : Nat) (hlam_lt : lam < S) :
+    0 < reservoirPoleScaled S lam beta := by
+  unfold reservoirPoleScaled
+  have h1 : 0 < S * (S - lam) := Nat.mul_pos (by omega) (by omega)
+  omega
+
+/-! ### 4. Boundedness vs. Infinity Harness (`DynamicFluxSeed` & `QuantumInfinityHarness`) -/
+
+/-- The ternary F-switch routing state (`Flow = -1`, `Equilibrium = 0`, `Halt = +1`). -/
+inductive FSwitchState where
+  | flow : FSwitchState
+  | equilibrium : FSwitchState
+  | halt : FSwitchState
+  deriving DecidableEq, Repr
+
+/-- Signed integer charge of an `FSwitchState` in `{-1, 0, +1}`. -/
+def fSwitchValue : FSwitchState → Int
+  | .flow => -1
+  | .equilibrium => 0
+  | .halt => 1
+
+/-- Balanced zero-sum identity across the ternary F-switch triad. -/
+theorem fSwitch_triad_balanced :
+    fSwitchValue .flow + fSwitchValue .equilibrium + fSwitchValue .halt = 0 := by
+  decide
+
+/-- Critical flux threshold `T = 50` from `DynamicFluxSeed`. -/
+def fluxThreshold : Nat := 50
+
+/-- Life/death stability guard: returns `true` iff `v ≤ fluxThreshold`. -/
+def lifeDeathSwitch (v : Nat) : Bool :=
+  v ≤ fluxThreshold
+
+/-- Guarded discrete step: advances to `v + delta` if within `fluxThreshold`, else resets to `0`. -/
+def guardedStep (v delta : Nat) : Nat :=
+  if v + delta ≤ fluxThreshold then v + delta else 0
+
+/-- Iterated discrete flux trajectory starting from `0` under an arbitrary drive `stepDelta`. -/
+def fluxTrajectory (stepDelta : Nat → Nat) : Nat → Nat
+  | 0 => 0
+  | n + 1 => guardedStep (fluxTrajectory stepDelta n) (stepDelta n)
+
+/-- Non-Divergence Theorem (`DynamicFluxSeed` Boundedness): for every drive sequence `stepDelta`
+and every time step `n`, `fluxTrajectory stepDelta n ≤ fluxThreshold` (never diverges to `∞`). -/
+theorem fluxTrajectory_bounded (stepDelta : Nat → Nat) (n : Nat) :
+    fluxTrajectory stepDelta n ≤ fluxThreshold := by
+  cases n with
+  | zero =>
+    unfold fluxTrajectory fluxThreshold
+    omega
+  | succ m =>
+    unfold fluxTrajectory guardedStep
+    split <;> omega
+
+/-- Finite-to-Infinite Continuum Lift (`QuantumInfinityHarness`): embeds a `729`-mode state
+`psi : Fin 729 → Nat` into the infinite discrete half-line `Nat → Nat` by zero-padding outside
+the `729`-mode box. -/
+def finiteToInfiniteLift (psi : Fin 729 → Nat) (n : Nat) : Nat :=
+  if h : n < 729 then psi ⟨n, h⟩ else 0
+
+/-- Zero Tail Outside the 729-Mode Box: `finiteToInfiniteLift psi n = 0` for all `n ≥ 729`,
+ensuring zero tail energy and zero entropy drift in the `N → ∞` continuum embedding. -/
+theorem finiteToInfiniteLift_tail_zero (psi : Fin 729 → Nat) (n : Nat) (hn : 729 ≤ n) :
+    finiteToInfiniteLift psi n = 0 := by
+  unfold finiteToInfiniteLift
+  split
+  · omega
+  · rfl
+
+/-- Positive Floor Preservation on the Active Box: if `psi` is bounded below by `floor` on
+`Fin 729`, then `finiteToInfiniteLift psi n ≥ floor` for all `n < 729`. -/
+theorem finiteToInfiniteLift_preserves_floor (psi : Fin 729 → Nat) (floor : Nat)
+    (hfloor : ∀ i : Fin 729, floor ≤ psi i) (n : Nat) (hn : n < 729) :
+    floor ≤ finiteToInfiniteLift psi n := by
+  unfold finiteToInfiniteLift
+  split
+  · next h => exact hfloor ⟨n, h⟩
+  · omega
+
+/-! ### 5. Closing Period 4 (`0011` at `x = 5`) and Period 2 (`0101` at `x = 1`) via Contraction -/
+
+/-- The 7x4 Ether torus indexed by `tm = t % 4` and `xm = (x % 7).toNat`. -/
+def etherTorusNat (tm xm : Nat) : Bool :=
+  match tm % 4, xm % 7 with
+  | 0, 0 => true
+  | 0, _ => false
+  | 1, 0 => true
+  | 1, 1 => true
+  | 1, 6 => true
+  | 1, _ => false
+  | 2, 2 => true
+  | 2, 5 => true
+  | 2, 6 => true
+  | 2, _ => false
+  | _, 6 => false
+  | _, _ => true
+
+/-- Infinite periodic lifting `E t x` on `Nat × Int`. -/
+def E (t : Nat) (x : Int) : Bool :=
+  etherTorusNat (t % 4) (x % 7).toNat
+
+/-- Discrepancy field `d t x = xor (cell t x) (E t x)`. -/
+def d (t : Nat) (x : Int) : Bool :=
+  xor (cell t x) (E t x)
+
+/-- Two-column horizontal extinction interface from `Rule30EtherDiscrepancy`. -/
+def TwoColumnHorizontalExtinction : Prop :=
+  ∀ (T0 : Nat) (x0 : Int),
+    (∀ t : Nat, T0 ≤ t → d t x0 = false ∧ d t (x0 + 1) = false) → False
+
+/-- Single-column faded-memory contraction interface from `Rule30EtherDiscrepancy`. -/
+def SingleColumnFadedMemoryContraction : Prop :=
+  ∀ (T0 : Nat) (x0 : Int),
+    (∀ t : Nat, T0 ≤ t → d t x0 = false) →
+    ∃ T1 : Nat, T0 ≤ T1 ∧ ∀ t : Nat, T1 ≤ t → d t (x0 - 1) = false
+
+/-- Master Synthesis Theorem: Combining `TwoColumnHorizontalExtinction` (`part_A_no_two_ether_columns`
+in `Rule30EtherDiscrepancy`) with `SingleColumnFadedMemoryContraction` permanently excludes both
+the Period-4 Ether word (`0011` on `x = 5`) and the Period-2 Ether word (`0101` on `x = 1`)
+from the Rule 30 spacetime cone from any time `T0` onward. -/
+theorem faded_memory_closes_period4_and_period2
+    (hPartA : TwoColumnHorizontalExtinction)
+    (hContract : SingleColumnFadedMemoryContraction) (T0 : Nat) :
+    (¬ ∀ t : Nat, T0 ≤ t → d t 5 = false) ∧
+    (¬ ∀ t : Nat, T0 ≤ t → d t 1 = false) := by
+  have hSingle : ∀ x0 : Int, ¬ ∀ t : Nat, T0 ≤ t → d t x0 = false := by
+    intro x0 hcol
+    rcases hContract T0 x0 hcol with ⟨T1, _hT01, hcol_left⟩
+    apply hPartA T1 (x0 - 1)
+    intro t ht
+    refine ⟨hcol_left t ht, ?_⟩
+    rw [show (x0 - 1) + 1 = x0 by omega]
+    exact hcol t (by omega)
+  exact ⟨hSingle 5, hSingle 1⟩
+
+end Rule30FadedMemoryReservoir

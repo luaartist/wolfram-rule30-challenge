@@ -407,4 +407,165 @@ theorem layer3_col3_flux (T0 k : Nat)
     rwa [show (4 : Int) - 1 = 3 by decide] at hs
   exact ⟨p0, p1, p2, p3⟩
 
+/-- Layer 4 (`x = 2`) 4-phase dynamic flux in terms of Layer 2 (`x = 4`).
+With `a_k = d (4 * k) 4` and `b_k = d (4 * k + 1) 4`:
+- `d (4 * k) 2 = (a_k && !b_k)`
+- `d (4 * k + 1) 2 = b_k`
+- `d (4 * k + 2) 2 = a_{k+1}`
+- `d (4 * k + 3) 2 = xor b_{k+1} a_{k+1}` -/
+theorem layer4_col2_flux (T0 k : Nat)
+    (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false) (hk : T0 ≤ 4 * k) :
+    d (4 * k) 2 = (d (4 * k) 4 && !(d (4 * k + 1) 4)) ∧
+    d (4 * k + 1) 2 = d (4 * k + 1) 4 ∧
+    d (4 * k + 2) 2 = d (4 * k + 4) 4 ∧
+    d (4 * k + 3) 2 = xor (d (4 * k + 5) 4) (d (4 * k + 4) 4) := by
+  have hE4 := E_col4_phases k
+  have hE3 := E_col3_phases k
+  have hL3 := layer3_col3_flux T0 k hcol5 hk
+  have hL3_next := layer3_col3_flux T0 (k + 1) hcol5 (by omega)
+  have hd4_2 : d (4 * k + 2) 4 = false := col5_shield_mod2 T0 hcol5 k (by omega)
+  have hd4_3 : d (4 * k + 3) 4 = false := col5_shield_mod3 T0 hcol5 k (by omega)
+  have p0 : d (4 * k) 2 = (d (4 * k) 4 && !(d (4 * k + 1) 4)) := by
+    have hs := d_sideways (4 * k) 3
+    rw [show (3 : Int) - 1 = 2 by decide, show (3 : Int) + 1 = 4 by decide] at hs
+    rw [hs, hE3.1, hE4.1, hL3.1, hL3.2.1]
+    cases (d (4 * k) 4) <;> cases (d (4 * k + 1) 4) <;> rfl
+  have p1 : d (4 * k + 1) 2 = d (4 * k + 1) 4 := by
+    have hs := d_sideways (4 * k + 1) 3
+    rw [show (3 : Int) - 1 = 2 by decide, show (3 : Int) + 1 = 4 by decide] at hs
+    rw [hs, hE3.2.1, hE4.2.1, hL3.2.1, hL3.2.2.1]
+    cases (d (4 * k + 1) 4) <;> rfl
+  have p2 : d (4 * k + 2) 2 = d (4 * k + 4) 4 := by
+    have hs := d_sideways (4 * k + 2) 3
+    rw [show (3 : Int) - 1 = 2 by decide, show (3 : Int) + 1 = 4 by decide] at hs
+    rw [hs, hE3.2.2.1, hE4.2.2.1, hL3.2.2.1, hL3.2.2.2, hd4_2]
+    cases (d (4 * k + 4) 4) <;> rfl
+  have p3 : d (4 * k + 3) 2 = xor (d (4 * k + 5) 4) (d (4 * k + 4) 4) := by
+    have hs := d_right_shield_clone (4 * k + 3) 3
+      (by rwa [show (3 : Int) + 1 = 4 by decide])
+      (by rw [show (3 : Int) + 1 = 4 by decide]; exact hE4.2.2.2)
+    rw [show (3 : Int) - 1 = 2 by decide] at hs
+    have hnext0 := hL3_next.1
+    rw [show 4 * (k + 1) + 1 = 4 * k + 5 by omega,
+        show 4 * (k + 1) = 4 * k + 4 by omega] at hnext0
+    exact hs.trans hnext0
+  exact ⟨p0, p1, p2, p3⟩
+
+/-- Layer 5 (`x = 1`) 4-phase dynamic flux in terms of Layer 2 (`x = 4`).
+Demonstrates exact 4-phase re-linearization and quadratic self-annihilation at `x = 1`:
+- `d (4 * k) 1 = a_k`
+- `d (4 * k + 1) 1 = xor a_{k+1} b_k`
+- `d (4 * k + 2) 1 = b_{k+1}`
+- `d (4 * k + 3) 1 = false` (unconditionally!) -/
+theorem layer5_col1_flux (T0 k : Nat)
+    (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false) (hk : T0 ≤ 4 * k) :
+    d (4 * k) 1 = d (4 * k) 4 ∧
+    d (4 * k + 1) 1 = xor (d (4 * k + 4) 4) (d (4 * k + 1) 4) ∧
+    d (4 * k + 2) 1 = d (4 * k + 5) 4 ∧
+    d (4 * k + 3) 1 = false := by
+  have hE3 := E_col3_phases k
+  have hE2 := E_col2_phases k
+  have hL3 := layer3_col3_flux T0 k hcol5 hk
+  have hL4 := layer4_col2_flux T0 k hcol5 hk
+  have hL4_next := layer4_col2_flux T0 (k + 1) hcol5 (by omega)
+  have p0 : d (4 * k) 1 = d (4 * k) 4 := by
+    have hs := d_sideways (4 * k) 2
+    rw [show (2 : Int) - 1 = 1 by decide, show (2 : Int) + 1 = 3 by decide] at hs
+    rw [hs, hE2.1, hE3.1, hL4.1, hL4.2.1, hL3.1]
+    cases (d (4 * k) 4) <;> cases (d (4 * k + 1) 4) <;> rfl
+  have p1 : d (4 * k + 1) 1 = xor (d (4 * k + 4) 4) (d (4 * k + 1) 4) := by
+    have hs := d_sideways (4 * k + 1) 2
+    rw [show (2 : Int) - 1 = 1 by decide, show (2 : Int) + 1 = 3 by decide] at hs
+    rw [hs, hE2.2.1, hE3.2.1, hL4.2.1, hL4.2.2.1, hL3.2.1]
+    cases (d (4 * k + 4) 4) <;> cases (d (4 * k + 1) 4) <;> rfl
+  have p2 : d (4 * k + 2) 1 = d (4 * k + 5) 4 := by
+    have hs := d_sideways (4 * k + 2) 2
+    rw [show (2 : Int) - 1 = 1 by decide, show (2 : Int) + 1 = 3 by decide] at hs
+    rw [hs, hE2.2.2.1, hE3.2.2.1, hL4.2.2.1, hL4.2.2.2, hL3.2.2.1]
+    cases (d (4 * k + 5) 4) <;> cases (d (4 * k + 4) 4) <;> rfl
+  have p3 : d (4 * k + 3) 1 = false := by
+    have hs := d_sideways (4 * k + 3) 2
+    rw [show (2 : Int) - 1 = 1 by decide, show (2 : Int) + 1 = 3 by decide] at hs
+    have hnext0 := hL4_next.1
+    rw [show 4 * (k + 1) + 1 = 4 * k + 5 by omega,
+        show 4 * (k + 1) = 4 * k + 4 by omega] at hnext0
+    rw [hs, hE2.2.2.2, hE3.2.2.2, hL4.2.2.2, hL3.2.2.2, hnext0]
+    cases (d (4 * k + 5) 4) <;> cases (d (4 * k + 4) 4) <;> rfl
+  exact ⟨p0, p1, p2, p3⟩
+
+/-- **Faded-Memory Reduction from Part B to Part A (`part_B_reduces_to_part_A_of_col4_zero`):**
+If Column 5 has zero Ether discrepancy from `T0` onward (`d t 5 = false`), and the two free
+window bits `a_k = d (4 * k) 4` and `b_k = d (4 * k + 1) 4` on Column 4 vanish from any block
+`K0` onward, then Column 4 also has zero discrepancy from `T0 + 4 * K0 + 4` onward, so
+`part_A_no_two_ether_columns` immediately triggers a contradiction. -/
+theorem part_B_reduces_to_part_A_of_col4_zero (T0 K0 : Nat)
+    (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false)
+    (ha : ∀ k : Nat, K0 ≤ k → d (4 * k) 4 = false)
+    (hb : ∀ k : Nat, K0 ≤ k → d (4 * k + 1) 4 = false) :
+    False := by
+  let T1 := T0 + 4 * K0 + 4
+  have hcol4 : ∀ t : Nat, T1 ≤ t → d t 4 = false := by
+    intro t ht
+    let k := t / 4
+    have hk_div : t = 4 * k ∨ t = 4 * k + 1 ∨ t = 4 * k + 2 ∨ t = 4 * k + 3 := by omega
+    have hkK0 : K0 ≤ k := by omega
+    rcases hk_div with h0 | h1 | h2 | h3
+    · rw [h0]
+      exact ha k hkK0
+    · rw [h1]
+      exact hb k hkK0
+    · rw [h2]
+      exact col5_shield_mod2 T0 hcol5 k (by omega)
+    · rw [h3]
+      exact col5_shield_mod3 T0 hcol5 k (by omega)
+  have hcol5' : ∀ t : Nat, T1 ≤ t → d t (4 + 1) = false := by
+    intro t ht
+    exact hcol5 t (by omega)
+  exact part_A_no_two_ether_columns T1 4 (fun t ht => ⟨hcol4 t ht, hcol5' t ht⟩)
+
+/-! ### 6. Theoretical Closure Interface: Single-Column Faded-Memory Contraction -/
+
+/-- **Single-Column Faded-Memory Contraction Hypothesis (`SingleColumnFadedMemoryContraction`):**
+Formalizes the theoretical bridge step: if a single column `x0` has zero Ether discrepancy
+from `T0` onward (`∀ t ≥ T0, d t x0 = false`), the gated shield/window transfer operator
+cannot sustain non-zero residual window bits against the left-cone vacuum wall `x < -t`,
+so the adjacent column `x0 - 1` must also eventually stabilize to zero discrepancy
+from some time `T1 ≥ T0` onward. -/
+def SingleColumnFadedMemoryContraction : Prop :=
+  ∀ (T0 : Nat) (x0 : Int),
+    (∀ t : Nat, T0 ≤ t → d t x0 = false) →
+    ∃ T1 : Nat, T0 ≤ T1 ∧ ∀ t : Nat, T1 ≤ t → d t (x0 - 1) = false
+
+/-- Under `SingleColumnFadedMemoryContraction`, no single column `x0` can ever stabilize
+to the Ether from any time `T0` onward. -/
+theorem single_column_closure_of_contraction
+    (hcontract : SingleColumnFadedMemoryContraction)
+    (T0 : Nat) (x0 : Int)
+    (hcol : ∀ t : Nat, T0 ≤ t → d t x0 = false) :
+    False := by
+  rcases hcontract T0 x0 hcol with ⟨T1, hT01, hcol_left⟩
+  have hcol_right : ∀ t : Nat, T1 ≤ t → d t ((x0 - 1) + 1) = false := by
+    intro t ht
+    rw [show (x0 - 1) + 1 = x0 by omega]
+    exact hcol t (by omega)
+  exact part_A_no_two_ether_columns T1 (x0 - 1) (fun t ht => ⟨hcol_left t ht, hcol_right t ht⟩)
+
+/-- **Period-4 (`0011`) Column 5 Closure under Faded-Memory Contraction:**
+If `SingleColumnFadedMemoryContraction` holds, Column 5 can never stabilize to the
+Period-4 `0011` Ether from any time `T0` onward. -/
+theorem period4_col5_closure_of_contraction
+    (hcontract : SingleColumnFadedMemoryContraction)
+    (T0 : Nat) (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false) :
+    False :=
+  single_column_closure_of_contraction hcontract T0 5 hcol5
+
+/-- **Period-2 (`0101`) Column 1 Closure under Faded-Memory Contraction:**
+If `SingleColumnFadedMemoryContraction` holds, Column 1 can never stabilize to the
+Period-2 `0101` Ether from any time `T0` onward. -/
+theorem period2_col1_closure_of_contraction
+    (hcontract : SingleColumnFadedMemoryContraction)
+    (T0 : Nat) (hcol1 : ∀ t : Nat, T0 ≤ t → d t 1 = false) :
+    False :=
+  single_column_closure_of_contraction hcontract T0 1 hcol1
+
 end Rule30EtherDiscrepancy
