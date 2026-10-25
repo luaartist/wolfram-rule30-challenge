@@ -3564,6 +3564,189 @@ theorem period2_vacuum_window_pinning
   revert h4
   cases cell (2 * m + 4) (x0 - 1) <;> decide
 
+/-! ### 6.4 Right-Coupled Period-4 (`0011`) Skeleton Collapse (Layers 2 to 8) -/
+
+/-- **Right-Coupled Period-4 (`0011`) Skeleton Collapse at Layers 2–5 (`period4_0011_skeleton_col_minus2_to_minus5_collapse`):**
+When a Period-4 (`0011`) column at `x0` satisfies the right-half skeleton condition
+`hB : ∀ k ≥ K0, cell (4 * k + 1) (x0 - 1) = false` (proved to hold eventually at `x0 = 0` by
+`Rule30PeriodFourSkeleton.skeleton_0011_explicit`), every quadratic interaction between `A_k` and `B_k`
+in Layers 2 through 5 vanishes, collapsing Columns `x0 - 2` through `x0 - 5` to pure 1-bit affine
+functions of `A_k = cell (4 * k) (x0 - 1)`:
+- **Layer 2 (`x0 - 2`):** `(A_k, false, false, !A_{k+1})`
+- **Layer 3 (`x0 - 3`):** `(A_k, false, !A_{k+1}, !A_{k+1})`
+- **Layer 4 (`x0 - 4`):** `(A_k, !A_{k+1}, false, true)`
+- **Layer 5 (`x0 - 5`):** `(!(xor A_{k+1} A_k), !A_{k+1}, A_{k+1}, !A_{k+1})`. -/
+theorem period4_0011_skeleton_col_minus2_to_minus5_collapse
+    (K0 : Nat) (x0 : Int)
+    (hper4 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = true ∧ cell (4 * k + 3) x0 = true)
+    (hB : ∀ k : Nat, K0 ≤ k → cell (4 * k + 1) (x0 - 1) = false)
+    (k : Nat) (hk : K0 ≤ k) :
+    (cell (4 * k) (x0 - 2) = cell (4 * k) (x0 - 1) ∧
+     cell (4 * k + 1) (x0 - 2) = false ∧
+     cell (4 * k + 2) (x0 - 2) = false ∧
+     cell (4 * k + 3) (x0 - 2) = !(cell (4 * k + 4) (x0 - 1))) ∧
+    (cell (4 * k) (x0 - 3) = cell (4 * k) (x0 - 1) ∧
+     cell (4 * k + 1) (x0 - 3) = false ∧
+     cell (4 * k + 2) (x0 - 3) = !(cell (4 * k + 4) (x0 - 1)) ∧
+     cell (4 * k + 3) (x0 - 3) = !(cell (4 * k + 4) (x0 - 1))) ∧
+    (cell (4 * k) (x0 - 4) = cell (4 * k) (x0 - 1) ∧
+     cell (4 * k + 1) (x0 - 4) = !(cell (4 * k + 4) (x0 - 1)) ∧
+     cell (4 * k + 2) (x0 - 4) = false ∧
+     cell (4 * k + 3) (x0 - 4) = true) ∧
+    (cell (4 * k) (x0 - 5) = !(xor (cell (4 * k + 4) (x0 - 1)) (cell (4 * k) (x0 - 1))) ∧
+     cell (4 * k + 1) (x0 - 5) = !(cell (4 * k + 4) (x0 - 1)) ∧
+     cell (4 * k + 2) (x0 - 5) = cell (4 * k + 4) (x0 - 1) ∧
+     cell (4 * k + 3) (x0 - 5) = !(cell (4 * k + 4) (x0 - 1))) := by
+  have hb0 : cell (4 * k + 1) (x0 - 1) = false := hB k hk
+  have hb1 : cell (4 * k + 5) (x0 - 1) = false := by
+    rw [show 4 * k + 5 = 4 * (k + 1) + 1 by omega]
+    exact hB (k + 1) (by omega)
+  rcases period4_col_minus2_phases K0 x0 hper4 k hk with ⟨h2_0, h2_1, h2_2, h2_3⟩
+  rcases period4_col_minus3_phases K0 x0 hper4 k hk with ⟨h3_0, h3_1, h3_2, h3_3⟩
+  rcases period4_col_minus4_phases K0 x0 hper4 k hk with ⟨h4_0, h4_1, h4_2, h4_3⟩
+  rcases period4_col_minus5_phases K0 x0 hper4 k hk with ⟨h5_0, h5_1, h5_2, h5_3⟩
+  rw [hb0] at h2_0 h2_1 h3_0 h3_1 h4_1 h5_0 h5_1
+  rw [hb1] at h3_3 h4_2 h5_1 h5_2
+  refine ⟨⟨?_, h2_1, h2_2, h2_3⟩, ⟨?_, h3_1, h3_2, ?_⟩, ⟨h4_0, ?_, h4_2, h4_3⟩, ⟨?_, ?_, ?_, h5_3⟩⟩
+  · rw [h2_0]; cases (cell (4 * k) (x0 - 1)) <;> rfl
+  · rw [h3_0]; cases (cell (4 * k) (x0 - 1)) <;> rfl
+  · rw [h3_3]; cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+  · rw [h4_1]; cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+  · rw [h5_0]; cases (cell (4 * k + 4) (x0 - 1)) <;> cases (cell (4 * k) (x0 - 1)) <;> rfl
+  · rw [h5_1]; cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+  · rw [h5_2]; cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+
+/-- **Right-Coupled Period-4 (`0011`) Skeleton Collapse at Layers 6–7 (`period4_0011_skeleton_col_minus6_and_minus7_collapse`):**
+Under `hper4` and the right-half skeleton condition `hB : ∀ k ≥ K0, cell (4 * k + 1) (x0 - 1) = false`,
+Columns `x0 - 6` and `x0 - 7` acquire **two unconditional constant phases each** for ANY sequence
+`A_k = cell (4 * k) (x0 - 1)` (without assuming the chiral Chair state on `A_k`):
+- **Layer 6 (`x0 - 6`):** `(A_k && A_{k+1}, true, true, xor A_{k+1} A_{k+2})`
+- **Layer 7 (`x0 - 7`):** `(xor A_k A_{k+1}, false, !(xor A_{k+1} A_{k+2}), true)`. -/
+theorem period4_0011_skeleton_col_minus6_and_minus7_collapse
+    (K0 : Nat) (x0 : Int)
+    (hper4 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = true ∧ cell (4 * k + 3) x0 = true)
+    (hB : ∀ k : Nat, K0 ≤ k → cell (4 * k + 1) (x0 - 1) = false)
+    (k : Nat) (hk : K0 ≤ k) :
+    (cell (4 * k) (x0 - 6) = (cell (4 * k) (x0 - 1) && cell (4 * k + 4) (x0 - 1)) ∧
+     cell (4 * k + 1) (x0 - 6) = true ∧
+     cell (4 * k + 2) (x0 - 6) = true ∧
+     cell (4 * k + 3) (x0 - 6) = xor (cell (4 * k + 4) (x0 - 1)) (cell (4 * k + 8) (x0 - 1))) ∧
+    (cell (4 * k) (x0 - 7) = xor (cell (4 * k) (x0 - 1)) (cell (4 * k + 4) (x0 - 1)) ∧
+     cell (4 * k + 1) (x0 - 7) = false ∧
+     cell (4 * k + 2) (x0 - 7) = !(xor (cell (4 * k + 4) (x0 - 1)) (cell (4 * k + 8) (x0 - 1))) ∧
+     cell (4 * k + 3) (x0 - 7) = true) := by
+  rcases period4_0011_skeleton_col_minus2_to_minus5_collapse K0 x0 hper4 hB k hk with
+    ⟨_, _, ⟨h4_0, h4_1, h4_2, h4_3⟩, ⟨h5_0, h5_1, h5_2, h5_3⟩⟩
+  rcases period4_0011_skeleton_col_minus2_to_minus5_collapse K0 x0 hper4 hB (k + 1) (by omega) with
+    ⟨_, _, ⟨h4_4, h4_5, _, _⟩, ⟨h5_4, h5_5, _, _⟩⟩
+  rw [show 4 * (k + 1) + 4 = 4 * k + 8 by omega] at h4_5 h5_4 h5_5
+  rw [show 4 * (k + 1) + 1 = 4 * k + 5 by omega] at h4_5 h5_5
+  rw [show 4 * (k + 1) = 4 * k + 4 by omega] at h4_4 h5_4
+  have h6_0 : cell (4 * k) (x0 - 6) = (cell (4 * k) (x0 - 1) && cell (4 * k + 4) (x0 - 1)) := by
+    rw [show x0 - 6 = (x0 - 5) - 1 by omega,
+        cell_left_inversion (4 * k) (x0 - 5),
+        show (x0 - 5) + 1 = x0 - 4 by omega, h5_1, h5_0, h4_0]
+    cases (cell (4 * k) (x0 - 1)) <;> cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+  have h6_1 : cell (4 * k + 1) (x0 - 6) = true := by
+    rw [show x0 - 6 = (x0 - 5) - 1 by omega,
+        cell_left_inversion (4 * k + 1) (x0 - 5),
+        show (x0 - 5) + 1 = x0 - 4 by omega,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega, h5_2, h5_1, h4_1]
+    cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+  have h6_2 : cell (4 * k + 2) (x0 - 6) = true := by
+    rw [show x0 - 6 = (x0 - 5) - 1 by omega,
+        cell_left_inversion (4 * k + 2) (x0 - 5),
+        show (x0 - 5) + 1 = x0 - 4 by omega,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega, h5_3, h5_2, h4_2]
+    cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+  have h6_3 : cell (4 * k + 3) (x0 - 6) = xor (cell (4 * k + 4) (x0 - 1)) (cell (4 * k + 8) (x0 - 1)) := by
+    rw [show x0 - 6 = (x0 - 5) - 1 by omega,
+        cell_left_inversion (4 * k + 3) (x0 - 5),
+        show (x0 - 5) + 1 = x0 - 4 by omega,
+        show 4 * k + 3 + 1 = 4 * k + 4 by omega, h5_4, h5_3, h4_3]
+    cases (cell (4 * k + 4) (x0 - 1)) <;> cases (cell (4 * k + 8) (x0 - 1)) <;> rfl
+  have h6_4 : cell (4 * k + 4) (x0 - 6) = (cell (4 * k + 4) (x0 - 1) && cell (4 * k + 8) (x0 - 1)) := by
+    rw [show 4 * k + 4 = 4 * (k + 1) by omega,
+        show x0 - 6 = (x0 - 5) - 1 by omega,
+        cell_left_inversion (4 * (k + 1)) (x0 - 5),
+        show (x0 - 5) + 1 = x0 - 4 by omega,
+        show 4 * (k + 1) + 1 = 4 * k + 5 by omega,
+        show 4 * (k + 1) = 4 * k + 4 by omega, h5_5, h5_4, h4_4]
+    cases (cell (4 * k + 4) (x0 - 1)) <;> cases (cell (4 * k + 8) (x0 - 1)) <;> rfl
+  have h7_0 : cell (4 * k) (x0 - 7) = xor (cell (4 * k) (x0 - 1)) (cell (4 * k + 4) (x0 - 1)) := by
+    rw [show x0 - 7 = (x0 - 6) - 1 by omega,
+        cell_left_inversion (4 * k) (x0 - 6),
+        show (x0 - 6) + 1 = x0 - 5 by omega, h6_1, h6_0, h5_0]
+    cases (cell (4 * k) (x0 - 1)) <;> cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+  have h7_1 : cell (4 * k + 1) (x0 - 7) = false := by
+    rw [show x0 - 7 = (x0 - 6) - 1 by omega,
+        cell_left_of_true (4 * k + 1) (x0 - 6) h6_1,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega, h6_2]
+    rfl
+  have h7_2 : cell (4 * k + 2) (x0 - 7) = !(xor (cell (4 * k + 4) (x0 - 1)) (cell (4 * k + 8) (x0 - 1))) := by
+    rw [show x0 - 7 = (x0 - 6) - 1 by omega,
+        cell_left_of_true (4 * k + 2) (x0 - 6) h6_2,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega, h6_3]
+  have h7_3 : cell (4 * k + 3) (x0 - 7) = true := by
+    rw [show x0 - 7 = (x0 - 6) - 1 by omega,
+        cell_left_inversion (4 * k + 3) (x0 - 6),
+        show (x0 - 6) + 1 = x0 - 5 by omega,
+        show 4 * k + 3 + 1 = 4 * k + 4 by omega, h6_4, h6_3, h5_3]
+    cases (cell (4 * k + 4) (x0 - 1)) <;> cases (cell (4 * k + 8) (x0 - 1)) <;> rfl
+  exact ⟨⟨h6_0, h6_1, h6_2, h6_3⟩, ⟨h7_0, h7_1, h7_2, h7_3⟩⟩
+
+/-- **Right-Coupled Period-4 (`0011`) Layer 8 & Second Aperiodic Antithetic Dipole (`period4_0011_skeleton_col_minus8_and_second_dipole`):**
+Under `hper4` and `hB : ∀ k ≥ K0, cell (4 * k + 1) (x0 - 1) = false`, Column `x0 - 8` collapses to
+`(A_k || A_{k+1}, xor A_{k+1} A_{k+2}, false, !(xor A_{k+1} A_{k+2}))`, creating a **second aperiodic
+antithetic dipole** at `(x0 - 8, x0 - 7)` on the differential parity `xor A_{k+1} A_{k+2}`:
+`cell (4 * k + 2) (x0 - 7) = !(cell (4 * k + 1) (x0 - 8))` for every `k ≥ K0`! -/
+theorem period4_0011_skeleton_col_minus8_and_second_dipole
+    (K0 : Nat) (x0 : Int)
+    (hper4 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = true ∧ cell (4 * k + 3) x0 = true)
+    (hB : ∀ k : Nat, K0 ≤ k → cell (4 * k + 1) (x0 - 1) = false)
+    (k : Nat) (hk : K0 ≤ k) :
+    (cell (4 * k) (x0 - 8) = (cell (4 * k) (x0 - 1) || cell (4 * k + 4) (x0 - 1)) ∧
+     cell (4 * k + 1) (x0 - 8) = xor (cell (4 * k + 4) (x0 - 1)) (cell (4 * k + 8) (x0 - 1)) ∧
+     cell (4 * k + 2) (x0 - 8) = false ∧
+     cell (4 * k + 3) (x0 - 8) = !(xor (cell (4 * k + 4) (x0 - 1)) (cell (4 * k + 8) (x0 - 1)))) ∧
+    cell (4 * k + 2) (x0 - 7) = !(cell (4 * k + 1) (x0 - 8)) := by
+  rcases period4_0011_skeleton_col_minus6_and_minus7_collapse K0 x0 hper4 hB k hk with
+    ⟨⟨h6_0, h6_1, h6_2, h6_3⟩, ⟨h7_0, h7_1, h7_2, h7_3⟩⟩
+  rcases period4_0011_skeleton_col_minus6_and_minus7_collapse K0 x0 hper4 hB (k + 1) (by omega) with
+    ⟨_, ⟨h7_4, _, _, _⟩⟩
+  rw [show 4 * (k + 1) + 4 = 4 * k + 8 by omega,
+      show 4 * (k + 1) = 4 * k + 4 by omega] at h7_4
+  have h8_0 : cell (4 * k) (x0 - 8) = (cell (4 * k) (x0 - 1) || cell (4 * k + 4) (x0 - 1)) := by
+    rw [show x0 - 8 = (x0 - 7) - 1 by omega,
+        cell_left_inversion (4 * k) (x0 - 7),
+        show (x0 - 7) + 1 = x0 - 6 by omega, h7_1, h7_0, h6_0]
+    cases (cell (4 * k) (x0 - 1)) <;> cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+  have h8_1 : cell (4 * k + 1) (x0 - 8) = xor (cell (4 * k + 4) (x0 - 1)) (cell (4 * k + 8) (x0 - 1)) := by
+    rw [show x0 - 8 = (x0 - 7) - 1 by omega,
+        cell_left_inversion (4 * k + 1) (x0 - 7),
+        show (x0 - 7) + 1 = x0 - 6 by omega,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega, h7_2, h7_1, h6_1]
+    cases (cell (4 * k + 4) (x0 - 1)) <;> cases (cell (4 * k + 8) (x0 - 1)) <;> rfl
+  have h8_2 : cell (4 * k + 2) (x0 - 8) = false := by
+    rw [show x0 - 8 = (x0 - 7) - 1 by omega,
+        cell_left_inversion (4 * k + 2) (x0 - 7),
+        show (x0 - 7) + 1 = x0 - 6 by omega,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega, h7_3, h7_2, h6_2]
+    cases (cell (4 * k + 4) (x0 - 1)) <;> cases (cell (4 * k + 8) (x0 - 1)) <;> rfl
+  have h8_3 : cell (4 * k + 3) (x0 - 8) = !(xor (cell (4 * k + 4) (x0 - 1)) (cell (4 * k + 8) (x0 - 1))) := by
+    rw [show x0 - 8 = (x0 - 7) - 1 by omega,
+        cell_left_of_true (4 * k + 3) (x0 - 7) h7_3,
+        show 4 * k + 3 + 1 = 4 * k + 4 by omega, h7_4]
+  have hdipole : cell (4 * k + 2) (x0 - 7) = !(cell (4 * k + 1) (x0 - 8)) := by
+    rw [h7_2, h8_1]
+  exact ⟨⟨h8_0, h8_1, h8_2, h8_3⟩, hdipole⟩
+
 end Rule30EtherDiscrepancy
 
 /-! ### 6.3 Kernel Axiom Audit (`#guard_msgs` / `#print axioms` Verification) -/
@@ -3607,3 +3790,15 @@ end Rule30EtherDiscrepancy
 /-- info: 'Rule30EtherDiscrepancy.period3_001_aperiodic_dipole' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in
 #print axioms Rule30EtherDiscrepancy.period3_001_aperiodic_dipole
+
+/-- info: 'Rule30EtherDiscrepancy.period4_0011_skeleton_col_minus2_to_minus5_collapse' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.period4_0011_skeleton_col_minus2_to_minus5_collapse
+
+/-- info: 'Rule30EtherDiscrepancy.period4_0011_skeleton_col_minus6_and_minus7_collapse' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.period4_0011_skeleton_col_minus6_and_minus7_collapse
+
+/-- info: 'Rule30EtherDiscrepancy.period4_0011_skeleton_col_minus8_and_second_dipole' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.period4_0011_skeleton_col_minus8_and_second_dipole
