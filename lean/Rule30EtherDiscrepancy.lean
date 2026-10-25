@@ -1555,6 +1555,144 @@ theorem no_anti_ether_column (T0 : Nat) (x0 : Int)
     cases (E t x0) <;> rfl
   exact no_eventually_true_column T0 x0 htrue
 
+/-- **Single-Step Shield Law (`cell_left_of_true`):**
+Whenever `cell t x0 = true`, the OR-gate `cell t x0 || cell t (x0 + 1)` saturates to `true`,
+blocking the right neighbor `cell t (x0 + 1)` and forcing `cell t (x0 - 1) = !(cell (t + 1) x0)`. -/
+theorem cell_left_of_true (t : Nat) (x0 : Int)
+    (hc : cell t x0 = true) :
+    cell t (x0 - 1) = !(cell (t + 1) x0) := by
+  rw [cell_left_inversion t x0, hc]
+  cases (cell (t + 1) x0) <;> cases (cell t (x0 + 1)) <;> rfl
+
+/-- **All-`false` Column Mirror Law (`cell_mirror_of_false_column`):**
+Whenever `cell t x0 = false` and `cell (t + 1) x0 = false`, `cell_left_inversion` teleports
+the right neighbor straight across `x0` to the left neighbor: `cell t (x0 - 1) = cell t (x0 + 1)`. -/
+theorem cell_mirror_of_false_column (t : Nat) (x0 : Int)
+    (hc0 : cell t x0 = false) (hc1 : cell (t + 1) x0 = false) :
+    cell t (x0 - 1) = cell t (x0 + 1) := by
+  rw [cell_left_inversion t x0, hc0, hc1]
+  cases (cell t (x0 + 1)) <;> rfl
+
+/-- **No All-`false` Column Adjacent to a Periodic Right Column (`no_false_column_with_periodic_right`):**
+If column `x0` is eventually `false` (`∀ t ≥ T0, cell t x0 = false`), its right neighbor `x0 + 1`
+can never be eventually periodic of any period `P > 0`. -/
+theorem no_false_column_with_periodic_right (T0 T1 P : Nat) (x0 : Int) (hP : 0 < P)
+    (hfalse : ∀ t : Nat, T0 ≤ t → cell t x0 = false)
+    (hper : ColPeriodic T1 P (x0 + 1)) :
+    False := by
+  have hp0 : ColPeriodic T0 1 x0 := by
+    intro t ht
+    rw [hfalse (t + 1) (by omega), hfalse t ht]
+  exact no_two_periodic_columns_any_periods T0 T1 1 P x0 (by decide) hP hp0 hper
+
+/-- **Period-2 Cascade Layer 1 (`period2_col_minus1_odd` at `x0 - 1`):**
+If column `x0` alternates `false, true` (`cell (2 * m) x0 = false ∧ cell (2 * m + 1) x0 = true`
+for `m ≥ M0`), then every odd step on `x0 - 1` is pinned to `true`:
+`cell (2 * m + 1) (x0 - 1) = true`. -/
+theorem period2_col_minus1_odd (M0 : Nat) (x0 : Int)
+    (hper2 : ∀ m : Nat, M0 ≤ m → cell (2 * m) x0 = false ∧ cell (2 * m + 1) x0 = true)
+    (m : Nat) (hm : M0 ≤ m) :
+    cell (2 * m + 1) (x0 - 1) = true := by
+  rw [cell_left_of_true (2 * m + 1) x0 (hper2 m hm).2,
+      show 2 * m + 1 + 1 = 2 * (m + 1) by omega,
+      (hper2 (m + 1) (by omega)).1]
+  rfl
+
+/-- **Period-2 Cascade Layer 2 (`period2_col_minus2_phases` at `x0 - 2`):**
+At `x0 - 2`, both even and odd time steps are exact negations of the even-step stream
+`u_m = cell (2 * m) (x0 - 1)`:
+- `cell (2 * m) (x0 - 2) = !(cell (2 * m) (x0 - 1))`
+- `cell (2 * m + 1) (x0 - 2) = !(cell (2 * m + 2) (x0 - 1))` -/
+theorem period2_col_minus2_phases (M0 : Nat) (x0 : Int)
+    (hper2 : ∀ m : Nat, M0 ≤ m → cell (2 * m) x0 = false ∧ cell (2 * m + 1) x0 = true)
+    (m : Nat) (hm : M0 ≤ m) :
+    cell (2 * m) (x0 - 2) = !(cell (2 * m) (x0 - 1)) ∧
+    cell (2 * m + 1) (x0 - 2) = !(cell (2 * m + 2) (x0 - 1)) := by
+  refine ⟨?_, ?_⟩
+  · rw [show x0 - 2 = (x0 - 1) - 1 by omega,
+        cell_left_inversion (2 * m) (x0 - 1),
+        show (x0 - 1) + 1 = x0 by omega,
+        period2_col_minus1_odd M0 x0 hper2 m hm,
+        (hper2 m hm).1]
+    cases (cell (2 * m) (x0 - 1)) <;> rfl
+  · rw [show x0 - 2 = (x0 - 1) - 1 by omega,
+        cell_left_of_true (2 * m + 1) (x0 - 1) (period2_col_minus1_odd M0 x0 hper2 m hm),
+        show 2 * m + 1 + 1 = 2 * m + 2 by omega]
+
+/-- **Period-2 Cascade Layer 3: Excluded-Middle Pair Doubling (`period2_col_minus3_pair_doubling` at `x0 - 3`):**
+At `x0 - 3`, the Law of Excluded Middle (`!(cell (2 * m) (x0 - 1)) || cell (2 * m) (x0 - 1) = true`)
+saturates the OR-gate at even steps, while `cell (2 * m + 1) (x0 - 1) = true` saturates the OR-gate
+at odd steps, forcing every pair `(2 * m, 2 * m + 1)` on column `x0 - 3` to be identically doubled:
+`cell (2 * m) (x0 - 3) = cell (2 * m + 2) (x0 - 1)` and `cell (2 * m + 1) (x0 - 3) = cell (2 * m + 2) (x0 - 1)`. -/
+theorem period2_col_minus3_pair_doubling (M0 : Nat) (x0 : Int)
+    (hper2 : ∀ m : Nat, M0 ≤ m → cell (2 * m) x0 = false ∧ cell (2 * m + 1) x0 = true)
+    (m : Nat) (hm : M0 ≤ m) :
+    cell (2 * m) (x0 - 3) = cell (2 * m + 2) (x0 - 1) ∧
+    cell (2 * m + 1) (x0 - 3) = cell (2 * m + 2) (x0 - 1) := by
+  rcases period2_col_minus2_phases M0 x0 hper2 m hm with ⟨hm2_0, hm2_1⟩
+  rcases period2_col_minus2_phases M0 x0 hper2 (m + 1) (by omega) with ⟨hm2_2, _⟩
+  refine ⟨?_, ?_⟩
+  · rw [show x0 - 3 = (x0 - 2) - 1 by omega,
+        cell_left_inversion (2 * m) (x0 - 2),
+        show (x0 - 2) + 1 = x0 - 1 by omega,
+        hm2_1, hm2_0]
+    cases (cell (2 * m + 2) (x0 - 1)) <;> cases (cell (2 * m) (x0 - 1)) <;> rfl
+  · rw [show x0 - 3 = (x0 - 2) - 1 by omega,
+        cell_left_inversion (2 * m + 1) (x0 - 2),
+        show (x0 - 2) + 1 = x0 - 1 by omega,
+        show 2 * m + 1 + 1 = 2 * (m + 1) by omega,
+        hm2_2,
+        show 2 * (m + 1) = 2 * m + 2 by omega,
+        period2_col_minus1_odd M0 x0 hper2 m hm]
+    cases (cell (2 * m + 2) (x0 - 1)) <;> cases (cell (2 * m + 1) (x0 - 2)) <;> rfl
+
+/-- **Period-2 Cascade Layer 4 (`period2_col_minus4_phases` at `x0 - 4`):**
+At `x0 - 4`, the second Excluded-Middle identity (`cell (2 * m + 2) (x0 - 1) || !(cell (2 * m + 2) (x0 - 1)) = true`)
+fires at `(2 * m + 1, x0 - 3)`, while `(2 * m, x0 - 3)` acts as a NOR gate on two consecutive
+even-step bits, yielding:
+- `cell (2 * m) (x0 - 4) = (!(cell (2 * m + 2) (x0 - 1)) && !(cell (2 * m) (x0 - 1)))`
+- `cell (2 * m + 1) (x0 - 4) = !(cell (2 * m + 4) (x0 - 1))` -/
+theorem period2_col_minus4_phases (M0 : Nat) (x0 : Int)
+    (hper2 : ∀ m : Nat, M0 ≤ m → cell (2 * m) x0 = false ∧ cell (2 * m + 1) x0 = true)
+    (m : Nat) (hm : M0 ≤ m) :
+    cell (2 * m) (x0 - 4) = (!(cell (2 * m + 2) (x0 - 1)) && !(cell (2 * m) (x0 - 1))) ∧
+    cell (2 * m + 1) (x0 - 4) = !(cell (2 * m + 4) (x0 - 1)) := by
+  rcases period2_col_minus2_phases M0 x0 hper2 m hm with ⟨hm2_0, hm2_1⟩
+  rcases period2_col_minus3_pair_doubling M0 x0 hper2 m hm with ⟨hm3_0, hm3_1⟩
+  rcases period2_col_minus3_pair_doubling M0 x0 hper2 (m + 1) (by omega) with ⟨hm3_2, _⟩
+  refine ⟨?_, ?_⟩
+  · rw [show x0 - 4 = (x0 - 3) - 1 by omega,
+        cell_left_inversion (2 * m) (x0 - 3),
+        show (x0 - 3) + 1 = x0 - 2 by omega,
+        hm3_1, hm3_0, hm2_0]
+    cases (cell (2 * m + 2) (x0 - 1)) <;> cases (cell (2 * m) (x0 - 1)) <;> rfl
+  · rw [show x0 - 4 = (x0 - 3) - 1 by omega,
+        cell_left_inversion (2 * m + 1) (x0 - 3),
+        show (x0 - 3) + 1 = x0 - 2 by omega,
+        show 2 * m + 1 + 1 = 2 * (m + 1) by omega,
+        hm3_2,
+        show 2 * (m + 1) + 2 = 2 * m + 4 by omega,
+        hm3_1, hm2_1]
+    cases (cell (2 * m + 4) (x0 - 1)) <;> cases (cell (2 * m + 2) (x0 - 1)) <;> rfl
+
+/-- **Universal Period-2 Excluded-Middle Doubling Cascade (`period2_excluded_middle_cascade`):**
+Combines all four layers (`x0 - 1`, `x0 - 2`, `x0 - 3`, `x0 - 4`) to the left of any
+Period-2 (`0101...`) column `x0`. -/
+theorem period2_excluded_middle_cascade (M0 : Nat) (x0 : Int)
+    (hper2 : ∀ m : Nat, M0 ≤ m → cell (2 * m) x0 = false ∧ cell (2 * m + 1) x0 = true)
+    (m : Nat) (hm : M0 ≤ m) :
+    cell (2 * m + 1) (x0 - 1) = true ∧
+    (cell (2 * m) (x0 - 2) = !(cell (2 * m) (x0 - 1)) ∧
+     cell (2 * m + 1) (x0 - 2) = !(cell (2 * m + 2) (x0 - 1))) ∧
+    (cell (2 * m) (x0 - 3) = cell (2 * m + 2) (x0 - 1) ∧
+     cell (2 * m + 1) (x0 - 3) = cell (2 * m + 2) (x0 - 1)) ∧
+    (cell (2 * m) (x0 - 4) = (!(cell (2 * m + 2) (x0 - 1)) && !(cell (2 * m) (x0 - 1))) ∧
+     cell (2 * m + 1) (x0 - 4) = !(cell (2 * m + 4) (x0 - 1))) :=
+  ⟨period2_col_minus1_odd M0 x0 hper2 m hm,
+   period2_col_minus2_phases M0 x0 hper2 m hm,
+   period2_col_minus3_pair_doubling M0 x0 hper2 m hm,
+   period2_col_minus4_phases M0 x0 hper2 m hm⟩
+
 /-! ### 6. Theoretical Closure Interface: Single-Column Faded-Memory Contraction -/
 
 /-- **Upgraded All-Period Faded-Memory Periodicity Hypothesis (`SingleColumnFadedMemoryPeriodicity`):**
