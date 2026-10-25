@@ -332,7 +332,7 @@ theorem col1_window_even (T0 : Nat) (hcol1 : ∀ t : Nat, T0 ≤ t → d t 1 = f
   exact d_gated_window (2 * m) 1 (hcol1 (2 * m) hm)
     (hcol1 (2 * m + 1) (by omega)) (E_col1_even m)
 
-/-! ### 5. The 6-Layer Bit-by-Bit Dynamic Flux (x = 5 -> 4 -> 3 -> 2 -> 1 -> 0) -/
+/-! ### 5. The 7-Layer Bit-by-Bit Dynamic Flux (x = 5 -> 4 -> 3 -> 2 -> 1 -> 0 -> -1) -/
 
 theorem E_col4_phases (k : Nat) :
     E (4 * k) 4 = false ∧ E (4 * k + 1) 4 = false ∧
@@ -391,6 +391,18 @@ theorem E_col0_phases (k : Nat) :
   have h2 : (4 * k + 2) % 4 = 2 := by omega
   have h3 : (4 * k + 3) % 4 = 3 := by omega
   have hx : ((0 : Int) % 7).toNat = 0 := by decide
+  rw [h0, h1, h2, h3, hx]
+  decide
+
+theorem E_col_neg1_phases (k : Nat) :
+    E (4 * k) (-1) = false ∧ E (4 * k + 1) (-1) = true ∧
+    E (4 * k + 2) (-1) = true ∧ E (4 * k + 3) (-1) = false := by
+  unfold E
+  have h0 : (4 * k) % 4 = 0 := by omega
+  have h1 : (4 * k + 1) % 4 = 1 := by omega
+  have h2 : (4 * k + 2) % 4 = 2 := by omega
+  have h3 : (4 * k + 3) % 4 = 3 := by omega
+  have hx : ((-1 : Int) % 7).toNat = 6 := by decide
   rw [h0, h1, h2, h3, hx]
   decide
 
@@ -569,6 +581,87 @@ theorem dali_diagonal_gate_shift (T0 k : Nat)
   have hL4_next := (layer4_col2_flux T0 (k + 1) hcol5 (by omega)).1
   rw [hL6, hL4_next, show 4 * (k + 1) + 1 = 4 * k + 5 by omega,
       show 4 * (k + 1) = 4 * k + 4 by omega]
+
+/-- Layer 7 (`x = -1`, the 7th and final column `6 mod 7` of the `Z_7 × Z_4` torus period)
+4-phase dynamic flux in terms of Layer 2 (`x = 4`).
+With `a_k = d (4 * k) 4` and `b_k = d (4 * k + 1) 4`:
+- `d (4 * k) (-1) = xor (xor b_{k+1} (a_{k+1} && !b_k)) (!a_k && xor a_{k+1} b_k)`
+- `d (4 * k + 1) (-1) = (xor a_{k+1} b_{k+1} && b_k)`
+- `d (4 * k + 2) (-1) = (!a_{k+1} && b_{k+1})` (the exact chiral mirror of Layer 6's `a_{k+1} && !b_{k+1}`!)
+- `d (4 * k + 3) (-1) = d (4 * k + 4) 0` (via `d_right_shield_clone` at `(4 * k + 3, 0)`) -/
+theorem layer7_col_neg1_flux (T0 k : Nat)
+    (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false) (hk : T0 ≤ 4 * k) :
+    d (4 * k) (-1) = xor (xor (d (4 * k + 5) 4) (d (4 * k + 4) 4 && !(d (4 * k + 1) 4)))
+      (!(d (4 * k) 4) && xor (d (4 * k + 4) 4) (d (4 * k + 1) 4)) ∧
+    d (4 * k + 1) (-1) = (xor (d (4 * k + 4) 4) (d (4 * k + 5) 4) && d (4 * k + 1) 4) ∧
+    d (4 * k + 2) (-1) = (!(d (4 * k + 4) 4) && d (4 * k + 5) 4) ∧
+    d (4 * k + 3) (-1) = d (4 * k + 4) 0 := by
+  have hE1 := E_col1_phases k
+  have hE0 := E_col0_phases k
+  have hL5 := layer5_col1_flux T0 k hcol5 hk
+  have hL6 := layer6_col0_flux T0 k hcol5 hk
+  have p0 : d (4 * k) (-1) = xor (xor (d (4 * k + 5) 4) (d (4 * k + 4) 4 && !(d (4 * k + 1) 4)))
+      (!(d (4 * k) 4) && xor (d (4 * k + 4) 4) (d (4 * k + 1) 4)) := by
+    have hs := d_sideways (4 * k) 0
+    rw [show (0 : Int) - 1 = -1 by decide, show (0 : Int) + 1 = 1 by decide] at hs
+    rw [hs, hE0.1, hE1.1, hL6.1, hL6.2.1, hL5.1]
+    cases (d (4 * k + 5) 4) <;> cases (d (4 * k + 4) 4) <;> cases (d (4 * k + 1) 4) <;> cases (d (4 * k) 4) <;> rfl
+  have p1 : d (4 * k + 1) (-1) = (xor (d (4 * k + 4) 4) (d (4 * k + 5) 4) && d (4 * k + 1) 4) := by
+    have hs := d_sideways (4 * k + 1) 0
+    rw [show (0 : Int) - 1 = -1 by decide, show (0 : Int) + 1 = 1 by decide] at hs
+    rw [hs, hE0.2.1, hE1.2.1, hL6.2.1, hL6.2.2.1, hL5.2.1]
+    cases (d (4 * k + 5) 4) <;> cases (d (4 * k + 4) 4) <;> cases (d (4 * k + 1) 4) <;> rfl
+  have p2 : d (4 * k + 2) (-1) = (!(d (4 * k + 4) 4) && d (4 * k + 5) 4) := by
+    have hs := d_sideways (4 * k + 2) 0
+    rw [show (0 : Int) - 1 = -1 by decide, show (0 : Int) + 1 = 1 by decide] at hs
+    rw [hs, hE0.2.2.1, hE1.2.2.1, hL6.2.2.1, hL6.2.2.2, hL5.2.2.1]
+    cases (d (4 * k + 4) 4) <;> cases (d (4 * k + 5) 4) <;> rfl
+  have p3 : d (4 * k + 3) (-1) = d (4 * k + 4) 0 := by
+    have hs := d_right_shield_clone (4 * k + 3) 0
+      (by rw [show (0 : Int) + 1 = 1 by decide]; exact hL5.2.2.2)
+      (by rw [show (0 : Int) + 1 = 1 by decide]; exact hE1.2.2.2)
+    rwa [show (0 : Int) - 1 = -1 by decide] at hs
+  exact ⟨p0, p1, p2, p3⟩
+
+/-- **Chiral Chair Gate Mutual Exclusion (`chiral_chair_gate_exclusion`):**
+At phase `4 * k + 2`, the Left-Handed Protrusion/Recess gate on Layer 6 (`d (4 * k + 2) 0 = a_{k+1} && !b_{k+1}`)
+and its Right-Handed enantiomorph on Layer 7 (`d (4 * k + 2) (-1) = !a_{k+1} && b_{k+1}`)
+are mutually exclusive (`&& = false`). -/
+theorem chiral_chair_gate_exclusion (T0 k : Nat)
+    (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false) (hk : T0 ≤ 4 * k) :
+    (d (4 * k + 2) 0 && d (4 * k + 2) (-1)) = false := by
+  have hL6 := (layer6_col0_flux T0 k hcol5 hk).2.2.1
+  have hL7 := (layer7_col_neg1_flux T0 k hcol5 hk).2.2.1
+  rw [hL6, hL7]
+  cases (d (4 * k + 4) 4) <;> cases (d (4 * k + 5) 4) <;> rfl
+
+/-- **Chiral Chair Gate Linear Recombination (`chiral_chair_gate_xor_recombination`):**
+XOR-ing the Left-Handed gate on Layer 6 (`x = 0`) with its Right-Handed mirror gate on Layer 7 (`x = -1`)
+at phase `4 * k + 2` strips the quadratic nonlinearity completely and restores a pure linear XOR
+of the underlying window bits `xor a_{k+1} b_{k+1}`. -/
+theorem chiral_chair_gate_xor_recombination (T0 k : Nat)
+    (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false) (hk : T0 ≤ 4 * k) :
+    xor (d (4 * k + 2) 0) (d (4 * k + 2) (-1)) = xor (d (4 * k + 4) 4) (d (4 * k + 5) 4) := by
+  have hL6 := (layer6_col0_flux T0 k hcol5 hk).2.2.1
+  have hL7 := (layer7_col_neg1_flux T0 k hcol5 hk).2.2.1
+  rw [hL6, hL7]
+  cases (d (4 * k + 4) 4) <;> cases (d (4 * k + 5) 4) <;> rfl
+
+/-- **Chiral Absorption into the Next Torus Period (`chiral_absorption_to_col_neg2`):**
+Stepping into the next Period-4 column `x = -2 = 5 - 7` at phase `4 * k + 2`, the two chiral
+chair gates on `x = -1` and `x = 0` absorb each other inside the Rule 30 spatial OR-gate
+(`(!( !a && b )) || (a && !b) = !(!a && b)`), so `d (4 * k + 2) 0` drops out completely! -/
+theorem chiral_absorption_to_col_neg2 (T0 k : Nat)
+    (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false) (hk : T0 ≤ 4 * k) :
+    d (4 * k + 2) (-2) = xor (d (4 * k + 3) (-1)) (d (4 * k + 2) (-1)) := by
+  have hs := d_sideways (4 * k + 2) (-1)
+  rw [show (-1 : Int) - 1 = -2 by decide, show (-1 : Int) + 1 = 0 by decide] at hs
+  have hEn1 := (E_col_neg1_phases k).2.2.1
+  have hE0 := (E_col0_phases k).2.2.1
+  have hL6 := (layer6_col0_flux T0 k hcol5 hk).2.2.1
+  have hL7 := (layer7_col_neg1_flux T0 k hcol5 hk).2.2.1
+  rw [hs, hEn1, hE0, hL6, hL7]
+  cases (d (4 * k + 3) (-1)) <;> cases (d (4 * k + 4) 4) <;> cases (d (4 * k + 5) 4) <;> rfl
 
 /-- **Faded-Memory Reduction from Part B to Part A (`part_B_reduces_to_part_A_of_col4_zero`):**
 If Column 5 has zero Ether discrepancy from `T0` onward (`d t 5 = false`), and the two free
