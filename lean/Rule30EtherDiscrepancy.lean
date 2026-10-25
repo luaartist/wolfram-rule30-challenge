@@ -3344,4 +3344,224 @@ theorem period2_col1_closure_of_contraction
     False :=
   single_column_closure_of_contraction hcontract T0 1 hcol1
 
+/-! ### 6.2 Unconditional Aperiodic Antithetic Dipoles & Light-Cone Pinning -/
+
+/-- **Universal Period-2 (`0101`) Aperiodic Antithetic Dipoles (`period2_aperiodic_dipole`):**
+Without any periodicity or pattern assumption on the window stream `u_m = cell (2 * m) (x0 - 1)`,
+every block `m ≥ M0` forces two adjacent diagonal pairs of spacetime cells to be exact boolean
+negations of each other (`cell (2 * m) (x0 - 3) = !(cell (2 * m + 1) (x0 - 2))` and
+`cell (2 * m + 3) (x0 - 5) = !(cell (2 * m + 1) (x0 - 4))`). -/
+theorem period2_aperiodic_dipole
+    (M0 : Nat) (x0 : Int)
+    (hper2 : ∀ m : Nat, M0 ≤ m → cell (2 * m) x0 = false ∧ cell (2 * m + 1) x0 = true)
+    (m : Nat) (hm : M0 ≤ m) :
+    cell (2 * m) (x0 - 3) = !(cell (2 * m + 1) (x0 - 2)) ∧
+    cell (2 * m + 3) (x0 - 5) = !(cell (2 * m + 1) (x0 - 4)) := by
+  refine ⟨?_, ?_⟩
+  · have h3 := (period2_col_minus3_pair_doubling M0 x0 hper2 m hm).1
+    have h2 := (period2_col_minus2_phases M0 x0 hper2 m hm).2
+    rw [h3, h2]
+    cases cell (2 * m + 2) (x0 - 1) <;> rfl
+  · have h5 := (period2_col_minus5_phases M0 x0 hper2 (m + 1) (by omega)).2
+    rw [show 2 * (m + 1) + 2 = 2 * m + 4 by omega,
+        show 2 * (m + 1) + 1 = 2 * m + 3 by omega] at h5
+    have h4 := (period2_col_minus4_phases M0 x0 hper2 m hm).2
+    rw [h5, h4]
+    cases cell (2 * m + 4) (x0 - 1) <;> rfl
+
+/-- **Universal Period-4 (`0011`) Aperiodic Antithetic Dipole (`period4_aperiodic_dipole`):**
+Without any periodicity or pattern assumption on the 2-bit window stream `(A_k, B_k)`, every block
+`k ≥ K0` forces the adjacent diagonal pair `(4 * k + 3, x0 - 5)` and `(4 * k + 4, x0 - 4)` to be
+exact boolean negations (`!A_{k+1}` vs `A_{k+1}`). -/
+theorem period4_aperiodic_dipole
+    (K0 : Nat) (x0 : Int)
+    (hper4 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = true ∧ cell (4 * k + 3) x0 = true)
+    (k : Nat) (hk : K0 ≤ k) :
+    cell (4 * k + 3) (x0 - 5) = !(cell (4 * k + 4) (x0 - 4)) := by
+  have h5 := (period4_col_minus5_phases K0 x0 hper4 k hk).2.2.2
+  have h4 := (period4_col_minus4_phases K0 x0 hper4 (k + 1) (by omega)).1
+  rw [show 4 * (k + 1) = 4 * k + 4 by omega] at h4
+  rw [h5, h4]
+
+/-- **Universal Period-3 (`011`) Aperiodic Antithetic Dipole (`period3_011_aperiodic_dipole`):**
+Without any periodicity or pattern assumption on the window stream `w_k = cell (3 * k) (x0 - 1)`,
+every block `k ≥ K0` forces the adjacent diagonal pair `(3 * k, x0 - 7)` and `(3 * k + 1, x0 - 6)`
+to be exact boolean negations (`!w_{k+2}` vs `w_{k+2}`). -/
+theorem period3_011_aperiodic_dipole
+    (K0 : Nat) (x0 : Int)
+    (hper3 : ∀ k : Nat, K0 ≤ k →
+      cell (3 * k) x0 = false ∧ cell (3 * k + 1) x0 = true ∧ cell (3 * k + 2) x0 = true)
+    (k : Nat) (hk : K0 ≤ k) :
+    cell (3 * k) (x0 - 7) = !(cell (3 * k + 1) (x0 - 6)) := by
+  have h7 := (period3_011_col_minus7_phases K0 x0 hper3 k hk).1
+  have h6 := (period3_011_col_minus6_phases K0 x0 hper3 k hk).2.1
+  rw [h7, h6]
+
+/-- **Universal Period-3 (`001`) Aperiodic Antithetic Dipole (`period3_001_aperiodic_dipole`):**
+Without any periodicity or pattern assumption on the 2-bit window stream `(p_k, q_k)`, every block
+`k ≥ K0` forces the adjacent diagonal pair `(3 * k, x0 - 4)` and `(3 * k + 1, x0 - 3)` to be
+exact boolean negations (`!p_{k+1}` vs `p_{k+1}`). -/
+theorem period3_001_aperiodic_dipole
+    (K0 : Nat) (x0 : Int)
+    (hper3 : ∀ k : Nat, K0 ≤ k →
+      cell (3 * k) x0 = false ∧ cell (3 * k + 1) x0 = false ∧ cell (3 * k + 2) x0 = true)
+    (k : Nat) (hk : K0 ≤ k) :
+    cell (3 * k) (x0 - 4) = !(cell (3 * k + 1) (x0 - 3)) := by
+  have h4 := (period3_001_col_minus4_phases K0 x0 hper3 k hk).1
+  have h3 := (period3_001_col_minus3_phases K0 x0 hper3 k hk).2.1
+  rw [h4, h3]
+
+/-- **Unconditional Period-2 (`0101`) Light-Cone Extinction (`no_period2_outside_cone`):**
+No column `x0 : Int` can enter the Period-2 `0101` regime at any block `m ≥ M0` where `(2 * m + 1, x0 - 1)`
+lies outside the active light cone (`x0 - 1 < -(2 * m + 1)` or `2 * m + 1 < x0 - 1`), with zero
+hypotheses on the window stream. -/
+theorem no_period2_outside_cone
+    (M0 : Nat) (x0 : Int)
+    (hper2 : ∀ m : Nat, M0 ≤ m → cell (2 * m) x0 = false ∧ cell (2 * m + 1) x0 = true)
+    (m : Nat) (hm : M0 ≤ m)
+    (hcone : x0 - 1 < -((2 * m + 1 : Nat) : Int) ∨ ((2 * m + 1 : Nat) : Int) < x0 - 1) :
+    False := by
+  have htrue := period2_col_minus1_odd M0 x0 hper2 m hm
+  rcases hcone with hlt | hgt
+  · have hfalse := cell_eq_false_of_lt (2 * m + 1) (x0 - 1) hlt
+    rw [htrue] at hfalse
+    exact Bool.noConfusion hfalse
+  · have hfalse := cell_eq_false_of_gt (2 * m + 1) (x0 - 1) hgt
+    rw [htrue] at hfalse
+    exact Bool.noConfusion hfalse
+
+/-- **Unconditional Period-4 (`0011`) Light-Cone Extinction (`no_period4_outside_cone`):**
+No column `x0 : Int` can enter the Period-4 `0011` regime at any block `k ≥ K0` where `(4 * k + 3, x0 - 4)`
+lies outside the active light cone (`x0 - 4 < -(4 * k + 3)` or `4 * k + 3 < x0 - 4`), with zero
+hypotheses on the 2-bit window stream. -/
+theorem no_period4_outside_cone
+    (K0 : Nat) (x0 : Int)
+    (hper4 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = true ∧ cell (4 * k + 3) x0 = true)
+    (k : Nat) (hk : K0 ≤ k)
+    (hcone : x0 - 4 < -((4 * k + 3 : Nat) : Int) ∨ ((4 * k + 3 : Nat) : Int) < x0 - 4) :
+    False := by
+  have htrue := (period4_col_minus4_phases K0 x0 hper4 k hk).2.2.2
+  rcases hcone with hlt | hgt
+  · have hfalse := cell_eq_false_of_lt (4 * k + 3) (x0 - 4) hlt
+    rw [htrue] at hfalse
+    exact Bool.noConfusion hfalse
+  · have hfalse := cell_eq_false_of_gt (4 * k + 3) (x0 - 4) hgt
+    rw [htrue] at hfalse
+    exact Bool.noConfusion hfalse
+
+/-- **Unconditional Period-3 (`011`) Light-Cone Extinction (`no_period3_011_outside_cone`):**
+No column `x0 : Int` can enter the weight-2 Period-3 `011` regime at any block `k ≥ K0` where
+`(3 * k + 1, x0 - 8)` lies outside the active light cone (`x0 - 8 < -(3 * k + 1)` or
+`3 * k + 1 < x0 - 8`), with zero hypotheses on the window stream. -/
+theorem no_period3_011_outside_cone
+    (K0 : Nat) (x0 : Int)
+    (hper3 : ∀ k : Nat, K0 ≤ k →
+      cell (3 * k) x0 = false ∧ cell (3 * k + 1) x0 = true ∧ cell (3 * k + 2) x0 = true)
+    (k : Nat) (hk : K0 ≤ k)
+    (hcone : x0 - 8 < -((3 * k + 1 : Nat) : Int) ∨ ((3 * k + 1 : Nat) : Int) < x0 - 8) :
+    False := by
+  have htrue := (period3_011_col_minus8_phases K0 x0 hper3 k hk).2.1
+  rcases hcone with hlt | hgt
+  · have hfalse := cell_eq_false_of_lt (3 * k + 1) (x0 - 8) hlt
+    rw [htrue] at hfalse
+    exact Bool.noConfusion hfalse
+  · have hfalse := cell_eq_false_of_gt (3 * k + 1) (x0 - 8) hgt
+    rw [htrue] at hfalse
+    exact Bool.noConfusion hfalse
+
+/-- **Unconditional Period-3 (`001`) Dipole Light-Cone Extinction (`no_period3_001_dipole_outside_cone`):**
+Even though Layer 4 of the weight-1 Period-3 `001` cascade locks `cell (3 * k + 2) (x0 - 4) = false`
+(which matches the vacuum), the aperiodic antithetic dipole `cell (3 * k) (x0 - 4) = !(cell (3 * k + 1) (x0 - 3))`
+cannot have both of its poles in the `false` vacuum outside the light cone (`x0 - 3 < -(3 * k + 1)`
+or `3 * k + 1 < x0 - 4`), ruling out early onset with zero hypotheses on the 2-bit window stream. -/
+theorem no_period3_001_dipole_outside_cone
+    (K0 : Nat) (x0 : Int)
+    (hper3 : ∀ k : Nat, K0 ≤ k →
+      cell (3 * k) x0 = false ∧ cell (3 * k + 1) x0 = false ∧ cell (3 * k + 2) x0 = true)
+    (k : Nat) (hk : K0 ≤ k)
+    (hcone : x0 - 3 < -((3 * k + 1 : Nat) : Int) ∨ ((3 * k + 1 : Nat) : Int) < x0 - 4) :
+    False := by
+  have hdip := period3_001_aperiodic_dipole K0 x0 hper3 k hk
+  rcases hcone with hlt | hgt
+  · have hf4 := cell_eq_false_of_lt (3 * k) (x0 - 4) (by omega)
+    have hf3 := cell_eq_false_of_lt (3 * k + 1) (x0 - 3) hlt
+    rw [hf4, hf3] at hdip
+    exact Bool.noConfusion hdip
+  · have hf4 := cell_eq_false_of_gt (3 * k) (x0 - 4) (by omega)
+    have hf3 := cell_eq_false_of_gt (3 * k + 1) (x0 - 3) (by omega)
+    rw [hf4, hf3] at hdip
+    exact Bool.noConfusion hdip
+
+/-- **Vacuum Window Pinning for Period-3 (`001`) (`period3_001_vacuum_window_pinning`):**
+Whenever `(3 * k, x0 - 4)` lies in the left vacuum (`x0 - 4 < -3 * k`), Layer 4 of the Period-3
+`001` cascade (`cell (3 * k) (x0 - 4) = !(cell (3 * k + 3) (x0 - 1))`) unconditionally pins the
+future window bit `p_{k+1} = cell (3 * k + 3) (x0 - 1)` to `true`. -/
+theorem period3_001_vacuum_window_pinning
+    (K0 : Nat) (x0 : Int)
+    (hper3 : ∀ k : Nat, K0 ≤ k →
+      cell (3 * k) x0 = false ∧ cell (3 * k + 1) x0 = false ∧ cell (3 * k + 2) x0 = true)
+    (k : Nat) (hk : K0 ≤ k)
+    (hvac : x0 - 4 < -((3 * k : Nat) : Int)) :
+    cell (3 * k + 3) (x0 - 1) = true := by
+  have h4 := (period3_001_col_minus4_phases K0 x0 hper3 k hk).1
+  have hfalse := cell_eq_false_of_lt (3 * k) (x0 - 4) hvac
+  rw [hfalse] at h4
+  revert h4
+  cases cell (3 * k + 3) (x0 - 1) <;> decide
+
+/-- **Vacuum Window Pinning for Period-3 (`011`) (`period3_011_vacuum_window_pinning`):**
+Whenever `(3 * k, x0 - 7)` lies in the left vacuum (`x0 - 7 < -3 * k`), Layer 7 of the Period-3
+`011` cascade (`cell (3 * k) (x0 - 7) = !(cell (3 * k + 6) (x0 - 1))`) unconditionally pins the
+future window bit `w_{k+2} = cell (3 * k + 6) (x0 - 1)` to `true`. -/
+theorem period3_011_vacuum_window_pinning
+    (K0 : Nat) (x0 : Int)
+    (hper3 : ∀ k : Nat, K0 ≤ k →
+      cell (3 * k) x0 = false ∧ cell (3 * k + 1) x0 = true ∧ cell (3 * k + 2) x0 = true)
+    (k : Nat) (hk : K0 ≤ k)
+    (hvac : x0 - 7 < -((3 * k : Nat) : Int)) :
+    cell (3 * k + 6) (x0 - 1) = true := by
+  have h7 := (period3_011_col_minus7_phases K0 x0 hper3 k hk).1
+  have hfalse := cell_eq_false_of_lt (3 * k) (x0 - 7) hvac
+  rw [hfalse] at h7
+  revert h7
+  cases cell (3 * k + 6) (x0 - 1) <;> decide
+
+/-- **Vacuum Window Pinning for Period-4 (`0011`) (`period4_vacuum_window_pinning`):**
+Whenever `(4 * k + 3, x0 - 5)` lies in the left vacuum (`x0 - 5 < -(4 * k + 3)`), Layer 5 of the
+Period-4 `0011` cascade (`cell (4 * k + 3) (x0 - 5) = !(cell (4 * k + 4) (x0 - 1))`) unconditionally
+pins the future window bit `A_{k+1} = cell (4 * k + 4) (x0 - 1)` to `true`. -/
+theorem period4_vacuum_window_pinning
+    (K0 : Nat) (x0 : Int)
+    (hper4 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = true ∧ cell (4 * k + 3) x0 = true)
+    (k : Nat) (hk : K0 ≤ k)
+    (hvac : x0 - 5 < -((4 * k + 3 : Nat) : Int)) :
+    cell (4 * k + 4) (x0 - 1) = true := by
+  have h5 := (period4_col_minus5_phases K0 x0 hper4 k hk).2.2.2
+  have hfalse := cell_eq_false_of_lt (4 * k + 3) (x0 - 5) hvac
+  rw [hfalse] at h5
+  revert h5
+  cases cell (4 * k + 4) (x0 - 1) <;> decide
+
+/-- **Vacuum Window Pinning for Period-2 (`0101`) (`period2_vacuum_window_pinning`):**
+Whenever `(2 * m + 1, x0 - 4)` lies in the left vacuum (`x0 - 4 < -(2 * m + 1)`), Layer 4 of the
+Period-2 `0101` cascade (`cell (2 * m + 1) (x0 - 4) = !(cell (2 * m + 4) (x0 - 1))`) unconditionally
+pins the future window bit `u_{m+2} = cell (2 * m + 4) (x0 - 1)` to `true`. -/
+theorem period2_vacuum_window_pinning
+    (M0 : Nat) (x0 : Int)
+    (hper2 : ∀ m : Nat, M0 ≤ m → cell (2 * m) x0 = false ∧ cell (2 * m + 1) x0 = true)
+    (m : Nat) (hm : M0 ≤ m)
+    (hvac : x0 - 4 < -((2 * m + 1 : Nat) : Int)) :
+    cell (2 * m + 4) (x0 - 1) = true := by
+  have h4 := (period2_col_minus4_phases M0 x0 hper2 m hm).2
+  have hfalse := cell_eq_false_of_lt (2 * m + 1) (x0 - 4) hvac
+  rw [hfalse] at h4
+  revert h4
+  cases cell (2 * m + 4) (x0 - 1) <;> decide
+
 end Rule30EtherDiscrepancy
