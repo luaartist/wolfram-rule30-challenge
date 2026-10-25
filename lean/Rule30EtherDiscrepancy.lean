@@ -2393,6 +2393,56 @@ theorem period4_col_minus7_torus_emergence (K0 : Nat) (x0 : Int)
         hm6_3, hm5_3, ha1, hb1, ha2, hb2]
     cases c <;> rfl
 
+/-- **Universal Period-4 Layer 8 Chiral Window Reproduction (`period4_col_minus8_chiral_reproduction`):**
+For ANY column `x0 : Int` in the Period-4 `0011` state, if four consecutive blocks `k, k + 1, k + 2, k + 3`
+on its left neighbor `x0 - 1` take either chiral Chair state `(A, B) = (c, !c)` for `c : Bool`, then
+Column `x0 - 8` (7 columns left of `x0 - 1`) reproduces the exact 4-phase chiral state `(c, !c, false, true)`
+of `x0 - 1` at zero temporal lag! -/
+theorem period4_col_minus8_chiral_reproduction (K0 : Nat) (x0 : Int)
+    (hper4 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = true ∧ cell (4 * k + 3) x0 = true)
+    (k : Nat) (hk : K0 ≤ k) (c : Bool)
+    (ha0 : cell (4 * k) (x0 - 1) = c) (hb0 : cell (4 * k + 1) (x0 - 1) = !c)
+    (ha1 : cell (4 * k + 4) (x0 - 1) = c) (hb1 : cell (4 * k + 5) (x0 - 1) = !c)
+    (ha2 : cell (4 * k + 8) (x0 - 1) = c) (hb2 : cell (4 * k + 9) (x0 - 1) = !c)
+    (ha3 : cell (4 * k + 12) (x0 - 1) = c) (hb3 : cell (4 * k + 13) (x0 - 1) = !c) :
+    cell (4 * k) (x0 - 8) = c ∧
+    cell (4 * k + 1) (x0 - 8) = !c ∧
+    cell (4 * k + 2) (x0 - 8) = false ∧
+    cell (4 * k + 3) (x0 - 8) = true := by
+  rcases period4_col_minus6_phases K0 x0 hper4 k hk with ⟨hm6_0, hm6_1, _, _⟩
+  rcases period4_col_minus7_torus_emergence K0 x0 hper4 k hk c ha0 hb0 ha1 hb1 ha2 hb2 with
+    ⟨hm7_0, hm7_1, hm7_2, hm7_3⟩
+  have hm7_4 : cell (4 * (k + 1)) (x0 - 7) = false := by
+    refine (period4_col_minus7_torus_emergence K0 x0 hper4 (k + 1) (by omega) c ?_ ?_ ?_ ?_ ?_ ?_).1
+    · rw [show 4 * (k + 1) = 4 * k + 4 by omega]; exact ha1
+    · rw [show 4 * (k + 1) + 1 = 4 * k + 5 by omega]; exact hb1
+    · rw [show 4 * (k + 1) + 4 = 4 * k + 8 by omega]; exact ha2
+    · rw [show 4 * (k + 1) + 5 = 4 * k + 9 by omega]; exact hb2
+    · rw [show 4 * (k + 1) + 8 = 4 * k + 12 by omega]; exact ha3
+    · rw [show 4 * (k + 1) + 9 = 4 * k + 13 by omega]; exact hb3
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [show x0 - 8 = (x0 - 7) - 1 by omega,
+        cell_left_inversion (4 * k) (x0 - 7),
+        show (x0 - 7) + 1 = x0 - 6 by omega,
+        hm7_1, hm7_0, hm6_0, ha0, hb0, ha1, hb1]
+    cases c <;> rfl
+  · rw [show x0 - 8 = (x0 - 7) - 1 by omega,
+        cell_left_inversion (4 * k + 1) (x0 - 7),
+        show (x0 - 7) + 1 = x0 - 6 by omega,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega,
+        hm7_2, hm7_1, hm6_1, hb0, ha1, hb1]
+    cases c <;> rfl
+  · rw [show x0 - 8 = (x0 - 7) - 1 by omega,
+        cell_left_of_true (4 * k + 2) (x0 - 7) hm7_2,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega, hm7_3]
+    rfl
+  · rw [show x0 - 8 = (x0 - 7) - 1 by omega,
+        cell_left_of_true (4 * k + 3) (x0 - 7) hm7_3,
+        show 4 * k + 3 + 1 = 4 * (k + 1) by omega, hm7_4]
+    rfl
+
 /-! ### 5.9 Position-Independent Period-3 (`011` and `001`) Cascades & Exclusions -/
 
 /-- **Universal Period-3 (`011`) Cascade Layer 1 (`period3_011_col_minus1_phases` at `x0 - 1`):**
@@ -2682,6 +2732,240 @@ theorem period3_011_col_minus8_phases (K0 : Nat) (x0 : Int)
         hm7_2, hm6_2]
     cases (cell (3 * k + 9) (x0 - 1)) <;> cases (cell (3 * k + 6) (x0 - 1)) <;>
     cases (cell (3 * k + 3) (x0 - 1)) <;> rfl
+
+/-- **Universal Period-3 (`011`) Cascade Layer 9 (`period3_011_col_minus9_phases` at `x0 - 9`):**
+At `x0 - 9`, the unconditional `true` at `(3 * k + 1, x0 - 8)` produces three exact gates in the
+window stream `w_k = cell (3 * k) (x0 - 1)`:
+- At `3 * k`, the 1/8 cubic `110` gate `w_{k+2} && w_{k+1} && !w_k`
+- At `3 * k + 1`, the inverted 2-tap parity `!(xor w_{k+3} w_{k+1})` (via `cell_left_of_true`)
+- At `3 * k + 2`, the symmetric 3-bit Majority gate on `(w_{k+3}, w_{k+2}, w_{k+1})`:
+  `(w_{k+3} && w_{k+2}) || (w_{k+1} && (w_{k+3} || w_{k+2}))`. -/
+theorem period3_011_col_minus9_phases (K0 : Nat) (x0 : Int)
+    (hper3 : ∀ k : Nat, K0 ≤ k →
+      cell (3 * k) x0 = false ∧ cell (3 * k + 1) x0 = true ∧ cell (3 * k + 2) x0 = true)
+    (k : Nat) (hk : K0 ≤ k) :
+    cell (3 * k) (x0 - 9) =
+      (cell (3 * k + 6) (x0 - 1) && cell (3 * k + 3) (x0 - 1) && !(cell (3 * k) (x0 - 1))) ∧
+    cell (3 * k + 1) (x0 - 9) =
+      !(xor (cell (3 * k + 9) (x0 - 1)) (cell (3 * k + 3) (x0 - 1))) ∧
+    cell (3 * k + 2) (x0 - 9) =
+      ((cell (3 * k + 9) (x0 - 1) && cell (3 * k + 6) (x0 - 1)) ||
+       (cell (3 * k + 3) (x0 - 1) && (cell (3 * k + 9) (x0 - 1) || cell (3 * k + 6) (x0 - 1)))) := by
+  rcases period3_011_col_minus7_phases K0 x0 hper3 k hk with ⟨hm7_0, _, hm7_2⟩
+  rcases period3_011_col_minus8_phases K0 x0 hper3 k hk with ⟨hm8_0, hm8_1, hm8_2⟩
+  rcases period3_011_col_minus8_phases K0 x0 hper3 (k + 1) (by omega) with ⟨hm8_3, _, _⟩
+  refine ⟨?_, ?_, ?_⟩
+  · rw [show x0 - 9 = (x0 - 8) - 1 by omega,
+        cell_left_inversion (3 * k) (x0 - 8),
+        show (x0 - 8) + 1 = x0 - 7 by omega,
+        hm8_1, hm8_0, hm7_0]
+    cases (cell (3 * k + 6) (x0 - 1)) <;> cases (cell (3 * k + 3) (x0 - 1)) <;>
+    cases (cell (3 * k) (x0 - 1)) <;> rfl
+  · rw [show x0 - 9 = (x0 - 8) - 1 by omega,
+        cell_left_of_true (3 * k + 1) (x0 - 8) hm8_1,
+        show 3 * k + 1 + 1 = 3 * k + 2 by omega,
+        hm8_2]
+  · rw [show x0 - 9 = (x0 - 8) - 1 by omega,
+        cell_left_inversion (3 * k + 2) (x0 - 8),
+        show (x0 - 8) + 1 = x0 - 7 by omega,
+        show 3 * k + 2 + 1 = 3 * (k + 1) by omega,
+        hm8_3,
+        show 3 * (k + 1) + 6 = 3 * k + 9 by omega,
+        show 3 * (k + 1) + 3 = 3 * k + 6 by omega,
+        show 3 * (k + 1) = 3 * k + 3 by omega,
+        hm8_2, hm7_2]
+    cases (cell (3 * k + 9) (x0 - 1)) <;> cases (cell (3 * k + 6) (x0 - 1)) <;>
+    cases (cell (3 * k + 3) (x0 - 1)) <;> rfl
+
+/-- **Spontaneous 12×3 Period-3 Torus Emergence (`period3_011_12x3_torus_emergence` across `x0 -> x0 - 13`):**
+For ANY column `x0 : Int` in the weight-2 Period-3 `011` state, if 5 consecutive window bits on `x0 - 1`
+equal `c : Bool` (`hw0 .. hw4` at `3 * k, 3 * k + 3, 3 * k + 6, 3 * k + 9, 3 * k + 12`), then:
+- **Column `x0 - 4` (Phase Shift +1):** `(true, false, true)` (`101`)
+- **Column `x0 - 8` (Phase Shift +2):** `(true, true, false)` (`110`)
+- **Column `x0 - 9`:** `(false, true, c)`
+- **Column `x0 - 10`:** `(false, !c, c)`
+- **Column `x0 - 11`:** `(!c, !c, c)`
+- **Column `x0 - 12` (Full 12-Column Torus Return `4 × 3 = 12`):** `(false, true, true)` (`011`)
+- **Column `x0 - 13` (Window Reproduction 12 Columns Left of `x0 - 1`):** `(c, false, true)`. -/
+theorem period3_011_12x3_torus_emergence (K0 : Nat) (x0 : Int)
+    (hper3 : ∀ k : Nat, K0 ≤ k →
+      cell (3 * k) x0 = false ∧ cell (3 * k + 1) x0 = true ∧ cell (3 * k + 2) x0 = true)
+    (k : Nat) (hk : K0 ≤ k) (c : Bool)
+    (hw0 : cell (3 * k) (x0 - 1) = c)
+    (hw1 : cell (3 * k + 3) (x0 - 1) = c)
+    (hw2 : cell (3 * k + 6) (x0 - 1) = c)
+    (hw3 : cell (3 * k + 9) (x0 - 1) = c)
+    (hw4 : cell (3 * k + 12) (x0 - 1) = c) :
+    (cell (3 * k) (x0 - 4) = true ∧
+     cell (3 * k + 1) (x0 - 4) = false ∧
+     cell (3 * k + 2) (x0 - 4) = true) ∧
+    (cell (3 * k) (x0 - 8) = true ∧
+     cell (3 * k + 1) (x0 - 8) = true ∧
+     cell (3 * k + 2) (x0 - 8) = false) ∧
+    (cell (3 * k) (x0 - 9) = false ∧
+     cell (3 * k + 1) (x0 - 9) = true ∧
+     cell (3 * k + 2) (x0 - 9) = c) ∧
+    (cell (3 * k) (x0 - 10) = false ∧
+     cell (3 * k + 1) (x0 - 10) = !c ∧
+     cell (3 * k + 2) (x0 - 10) = c) ∧
+    (cell (3 * k) (x0 - 11) = !c ∧
+     cell (3 * k + 1) (x0 - 11) = !c ∧
+     cell (3 * k + 2) (x0 - 11) = c) ∧
+    (cell (3 * k) (x0 - 12) = false ∧
+     cell (3 * k + 1) (x0 - 12) = true ∧
+     cell (3 * k + 2) (x0 - 12) = true) ∧
+    (cell (3 * k) (x0 - 13) = c ∧
+     cell (3 * k + 1) (x0 - 13) = false ∧
+     cell (3 * k + 2) (x0 - 13) = true) := by
+  rcases period3_011_col_minus4_phases K0 x0 hper3 k hk with ⟨hm4_0, hm4_1, hm4_2⟩
+  rcases period3_011_col_minus8_phases K0 x0 hper3 k hk with ⟨hm8_0, hm8_1, hm8_2⟩
+  rcases period3_011_col_minus8_phases K0 x0 hper3 (k + 1) (by omega) with ⟨hm8_3, _, hm8_5⟩
+  rcases period3_011_col_minus9_phases K0 x0 hper3 k hk with ⟨hm9_0, hm9_1, hm9_2⟩
+  rcases period3_011_col_minus9_phases K0 x0 hper3 (k + 1) (by omega) with ⟨hm9_3, hm9_4, hm9_5⟩
+  rcases period3_011_col_minus9_phases K0 x0 hper3 (k + 2) (by omega) with ⟨hm9_6, _, _⟩
+  have h4_0 : cell (3 * k) (x0 - 4) = true := by rw [hm4_0, hw1, hw0]; cases c <;> rfl
+  have h8_0 : cell (3 * k) (x0 - 8) = true := by rw [hm8_0, hw1, hw2, hw0]; cases c <;> rfl
+  have h8_1 : cell (3 * k + 1) (x0 - 8) = true := hm8_1
+  have h8_2 : cell (3 * k + 2) (x0 - 8) = false := by rw [hm8_2, hw3, hw1]; cases c <;> rfl
+  have h8_3 : cell (3 * k + 3) (x0 - 8) = true := by
+    rw [show 3 * (k + 1) + 6 = 3 * k + 9 by omega,
+        show 3 * (k + 1) + 3 = 3 * k + 6 by omega,
+        show 3 * (k + 1) = 3 * k + 3 by omega] at hm8_3
+    rw [hm8_3, hw2, hw3, hw1]; cases c <;> rfl
+  have h8_5 : cell (3 * k + 5) (x0 - 8) = false := by
+    rw [show 3 * (k + 1) + 2 = 3 * k + 5 by omega,
+        show 3 * (k + 1) + 9 = 3 * k + 12 by omega,
+        show 3 * (k + 1) + 3 = 3 * k + 6 by omega] at hm8_5
+    rw [hm8_5, hw4, hw2]; cases c <;> rfl
+  have h9_0 : cell (3 * k) (x0 - 9) = false := by rw [hm9_0, hw2, hw1, hw0]; cases c <;> rfl
+  have h9_1 : cell (3 * k + 1) (x0 - 9) = true := by rw [hm9_1, hw3, hw1]; cases c <;> rfl
+  have h9_2 : cell (3 * k + 2) (x0 - 9) = c := by rw [hm9_2, hw3, hw2, hw1]; cases c <;> rfl
+  have h9_3 : cell (3 * k + 3) (x0 - 9) = false := by
+    rw [show 3 * (k + 1) + 6 = 3 * k + 9 by omega,
+        show 3 * (k + 1) + 3 = 3 * k + 6 by omega,
+        show 3 * (k + 1) = 3 * k + 3 by omega] at hm9_3
+    rw [hm9_3, hw3, hw2, hw1]; cases c <;> rfl
+  have h9_4 : cell (3 * k + 4) (x0 - 9) = true := by
+    rw [show 3 * (k + 1) + 1 = 3 * k + 4 by omega,
+        show 3 * (k + 1) + 9 = 3 * k + 12 by omega,
+        show 3 * (k + 1) + 3 = 3 * k + 6 by omega] at hm9_4
+    rw [hm9_4, hw4, hw2]; cases c <;> rfl
+  have h9_5 : cell (3 * k + 5) (x0 - 9) = c := by
+    rw [show 3 * (k + 1) + 2 = 3 * k + 5 by omega,
+        show 3 * (k + 1) + 9 = 3 * k + 12 by omega,
+        show 3 * (k + 1) + 6 = 3 * k + 9 by omega,
+        show 3 * (k + 1) + 3 = 3 * k + 6 by omega] at hm9_5
+    rw [hm9_5, hw4, hw3, hw2]; cases c <;> rfl
+  have h9_6 : cell (3 * k + 6) (x0 - 9) = false := by
+    rw [show 3 * (k + 2) + 6 = 3 * k + 12 by omega,
+        show 3 * (k + 2) + 3 = 3 * k + 9 by omega,
+        show 3 * (k + 2) = 3 * k + 6 by omega] at hm9_6
+    rw [hm9_6, hw4, hw3, hw2]; cases c <;> rfl
+  have h10_0 : cell (3 * k) (x0 - 10) = false := by
+    rw [show x0 - 10 = (x0 - 9) - 1 by omega,
+        cell_left_inversion (3 * k) (x0 - 9),
+        show (x0 - 9) + 1 = x0 - 8 by omega, h9_1, h9_0, h8_0]
+    rfl
+  have h10_1 : cell (3 * k + 1) (x0 - 10) = !c := by
+    rw [show x0 - 10 = (x0 - 9) - 1 by omega,
+        cell_left_of_true (3 * k + 1) (x0 - 9) h9_1,
+        show 3 * k + 1 + 1 = 3 * k + 2 by omega, h9_2]
+  have h10_2 : cell (3 * k + 2) (x0 - 10) = c := by
+    rw [show x0 - 10 = (x0 - 9) - 1 by omega,
+        cell_left_inversion (3 * k + 2) (x0 - 9),
+        show (x0 - 9) + 1 = x0 - 8 by omega,
+        show 3 * k + 2 + 1 = 3 * k + 3 by omega, h9_3, h9_2, h8_2]
+    cases c <;> rfl
+  have h10_3 : cell (3 * k + 3) (x0 - 10) = false := by
+    rw [show x0 - 10 = (x0 - 9) - 1 by omega,
+        cell_left_inversion (3 * k + 3) (x0 - 9),
+        show (x0 - 9) + 1 = x0 - 8 by omega,
+        show 3 * k + 3 + 1 = 3 * k + 4 by omega, h9_4, h9_3, h8_3]
+    rfl
+  have h10_4 : cell (3 * k + 4) (x0 - 10) = !c := by
+    rw [show x0 - 10 = (x0 - 9) - 1 by omega,
+        cell_left_of_true (3 * k + 4) (x0 - 9) h9_4,
+        show 3 * k + 4 + 1 = 3 * k + 5 by omega, h9_5]
+  have h10_5 : cell (3 * k + 5) (x0 - 10) = c := by
+    rw [show x0 - 10 = (x0 - 9) - 1 by omega,
+        cell_left_inversion (3 * k + 5) (x0 - 9),
+        show (x0 - 9) + 1 = x0 - 8 by omega,
+        show 3 * k + 5 + 1 = 3 * k + 6 by omega, h9_6, h9_5, h8_5]
+    cases c <;> rfl
+  have h11_0 : cell (3 * k) (x0 - 11) = !c := by
+    rw [show x0 - 11 = (x0 - 10) - 1 by omega,
+        cell_left_inversion (3 * k) (x0 - 10),
+        show (x0 - 10) + 1 = x0 - 9 by omega, h10_1, h10_0, h9_0]
+    cases c <;> rfl
+  have h11_1 : cell (3 * k + 1) (x0 - 11) = !c := by
+    rw [show x0 - 11 = (x0 - 10) - 1 by omega,
+        cell_left_inversion (3 * k + 1) (x0 - 10),
+        show (x0 - 10) + 1 = x0 - 9 by omega,
+        show 3 * k + 1 + 1 = 3 * k + 2 by omega, h10_2, h10_1, h9_1]
+    cases c <;> rfl
+  have h11_2 : cell (3 * k + 2) (x0 - 11) = c := by
+    rw [show x0 - 11 = (x0 - 10) - 1 by omega,
+        cell_left_inversion (3 * k + 2) (x0 - 10),
+        show (x0 - 10) + 1 = x0 - 9 by omega,
+        show 3 * k + 2 + 1 = 3 * k + 3 by omega, h10_3, h10_2, h9_2]
+    cases c <;> rfl
+  have h11_3 : cell (3 * k + 3) (x0 - 11) = !c := by
+    rw [show x0 - 11 = (x0 - 10) - 1 by omega,
+        cell_left_inversion (3 * k + 3) (x0 - 10),
+        show (x0 - 10) + 1 = x0 - 9 by omega,
+        show 3 * k + 3 + 1 = 3 * k + 4 by omega, h10_4, h10_3, h9_3]
+    cases c <;> rfl
+  have h11_4 : cell (3 * k + 4) (x0 - 11) = !c := by
+    rw [show x0 - 11 = (x0 - 10) - 1 by omega,
+        cell_left_inversion (3 * k + 4) (x0 - 10),
+        show (x0 - 10) + 1 = x0 - 9 by omega,
+        show 3 * k + 4 + 1 = 3 * k + 5 by omega, h10_5, h10_4, h9_4]
+    cases c <;> rfl
+  have h12_0 : cell (3 * k) (x0 - 12) = false := by
+    rw [show x0 - 12 = (x0 - 11) - 1 by omega,
+        cell_left_inversion (3 * k) (x0 - 11),
+        show (x0 - 11) + 1 = x0 - 10 by omega, h11_1, h11_0, h10_0]
+    cases c <;> rfl
+  have h12_1 : cell (3 * k + 1) (x0 - 12) = true := by
+    rw [show x0 - 12 = (x0 - 11) - 1 by omega,
+        cell_left_inversion (3 * k + 1) (x0 - 11),
+        show (x0 - 11) + 1 = x0 - 10 by omega,
+        show 3 * k + 1 + 1 = 3 * k + 2 by omega, h11_2, h11_1, h10_1]
+    cases c <;> rfl
+  have h12_2 : cell (3 * k + 2) (x0 - 12) = true := by
+    rw [show x0 - 12 = (x0 - 11) - 1 by omega,
+        cell_left_inversion (3 * k + 2) (x0 - 11),
+        show (x0 - 11) + 1 = x0 - 10 by omega,
+        show 3 * k + 2 + 1 = 3 * k + 3 by omega, h11_3, h11_2, h10_2]
+    cases c <;> rfl
+  have h12_3 : cell (3 * k + 3) (x0 - 12) = false := by
+    rw [show x0 - 12 = (x0 - 11) - 1 by omega,
+        cell_left_inversion (3 * k + 3) (x0 - 11),
+        show (x0 - 11) + 1 = x0 - 10 by omega,
+        show 3 * k + 3 + 1 = 3 * k + 4 by omega, h11_4, h11_3, h10_3]
+    cases c <;> rfl
+  have h13_0 : cell (3 * k) (x0 - 13) = c := by
+    rw [show x0 - 13 = (x0 - 12) - 1 by omega,
+        cell_left_inversion (3 * k) (x0 - 12),
+        show (x0 - 12) + 1 = x0 - 11 by omega, h12_1, h12_0, h11_0]
+    cases c <;> rfl
+  have h13_1 : cell (3 * k + 1) (x0 - 13) = false := by
+    rw [show x0 - 13 = (x0 - 12) - 1 by omega,
+        cell_left_of_true (3 * k + 1) (x0 - 12) h12_1,
+        show 3 * k + 1 + 1 = 3 * k + 2 by omega, h12_2]
+    rfl
+  have h13_2 : cell (3 * k + 2) (x0 - 13) = true := by
+    rw [show x0 - 13 = (x0 - 12) - 1 by omega,
+        cell_left_of_true (3 * k + 2) (x0 - 12) h12_2,
+        show 3 * k + 2 + 1 = 3 * k + 3 by omega, h12_3]
+    rfl
+  exact ⟨⟨h4_0, hm4_1, hm4_2⟩,
+         ⟨h8_0, h8_1, h8_2⟩,
+         ⟨h9_0, h9_1, h9_2⟩,
+         ⟨h10_0, h10_1, h10_2⟩,
+         ⟨h11_0, h11_1, h11_2⟩,
+         ⟨h12_0, h12_1, h12_2⟩,
+         ⟨h13_0, h13_1, h13_2⟩⟩
 
 /-- **Universal Period-3 (`011`) Window Exclusion (`no_periodic_universal_period3_011_window`):**
 For ANY column `x0 : Int` in the weight-2 Period-3 `011` state, the 1-bit window stream
