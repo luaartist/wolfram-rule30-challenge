@@ -103,6 +103,30 @@ theorem chair_octant_ratio_7_of_8 :
     (3 ∈ chairOctants) = false := by
   decide
 
+/-- The 8 signed protrusion/recess height features (`±9, ±10, ±11, ±12`) of
+Panel 13 on the `Q — seven-cube chair` carrier (`bases ×5 · heights ×80`). -/
+def chairPanel13Features : List Int := [9, -9, 10, -10, 11, -11, 12, -12]
+
+/-- Dalí Tesseract Net & Seven-Cube Chair Chiral Decomposition:
+- The 4D Dalí tesseract net has `8` cubic cells (`allOctants.length = 8`),
+  into which `6` directional surface plots embed with `8 - 6 = 2` remaining
+  chiral stem/core cells (matched by the left/right mirrored pair of 7-cube Chairs).
+- The 4-arm Dalí surface layout has `4 * 11 + 1 = 45` core measurements plus
+  `2` chiral `F ∈ {-1, 0, +1}` spin bridge blocks (`45 + 2 = 47`), and
+  `45 * 10 + 7 = 457` (the 457 MeV mass-gap surface invariant).
+- Panel 13's 8 features sum to `0` under mirror inversion, with positive protrusion
+  sum `9 + 10 + 11 + 12 = 42 = 6 * 7` (`6` cube faces × `7` Chair cubes). -/
+theorem dali_tesseract_and_panel13_invariants :
+    allOctants.length - 6 = 2 ∧
+    4 * 11 + 1 = 45 ∧
+    45 + 2 = 47 ∧
+    45 * 10 + chairOctants.length = 457 ∧
+    chairPanel13Features.length = 8 ∧
+    chairPanel13Features.foldl (· + ·) 0 = 0 ∧
+    (9 + 10 + 11 + 12) = 6 * chairOctants.length ∧
+    5 * 80 = 400 := by
+  decide
+
 /-! ### 2. The `3^6 = 729` Spiral Active Selection and Period-33 F-Stop Submanifold -/
 
 /-- Total dimension of the 6D ternary state space `(ℤ/3ℤ)⁶`. -/

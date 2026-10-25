@@ -332,7 +332,7 @@ theorem col1_window_even (T0 : Nat) (hcol1 : ∀ t : Nat, T0 ≤ t → d t 1 = f
   exact d_gated_window (2 * m) 1 (hcol1 (2 * m) hm)
     (hcol1 (2 * m + 1) (by omega)) (E_col1_even m)
 
-/-! ### 5. The 5-Layer Bit-by-Bit Dynamic Flux (x = 5 -> 4 -> 3 -> 2 -> 1) -/
+/-! ### 5. The 6-Layer Bit-by-Bit Dynamic Flux (x = 5 -> 4 -> 3 -> 2 -> 1 -> 0) -/
 
 theorem E_col4_phases (k : Nat) :
     E (4 * k) 4 = false ∧ E (4 * k + 1) 4 = false ∧
@@ -367,6 +367,30 @@ theorem E_col2_phases (k : Nat) :
   have h2 : (4 * k + 2) % 4 = 2 := by omega
   have h3 : (4 * k + 3) % 4 = 3 := by omega
   have hx : ((2 : Int) % 7).toNat = 2 := by decide
+  rw [h0, h1, h2, h3, hx]
+  decide
+
+theorem E_col1_phases (k : Nat) :
+    E (4 * k) 1 = false ∧ E (4 * k + 1) 1 = true ∧
+    E (4 * k + 2) 1 = false ∧ E (4 * k + 3) 1 = true := by
+  unfold E
+  have h0 : (4 * k) % 4 = 0 := by omega
+  have h1 : (4 * k + 1) % 4 = 1 := by omega
+  have h2 : (4 * k + 2) % 4 = 2 := by omega
+  have h3 : (4 * k + 3) % 4 = 3 := by omega
+  have hx : ((1 : Int) % 7).toNat = 1 := by decide
+  rw [h0, h1, h2, h3, hx]
+  decide
+
+theorem E_col0_phases (k : Nat) :
+    E (4 * k) 0 = true ∧ E (4 * k + 1) 0 = true ∧
+    E (4 * k + 2) 0 = false ∧ E (4 * k + 3) 0 = true := by
+  unfold E
+  have h0 : (4 * k) % 4 = 0 := by omega
+  have h1 : (4 * k + 1) % 4 = 1 := by omega
+  have h2 : (4 * k + 2) % 4 = 2 := by omega
+  have h3 : (4 * k + 3) % 4 = 3 := by omega
+  have hx : ((0 : Int) % 7).toNat = 0 := by decide
   rw [h0, h1, h2, h3, hx]
   decide
 
@@ -492,6 +516,59 @@ theorem layer5_col1_flux (T0 k : Nat)
     rw [hs, hE2.2.2.2, hE3.2.2.2, hL4.2.2.2, hL3.2.2.2, hnext0]
     cases (d (4 * k + 5) 4) <;> cases (d (4 * k + 4) 4) <;> rfl
   exact ⟨p0, p1, p2, p3⟩
+
+/-- Layer 6 (`x = 0`) 4-phase dynamic flux in terms of Layer 2 (`x = 4`).
+Demonstrates Boolean absorption (`a || (a && !b) = a`), diagonal quadratic gate
+propagation, and shield cloning at `(4 * k + 3, 1)`:
+- `d (4 * k) 0 = xor (xor a_{k+1} b_k) a_k`
+- `d (4 * k + 1) 0 = xor b_{k+1} (a_{k+1} && !b_k)`
+- `d (4 * k + 2) 0 = (a_{k+1} && !b_{k+1})`
+- `d (4 * k + 3) 0 = a_{k+1}` -/
+theorem layer6_col0_flux (T0 k : Nat)
+    (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false) (hk : T0 ≤ 4 * k) :
+    d (4 * k) 0 = xor (xor (d (4 * k + 4) 4) (d (4 * k + 1) 4)) (d (4 * k) 4) ∧
+    d (4 * k + 1) 0 = xor (d (4 * k + 5) 4) (d (4 * k + 4) 4 && !(d (4 * k + 1) 4)) ∧
+    d (4 * k + 2) 0 = (d (4 * k + 4) 4 && !(d (4 * k + 5) 4)) ∧
+    d (4 * k + 3) 0 = d (4 * k + 4) 4 := by
+  have hE2 := E_col2_phases k
+  have hE1 := E_col1_phases k
+  have hL4 := layer4_col2_flux T0 k hcol5 hk
+  have hL5 := layer5_col1_flux T0 k hcol5 hk
+  have hL5_next := layer5_col1_flux T0 (k + 1) hcol5 (by omega)
+  have p0 : d (4 * k) 0 = xor (xor (d (4 * k + 4) 4) (d (4 * k + 1) 4)) (d (4 * k) 4) := by
+    have hs := d_sideways (4 * k) 1
+    rw [show (1 : Int) - 1 = 0 by decide, show (1 : Int) + 1 = 2 by decide] at hs
+    rw [hs, hE1.1, hE2.1, hL5.1, hL5.2.1, hL4.1]
+    cases (d (4 * k + 4) 4) <;> cases (d (4 * k + 1) 4) <;> cases (d (4 * k) 4) <;> rfl
+  have p1 : d (4 * k + 1) 0 = xor (d (4 * k + 5) 4) (d (4 * k + 4) 4 && !(d (4 * k + 1) 4)) := by
+    have hs := d_sideways (4 * k + 1) 1
+    rw [show (1 : Int) - 1 = 0 by decide, show (1 : Int) + 1 = 2 by decide] at hs
+    rw [hs, hE1.2.1, hE2.2.1, hL5.2.1, hL5.2.2.1, hL4.2.1]
+    cases (d (4 * k + 5) 4) <;> cases (d (4 * k + 4) 4) <;> cases (d (4 * k + 1) 4) <;> rfl
+  have p2 : d (4 * k + 2) 0 = (d (4 * k + 4) 4 && !(d (4 * k + 5) 4)) := by
+    have hs := d_sideways (4 * k + 2) 1
+    rw [show (1 : Int) - 1 = 0 by decide, show (1 : Int) + 1 = 2 by decide] at hs
+    rw [hs, hE1.2.2.1, hE2.2.2.1, hL5.2.2.1, hL5.2.2.2, hL4.2.2.1]
+    cases (d (4 * k + 4) 4) <;> cases (d (4 * k + 5) 4) <;> rfl
+  have p3 : d (4 * k + 3) 0 = d (4 * k + 4) 4 := by
+    have hs := d_shield_clone (4 * k + 3) 1 hL5.2.2.2 hE1.2.2.2
+    rw [show (1 : Int) - 1 = 0 by decide] at hs
+    have hnext0 := hL5_next.1
+    rw [show 4 * (k + 1) = 4 * k + 4 by omega] at hnext0
+    exact hs.trans hnext0
+  exact ⟨p0, p1, p2, p3⟩
+
+/-- **45-Degree Diagonal Dalí Gate Shift (`dali_diagonal_gate_shift`):**
+The quadratic AND-gate `a && !b` propagates diagonally at 45 degrees
+(`(t, x) = (4 * (k + 1), 2) -> (4 * k + 2, 0)`, i.e. `Δt = -2, Δx = -2`)
+from Column 2 to Column 0. -/
+theorem dali_diagonal_gate_shift (T0 k : Nat)
+    (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false) (hk : T0 ≤ 4 * k) :
+    d (4 * k + 2) 0 = d (4 * (k + 1)) 2 := by
+  have hL6 := (layer6_col0_flux T0 k hcol5 hk).2.2.1
+  have hL4_next := (layer4_col2_flux T0 (k + 1) hcol5 (by omega)).1
+  rw [hL6, hL4_next, show 4 * (k + 1) + 1 = 4 * k + 5 by omega,
+      show 4 * (k + 1) = 4 * k + 4 by omega]
 
 /-- **Faded-Memory Reduction from Part B to Part A (`part_B_reduces_to_part_A_of_col4_zero`):**
 If Column 5 has zero Ether discrepancy from `T0` onward (`d t 5 = false`), and the two free
