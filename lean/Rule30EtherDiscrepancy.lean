@@ -1991,6 +1991,234 @@ theorem no_constant_or_alternating_universal_period2_window (M0 M1 : Nat) (x0 : 
   ⟨no_constant_universal_period2_window M0 M1 x0 c hper2,
    fun ⟨h_ev, h_od⟩ => no_alternating_universal_period2_window M0 M1 x0 c hper2 h_ev h_od⟩
 
+/-! ### 5.8 Position-Independent Period-4 (`0011`) Cascade (`x0 -> x0 - 4`) & Window/Drive Exclusions -/
+
+/-- **Universal Period-4 Cascade Layer 1 (`period4_col_minus1_phases` at `x0 - 1`):**
+For ANY column `x0 : Int` (including the center column `x0 = 0`) that settles into the Period-4
+`0011` pattern (`∀ k ≥ K0, cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+cell (4 * k + 2) x0 = true ∧ cell (4 * k + 3) x0 = true`), the left neighbor `x0 - 1` satisfies:
+- `cell (4 * k) (x0 - 1) = cell (4 * k) (x0 + 1)` (mirror of `x0 + 1` at `4 * k`)
+- `cell (4 * k + 1) (x0 - 1) = !(cell (4 * k + 1) (x0 + 1))` (inverted mirror of `x0 + 1` at `4 * k + 1`)
+- `cell (4 * k + 2) (x0 - 1) = false` (unconditional shield at `4 * k + 2`)
+- `cell (4 * k + 3) (x0 - 1) = true` (unconditional shield at `4 * k + 3`). -/
+theorem period4_col_minus1_phases (K0 : Nat) (x0 : Int)
+    (hper4 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = true ∧ cell (4 * k + 3) x0 = true)
+    (k : Nat) (hk : K0 ≤ k) :
+    cell (4 * k) (x0 - 1) = cell (4 * k) (x0 + 1) ∧
+    cell (4 * k + 1) (x0 - 1) = !(cell (4 * k + 1) (x0 + 1)) ∧
+    cell (4 * k + 2) (x0 - 1) = false ∧
+    cell (4 * k + 3) (x0 - 1) = true := by
+  rcases hper4 k hk with ⟨h0, h1, h2, h3⟩
+  rcases hper4 (k + 1) (by omega) with ⟨h4, _, _, _⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact cell_mirror_of_false_column (4 * k) x0 h0 h1
+  · rw [cell_left_inversion (4 * k + 1) x0,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega, h2, h1]
+    cases (cell (4 * k + 1) (x0 + 1)) <;> rfl
+  · rw [cell_left_of_true (4 * k + 2) x0 h2,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega, h3]
+    rfl
+  · rw [cell_left_of_true (4 * k + 3) x0 h3,
+        show 4 * k + 3 + 1 = 4 * (k + 1) by omega, h4]
+    rfl
+
+/-- **Universal Period-4 Cascade Layer 2 (`period4_col_minus2_phases` at `x0 - 2`):**
+In terms of the 2-bit window stream `A_k = cell (4 * k) (x0 - 1)` and `B_k = cell (4 * k + 1) (x0 - 1)`,
+Column `x0 - 2` is purely linear in `(A_k, B_k, A_{k+1})` with an unconditional `false` at `4 * k + 2`:
+- `cell (4 * k) (x0 - 2) = xor (cell (4 * k + 1) (x0 - 1)) (cell (4 * k) (x0 - 1))`
+- `cell (4 * k + 1) (x0 - 2) = cell (4 * k + 1) (x0 - 1)`
+- `cell (4 * k + 2) (x0 - 2) = false`
+- `cell (4 * k + 3) (x0 - 2) = !(cell (4 * k + 4) (x0 - 1))`. -/
+theorem period4_col_minus2_phases (K0 : Nat) (x0 : Int)
+    (hper4 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = true ∧ cell (4 * k + 3) x0 = true)
+    (k : Nat) (hk : K0 ≤ k) :
+    cell (4 * k) (x0 - 2) = xor (cell (4 * k + 1) (x0 - 1)) (cell (4 * k) (x0 - 1)) ∧
+    cell (4 * k + 1) (x0 - 2) = cell (4 * k + 1) (x0 - 1) ∧
+    cell (4 * k + 2) (x0 - 2) = false ∧
+    cell (4 * k + 3) (x0 - 2) = !(cell (4 * k + 4) (x0 - 1)) := by
+  rcases hper4 k hk with ⟨h0, h1, h2, h3⟩
+  rcases period4_col_minus1_phases K0 x0 hper4 k hk with ⟨_, _, hm1_2, hm1_3⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [show x0 - 2 = (x0 - 1) - 1 by omega,
+        cell_left_inversion (4 * k) (x0 - 1),
+        show (x0 - 1) + 1 = x0 by omega, h0]
+    cases (cell (4 * k + 1) (x0 - 1)) <;> cases (cell (4 * k) (x0 - 1)) <;> rfl
+  · rw [show x0 - 2 = (x0 - 1) - 1 by omega,
+        cell_left_inversion (4 * k + 1) (x0 - 1),
+        show (x0 - 1) + 1 = x0 by omega,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega, hm1_2, h1]
+    cases (cell (4 * k + 1) (x0 - 1)) <;> rfl
+  · rw [show x0 - 2 = (x0 - 1) - 1 by omega,
+        cell_left_inversion (4 * k + 2) (x0 - 1),
+        show (x0 - 1) + 1 = x0 by omega,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega, hm1_3, hm1_2, h2]
+    rfl
+  · rw [show x0 - 2 = (x0 - 1) - 1 by omega,
+        cell_left_inversion (4 * k + 3) (x0 - 1),
+        show (x0 - 1) + 1 = x0 by omega,
+        show 4 * k + 3 + 1 = 4 * k + 4 by omega, hm1_3, h3]
+    cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+
+/-- **Universal Period-4 Cascade Layer 3 (`period4_col_minus3_phases` at `x0 - 3`):**
+At `x0 - 3`, the phase `4 * k` forms the quadratic protrusion/recess gate `A_k && !B_k`, while
+phases `4 * k + 1`, `4 * k + 2`, and `4 * k + 3` are affine in `(B_k, A_{k+1}, B_{k+1})`:
+- `cell (4 * k) (x0 - 3) = (cell (4 * k) (x0 - 1) && !(cell (4 * k + 1) (x0 - 1)))`
+- `cell (4 * k + 1) (x0 - 3) = cell (4 * k + 1) (x0 - 1)`
+- `cell (4 * k + 2) (x0 - 3) = !(cell (4 * k + 4) (x0 - 1))`
+- `cell (4 * k + 3) (x0 - 3) = !(xor (cell (4 * k + 5) (x0 - 1)) (cell (4 * k + 4) (x0 - 1)))`. -/
+theorem period4_col_minus3_phases (K0 : Nat) (x0 : Int)
+    (hper4 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = true ∧ cell (4 * k + 3) x0 = true)
+    (k : Nat) (hk : K0 ≤ k) :
+    cell (4 * k) (x0 - 3) = (cell (4 * k) (x0 - 1) && !(cell (4 * k + 1) (x0 - 1))) ∧
+    cell (4 * k + 1) (x0 - 3) = cell (4 * k + 1) (x0 - 1) ∧
+    cell (4 * k + 2) (x0 - 3) = !(cell (4 * k + 4) (x0 - 1)) ∧
+    cell (4 * k + 3) (x0 - 3) = !(xor (cell (4 * k + 5) (x0 - 1)) (cell (4 * k + 4) (x0 - 1))) := by
+  rcases period4_col_minus1_phases K0 x0 hper4 k hk with ⟨_, _, hm1_2, hm1_3⟩
+  rcases period4_col_minus2_phases K0 x0 hper4 k hk with ⟨hm2_0, hm2_1, hm2_2, hm2_3⟩
+  rcases period4_col_minus2_phases K0 x0 hper4 (k + 1) (by omega) with ⟨hm2_4, _, _, _⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [show x0 - 3 = (x0 - 2) - 1 by omega,
+        cell_left_inversion (4 * k) (x0 - 2),
+        show (x0 - 2) + 1 = x0 - 1 by omega,
+        hm2_1, hm2_0]
+    cases (cell (4 * k) (x0 - 1)) <;> cases (cell (4 * k + 1) (x0 - 1)) <;> rfl
+  · rw [show x0 - 3 = (x0 - 2) - 1 by omega,
+        cell_left_inversion (4 * k + 1) (x0 - 2),
+        show (x0 - 2) + 1 = x0 - 1 by omega,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega, hm2_2, hm2_1]
+    cases (cell (4 * k + 1) (x0 - 1)) <;> rfl
+  · rw [show x0 - 3 = (x0 - 2) - 1 by omega,
+        cell_left_inversion (4 * k + 2) (x0 - 2),
+        show (x0 - 2) + 1 = x0 - 1 by omega,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega, hm2_3, hm2_2, hm1_2]
+    cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+  · rw [show x0 - 3 = (x0 - 2) - 1 by omega,
+        cell_left_inversion (4 * k + 3) (x0 - 2),
+        show (x0 - 2) + 1 = x0 - 1 by omega,
+        show 4 * k + 3 + 1 = 4 * (k + 1) by omega,
+        hm2_4,
+        show 4 * (k + 1) + 1 = 4 * k + 5 by omega,
+        show 4 * (k + 1) = 4 * k + 4 by omega,
+        hm2_3, hm1_3]
+    cases (cell (4 * k + 5) (x0 - 1)) <;> cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+
+/-- **Universal Period-4 Cascade Layer 4 (`period4_col_minus4_phases` at `x0 - 4`):**
+At `x0 - 4`, every quadratic term from `x0 - 3` self-annihilates:
+- At `4 * k`, `(A_k && !B_k) || (xor B_k A_k) = xor B_k A_k`, leaving `cell (4 * k) (x0 - 4) = A_k`.
+- At `4 * k + 1`, `cell (4 * k + 1) (x0 - 4) = !(xor A_{k+1} B_k)`.
+- At `4 * k + 2`, `cell (4 * k + 2) (x0 - 4) = B_{k+1}`.
+- At `4 * k + 3`, `(!(xor B_{k+1} A_{k+1})) || !A_{k+1} = !(A_{k+1} && !B_{k+1})`, which XORs with
+  `A_{k+1} && !B_{k+1}` to yield `cell (4 * k + 3) (x0 - 4) = true` UNCONDITIONALLY! -/
+theorem period4_col_minus4_phases (K0 : Nat) (x0 : Int)
+    (hper4 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = true ∧ cell (4 * k + 3) x0 = true)
+    (k : Nat) (hk : K0 ≤ k) :
+    cell (4 * k) (x0 - 4) = cell (4 * k) (x0 - 1) ∧
+    cell (4 * k + 1) (x0 - 4) = !(xor (cell (4 * k + 4) (x0 - 1)) (cell (4 * k + 1) (x0 - 1))) ∧
+    cell (4 * k + 2) (x0 - 4) = cell (4 * k + 5) (x0 - 1) ∧
+    cell (4 * k + 3) (x0 - 4) = true := by
+  rcases period4_col_minus2_phases K0 x0 hper4 k hk with ⟨hm2_0, hm2_1, hm2_2, hm2_3⟩
+  rcases period4_col_minus3_phases K0 x0 hper4 k hk with ⟨hm3_0, hm3_1, hm3_2, hm3_3⟩
+  rcases period4_col_minus3_phases K0 x0 hper4 (k + 1) (by omega) with ⟨hm3_4, _, _, _⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [show x0 - 4 = (x0 - 3) - 1 by omega,
+        cell_left_inversion (4 * k) (x0 - 3),
+        show (x0 - 3) + 1 = x0 - 2 by omega,
+        hm3_1, hm3_0, hm2_0]
+    cases (cell (4 * k) (x0 - 1)) <;> cases (cell (4 * k + 1) (x0 - 1)) <;> rfl
+  · rw [show x0 - 4 = (x0 - 3) - 1 by omega,
+        cell_left_inversion (4 * k + 1) (x0 - 3),
+        show (x0 - 3) + 1 = x0 - 2 by omega,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega,
+        hm3_2, hm3_1, hm2_1]
+    cases (cell (4 * k + 4) (x0 - 1)) <;> cases (cell (4 * k + 1) (x0 - 1)) <;> rfl
+  · rw [show x0 - 4 = (x0 - 3) - 1 by omega,
+        cell_left_inversion (4 * k + 2) (x0 - 3),
+        show (x0 - 3) + 1 = x0 - 2 by omega,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega,
+        hm3_3, hm3_2, hm2_2]
+    cases (cell (4 * k + 5) (x0 - 1)) <;> cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+  · rw [show x0 - 4 = (x0 - 3) - 1 by omega,
+        cell_left_inversion (4 * k + 3) (x0 - 3),
+        show (x0 - 3) + 1 = x0 - 2 by omega,
+        show 4 * k + 3 + 1 = 4 * (k + 1) by omega,
+        hm3_4,
+        show 4 * (k + 1) + 1 = 4 * k + 5 by omega,
+        show 4 * (k + 1) = 4 * k + 4 by omega,
+        hm3_3, hm2_3]
+    cases (cell (4 * k + 5) (x0 - 1)) <;> cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+
+/-- **Universal Period-4 Window Exclusion (`no_periodic_universal_period4_window`):**
+For ANY column `x0 : Int` (including `x0 = 0`) that settles into the Period-4 `0011` pattern,
+its 2-bit left-neighbor window stream `(cell (4 * k) (x0 - 1), cell (4 * k + 1) (x0 - 1))`
+can NEVER be eventually periodic with any period `M > 0`. -/
+theorem no_periodic_universal_period4_window (K0 K1 M : Nat) (x0 : Int) (hM : 0 < M)
+    (hper4 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = true ∧ cell (4 * k + 3) x0 = true)
+    (ha : ∀ k : Nat, K1 ≤ k → cell (4 * (k + M)) (x0 - 1) = cell (4 * k) (x0 - 1))
+    (hb : ∀ k : Nat, K1 ≤ k → cell (4 * (k + M) + 1) (x0 - 1) = cell (4 * k + 1) (x0 - 1)) :
+    False := by
+  let T : Nat := 4 * (K0 + K1) + 4
+  have hp_left : ColPeriodic T (4 * M) (x0 - 1) := by
+    intro t ht
+    let k := t / 4
+    have hk_div : t = 4 * k ∨ t = 4 * k + 1 ∨ t = 4 * k + 2 ∨ t = 4 * k + 3 := by omega
+    rcases hk_div with ht0 | ht1 | ht2 | ht3
+    · rw [ht0, show 4 * k + 4 * M = 4 * (k + M) by omega]
+      exact ha k (by omega)
+    · rw [ht1, show 4 * k + 1 + 4 * M = 4 * (k + M) + 1 by omega]
+      exact hb k (by omega)
+    · rw [ht2, show 4 * k + 2 + 4 * M = 4 * (k + M) + 2 by omega,
+          (period4_col_minus1_phases K0 x0 hper4 (k + M) (by omega)).2.2.1,
+          (period4_col_minus1_phases K0 x0 hper4 k (by omega)).2.2.1]
+    · rw [ht3, show 4 * k + 3 + 4 * M = 4 * (k + M) + 3 by omega,
+          (period4_col_minus1_phases K0 x0 hper4 (k + M) (by omega)).2.2.2,
+          (period4_col_minus1_phases K0 x0 hper4 k (by omega)).2.2.2]
+  have hp_right : ColPeriodic T 4 ((x0 - 1) + 1) := by
+    intro t ht
+    rw [show (x0 - 1) + 1 = x0 by omega]
+    let k := t / 4
+    have hk_div : t = 4 * k ∨ t = 4 * k + 1 ∨ t = 4 * k + 2 ∨ t = 4 * k + 3 := by omega
+    rcases hk_div with ht0 | ht1 | ht2 | ht3
+    · rw [ht0, show 4 * k + 4 = 4 * (k + 1) by omega,
+          (hper4 (k + 1) (by omega)).1, (hper4 k (by omega)).1]
+    · rw [ht1, show 4 * k + 1 + 4 = 4 * (k + 1) + 1 by omega,
+          (hper4 (k + 1) (by omega)).2.1, (hper4 k (by omega)).2.1]
+    · rw [ht2, show 4 * k + 2 + 4 = 4 * (k + 1) + 2 by omega,
+          (hper4 (k + 1) (by omega)).2.2.1, (hper4 k (by omega)).2.2.1]
+    · rw [ht3, show 4 * k + 3 + 4 = 4 * (k + 1) + 3 by omega,
+          (hper4 (k + 1) (by omega)).2.2.2, (hper4 k (by omega)).2.2.2]
+  exact no_two_periodic_columns_any_periods T T (4 * M) 4 (x0 - 1) (by omega) (by decide) hp_left hp_right
+
+/-- **Universal Period-4 Right-Hand Drive Exclusion (`no_periodic_universal_period4_right_drive`):**
+For ANY column `x0 : Int` in the Period-4 `0011` state, the 2-bit right-neighbor drive stream
+`(cell (4 * k) (x0 + 1), cell (4 * k + 1) (x0 + 1))` can NEVER be eventually periodic with any
+period `M > 0`. -/
+theorem no_periodic_universal_period4_right_drive (K0 K1 M : Nat) (x0 : Int) (hM : 0 < M)
+    (hper4 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = true ∧ cell (4 * k + 3) x0 = true)
+    (hva : ∀ k : Nat, K1 ≤ k → cell (4 * (k + M)) (x0 + 1) = cell (4 * k) (x0 + 1))
+    (hvb : ∀ k : Nat, K1 ≤ k → cell (4 * (k + M) + 1) (x0 + 1) = cell (4 * k + 1) (x0 + 1)) :
+    False := by
+  apply no_periodic_universal_period4_window K0 (K0 + K1) M x0 hM hper4
+  · intro k hk
+    rw [(period4_col_minus1_phases K0 x0 hper4 (k + M) (by omega)).1,
+        (period4_col_minus1_phases K0 x0 hper4 k (by omega)).1,
+        hva k (by omega)]
+  · intro k hk
+    rw [(period4_col_minus1_phases K0 x0 hper4 (k + M) (by omega)).2.1,
+        (period4_col_minus1_phases K0 x0 hper4 k (by omega)).2.1,
+        hvb k (by omega)]
+
 /-! ### 6. Theoretical Closure Interface: Single-Column Faded-Memory Contraction -/
 
 /-- **Upgraded All-Period Faded-Memory Periodicity Hypothesis (`SingleColumnFadedMemoryPeriodicity`):**
