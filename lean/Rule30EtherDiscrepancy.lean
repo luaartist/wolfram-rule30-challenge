@@ -1693,6 +1693,117 @@ theorem period2_excluded_middle_cascade (M0 : Nat) (x0 : Int)
    period2_col_minus3_pair_doubling M0 x0 hper2 m hm,
    period2_col_minus4_phases M0 x0 hper2 m hm⟩
 
+/-- **Period-2 Cascade Layer 5 (`period2_col_minus5_phases` at `x0 - 5`):**
+At `x0 - 5`, Boolean absorption `((!u1 && !u0) || u1) = (!u0 || u1)` governs the even step `2 * m`,
+while the quadratic self-annihilation identity `xor (A && !B) (A || B) = B` (with
+`A = !(cell (2 * m + 4) (x0 - 1))` and `B = cell (2 * m + 2) (x0 - 1)`) annihilates `u_{m+2}`
+at the odd step `2 * m + 1`, yielding:
+- `cell (2 * m) (x0 - 5) = xor (cell (2 * m + 4) (x0 - 1)) (!(cell (2 * m + 2) (x0 - 1)) && cell (2 * m) (x0 - 1))`
+- `cell (2 * m + 1) (x0 - 5) = cell (2 * m + 2) (x0 - 1)` -/
+theorem period2_col_minus5_phases (M0 : Nat) (x0 : Int)
+    (hper2 : ∀ m : Nat, M0 ≤ m → cell (2 * m) x0 = false ∧ cell (2 * m + 1) x0 = true)
+    (m : Nat) (hm : M0 ≤ m) :
+    cell (2 * m) (x0 - 5) =
+      xor (cell (2 * m + 4) (x0 - 1)) (!(cell (2 * m + 2) (x0 - 1)) && cell (2 * m) (x0 - 1)) ∧
+    cell (2 * m + 1) (x0 - 5) = cell (2 * m + 2) (x0 - 1) := by
+  rcases period2_col_minus3_pair_doubling M0 x0 hper2 m hm with ⟨hm3_0, hm3_1⟩
+  rcases period2_col_minus4_phases M0 x0 hper2 m hm with ⟨hm4_0, hm4_1⟩
+  rcases period2_col_minus4_phases M0 x0 hper2 (m + 1) (by omega) with ⟨hm4_2, _⟩
+  refine ⟨?_, ?_⟩
+  · rw [show x0 - 5 = (x0 - 4) - 1 by omega,
+        cell_left_inversion (2 * m) (x0 - 4),
+        show (x0 - 4) + 1 = x0 - 3 by omega,
+        hm4_1, hm4_0, hm3_0]
+    cases (cell (2 * m + 4) (x0 - 1)) <;> cases (cell (2 * m + 2) (x0 - 1)) <;>
+    cases (cell (2 * m) (x0 - 1)) <;> rfl
+  · rw [show x0 - 5 = (x0 - 4) - 1 by omega,
+        cell_left_inversion (2 * m + 1) (x0 - 4),
+        show (x0 - 4) + 1 = x0 - 3 by omega,
+        show 2 * m + 1 + 1 = 2 * (m + 1) by omega,
+        hm4_2,
+        show 2 * (m + 1) + 2 = 2 * m + 4 by omega,
+        show 2 * (m + 1) = 2 * m + 2 by omega,
+        hm4_1, hm3_1]
+    cases (cell (2 * m + 4) (x0 - 1)) <;> cases (cell (2 * m + 2) (x0 - 1)) <;> rfl
+
+/-- **Cross-Column Synchronization (`period2_col_minus5_sync`):**
+The odd-step phase on column `x0 - 5` is identically synchronized with the doubled pair on
+column `x0 - 3` (`cell (2 * m + 1) (x0 - 5) = cell (2 * m + 1) (x0 - 3) = cell (2 * m) (x0 - 3)`). -/
+theorem period2_col_minus5_sync (M0 : Nat) (x0 : Int)
+    (hper2 : ∀ m : Nat, M0 ≤ m → cell (2 * m) x0 = false ∧ cell (2 * m + 1) x0 = true)
+    (m : Nat) (hm : M0 ≤ m) :
+    cell (2 * m + 1) (x0 - 5) = cell (2 * m + 1) (x0 - 3) ∧
+    cell (2 * m + 1) (x0 - 5) = cell (2 * m) (x0 - 3) := by
+  rcases period2_col_minus3_pair_doubling M0 x0 hper2 m hm with ⟨hm3_0, hm3_1⟩
+  rcases period2_col_minus5_phases M0 x0 hper2 m hm with ⟨_, hm5_1⟩
+  exact ⟨hm5_1.trans hm3_1.symm, hm5_1.trans hm3_0.symm⟩
+
+/-- **Period-2 Cascade Layer 6 (`period2_col_minus6_phases` at `x0 - 6`):**
+At `x0 - 6`, the even step reduces to the NAND-OR gate `!(u2 && (u1 || u0))`, while the odd step
+strips the quadratic gate via `xor (A && B) (A || B) = xor A B` into a pure 3-tap negated linear XOR:
+- `cell (2 * m) (x0 - 6) = !(cell (2 * m + 4) (x0 - 1) && (cell (2 * m + 2) (x0 - 1) || cell (2 * m) (x0 - 1)))`
+- `cell (2 * m + 1) (x0 - 6) = !(xor (xor (cell (2 * m + 6) (x0 - 1)) (cell (2 * m + 4) (x0 - 1))) (cell (2 * m + 2) (x0 - 1)))` -/
+theorem period2_col_minus6_phases (M0 : Nat) (x0 : Int)
+    (hper2 : ∀ m : Nat, M0 ≤ m → cell (2 * m) x0 = false ∧ cell (2 * m + 1) x0 = true)
+    (m : Nat) (hm : M0 ≤ m) :
+    cell (2 * m) (x0 - 6) =
+      !(cell (2 * m + 4) (x0 - 1) && (cell (2 * m + 2) (x0 - 1) || cell (2 * m) (x0 - 1))) ∧
+    cell (2 * m + 1) (x0 - 6) =
+      !(xor (xor (cell (2 * m + 6) (x0 - 1)) (cell (2 * m + 4) (x0 - 1))) (cell (2 * m + 2) (x0 - 1))) := by
+  rcases period2_col_minus4_phases M0 x0 hper2 m hm with ⟨hm4_0, hm4_1⟩
+  rcases period2_col_minus5_phases M0 x0 hper2 m hm with ⟨hm5_0, hm5_1⟩
+  rcases period2_col_minus5_phases M0 x0 hper2 (m + 1) (by omega) with ⟨hm5_2, _⟩
+  refine ⟨?_, ?_⟩
+  · rw [show x0 - 6 = (x0 - 5) - 1 by omega,
+        cell_left_inversion (2 * m) (x0 - 5),
+        show (x0 - 5) + 1 = x0 - 4 by omega,
+        hm5_1, hm5_0, hm4_0]
+    cases (cell (2 * m + 4) (x0 - 1)) <;> cases (cell (2 * m + 2) (x0 - 1)) <;>
+    cases (cell (2 * m) (x0 - 1)) <;> rfl
+  · rw [show x0 - 6 = (x0 - 5) - 1 by omega,
+        cell_left_inversion (2 * m + 1) (x0 - 5),
+        show (x0 - 5) + 1 = x0 - 4 by omega,
+        show 2 * m + 1 + 1 = 2 * (m + 1) by omega,
+        hm5_2,
+        show 2 * (m + 1) + 4 = 2 * m + 6 by omega,
+        show 2 * (m + 1) + 2 = 2 * m + 4 by omega,
+        show 2 * (m + 1) = 2 * m + 2 by omega,
+        hm5_1, hm4_1]
+    cases (cell (2 * m + 6) (x0 - 1)) <;> cases (cell (2 * m + 4) (x0 - 1)) <;>
+    cases (cell (2 * m + 2) (x0 - 1)) <;> rfl
+
+/-- **Universal Period-2 Window Exclusion (`no_periodic_universal_period2_window`):**
+For ANY column `x0 : Int` (including the center column `x0 = 0`), if `x0` settles into the
+Period-2 `0101...` alternation (`∀ m ≥ M0, cell (2 * m) x0 = false ∧ cell (2 * m + 1) x0 = true`),
+then the even-step window stream `u_m = cell (2 * m) (x0 - 1)` on its left neighbor `x0 - 1`
+can NEVER be eventually periodic with any period `M > 0`. -/
+theorem no_periodic_universal_period2_window (M0 M1 M : Nat) (x0 : Int) (hM : 0 < M)
+    (hper2 : ∀ m : Nat, M0 ≤ m → cell (2 * m) x0 = false ∧ cell (2 * m + 1) x0 = true)
+    (hu : ∀ m : Nat, M1 ≤ m → cell (2 * (m + M)) (x0 - 1) = cell (2 * m) (x0 - 1)) :
+    False := by
+  let T : Nat := 2 * (M0 + M1) + 2
+  have hp_left : ColPeriodic T (2 * M) (x0 - 1) := by
+    intro t ht
+    let m := t / 2
+    have hm_div : t = 2 * m ∨ t = 2 * m + 1 := by omega
+    rcases hm_div with ht0 | ht1
+    · rw [ht0, show 2 * m + 2 * M = 2 * (m + M) by omega]
+      exact hu m (by omega)
+    · rw [ht1, show (2 * m + 1) + 2 * M = 2 * (m + M) + 1 by omega,
+          period2_col_minus1_odd M0 x0 hper2 (m + M) (by omega),
+          period2_col_minus1_odd M0 x0 hper2 m (by omega)]
+  have hp_right : ColPeriodic T 2 ((x0 - 1) + 1) := by
+    intro t ht
+    rw [show (x0 - 1) + 1 = x0 by omega]
+    let m := t / 2
+    have hm_div : t = 2 * m ∨ t = 2 * m + 1 := by omega
+    rcases hm_div with ht0 | ht1
+    · rw [ht0, show 2 * m + 2 = 2 * (m + 1) by omega,
+          (hper2 (m + 1) (by omega)).1, (hper2 m (by omega)).1]
+    · rw [ht1, show (2 * m + 1) + 2 = 2 * (m + 1) + 1 by omega,
+          (hper2 (m + 1) (by omega)).2, (hper2 m (by omega)).2]
+  exact no_two_periodic_columns_any_periods T T (2 * M) 2 (x0 - 1) (by omega) (by decide) hp_left hp_right
+
 /-! ### 6. Theoretical Closure Interface: Single-Column Faded-Memory Contraction -/
 
 /-- **Upgraded All-Period Faded-Memory Periodicity Hypothesis (`SingleColumnFadedMemoryPeriodicity`):**
