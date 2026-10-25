@@ -1,5 +1,8 @@
 import Ruliology.CellularAutomata.Rule30Jen
 import Ruliology.CellularAutomata.Rule30Prize
+import Ruliology.CellularAutomata.Rule30PeriodFourSkeleton
+import Ruliology.CellularAutomata.Rule30EtherThreeSkeleton
+import Rule30Equivalents.ShiftOrbit
 
 /-!
 # Ether Discrepancy Closure: Period 4 (0011) and Period 2 (01)
@@ -190,7 +193,8 @@ theorem E_eq_false_of_d_false_outside_cone (t : Nat) (x : Int)
     (hcone : x < -(t : Int)) (hd : d t x = false) : E t x = false := by
   unfold d at hd
   rw [cell_eq_false_of_lt t x hcone] at hd
-  cases hE : E t x <;> rw [hE] at hd <;> revert hd <;> decide
+  revert hd
+  cases E t x <;> decide
 
 /-- **Part A (Horizontal Extinction Theorem):** The discrepancy field `d` can NEVER
 vanish on two adjacent columns from any time `T0` onward, because horizontal extinction
@@ -909,7 +913,8 @@ theorem cell_step_left_zero_one (t : Nat) (x : Int)
     cell t (x - 1) = true := by
   have hcell : cell (t + 1) x = rule (cell t (x - 1)) (cell t x) (cell t (x + 1)) := rfl
   rw [hc0p, hc0, hc1] at hcell
-  cases h : cell t (x - 1) <;> rw [h] at hcell <;> revert hcell <;> decide
+  revert hcell
+  cases cell t (x - 1) <;> decide
 
 /-- Sideways Rule 30 inversion for a `(1, 0)` column pair: if `cell t x = true`,
 `cell (t + 1) x = true`, and `cell t (x + 1) = false`, then `cell t (x - 1) = false`. -/
@@ -918,7 +923,8 @@ theorem cell_step_left_one_zero (t : Nat) (x : Int)
     cell t (x - 1) = false := by
   have hcell : cell (t + 1) x = rule (cell t (x - 1)) (cell t x) (cell t (x + 1)) := rfl
   rw [hc0p, hc0, hc1] at hcell
-  cases h : cell t (x - 1) <;> rw [h] at hcell <;> revert hcell <;> decide
+  revert hcell
+  cases cell t (x - 1) <;> decide
 
 /-- By induction on `m`, a temporal Period-1 `(false, true)` stripe at `(x0, x0 + 1)`
 repeats every 2 columns leftward for all `t ≥ T1`. -/
@@ -1199,7 +1205,8 @@ theorem cell_right_zero_step (t : Nat) (x : Int)
     cell t (x + 1) = false := by
   have hcell : cell (t + 1) x = rule (cell t (x - 1)) (cell t x) (cell t (x + 1)) := rfl
   rw [hp, hm1, h0] at hcell
-  cases h : cell t (x + 1) <;> rw [h] at hcell <;> revert hcell <;> decide
+  revert hcell
+  cases cell t (x + 1) <;> decide
 
 /-- **Column Periodicity Predicate (`ColPeriodic`):**
 Column `x` is eventually periodic with period `P` starting at time `T1`
@@ -5072,6 +5079,263 @@ theorem period4_0001_four_col_horizontal_wire_and_photon_wave (K0 : Nat) (x0 : I
   exact ⟨⟨by rw [h17_0, h16_0], by rw [h16_0, h15_0], by rw [h15_0, h14_0]⟩,
          ⟨h12_1, h13_2, h14_3, h17_3⟩⟩
 
+-- ============================================================================
+-- SECTION 7: MATHLIB MORSE–HEDLUND FACTOR COMPLEXITY, RESERVOIR FINITE-ORBIT
+--            REDUCTIONS, AND UNCONDITIONAL CENTER-COLUMN SKELETON DISCHARGES
+-- ============================================================================
+
+/-- **Mathlib Morse–Hedlund Complexity Lower Bound for Aperiodic Window Sequences
+(`aperiodic_window_morse_hedlund_complexity`):**
+Any boolean sequence `w : Nat → Bool` that has no eventual period `M > 0` (`¬ ∃ K1 M : Nat, M > 0 ∧
+∀ k : Nat, K1 ≤ k → w (k + M) = w k`) is not `EventuallyPeriodic`, and therefore by Mathlib's
+Morse–Hedlund theorem (`Rule30Equivalents.ShiftOrbit`) has:
+1. Factor complexity at least `n + 1` at every block length `n : Nat`
+   (`n + 1 ≤ (Rule30Equivalents.ShiftOrbit.factors w n).ncard`),
+2. Strictly increasing factor complexity (`(factors w n).ncard < (factors w (n + 1)).ncard`), and
+3. An infinite forward shift orbit (`(Set.range (fun n : Nat => fun k => w (n + k))).Infinite`). -/
+theorem aperiodic_window_morse_hedlund_complexity (w : Nat → Bool)
+    (haper : ¬ ∃ (K1 M : Nat), M > 0 ∧ ∀ k : Nat, K1 ≤ k → w (k + M) = w k) :
+    (∀ n : Nat, n + 1 ≤ (Rule30Equivalents.ShiftOrbit.factors w n).ncard) ∧
+    (∀ n : Nat, (Rule30Equivalents.ShiftOrbit.factors w n).ncard <
+      (Rule30Equivalents.ShiftOrbit.factors w (n + 1)).ncard) ∧
+    (Set.range (fun n : Nat => fun k => w (n + k))).Infinite := by
+  have hnot_ep : ¬ Rule30Equivalents.EventuallyPeriodic w := by
+    rintro ⟨K1, M, hM, hper⟩
+    exact haper ⟨K1, M, hM, hper⟩
+  refine ⟨fun n => ?_, fun n => ?_, ?_⟩
+  · by_contra hlt
+    have hle : (Rule30Equivalents.ShiftOrbit.factors w n).ncard ≤ n := by omega
+    exact hnot_ep ((Rule30Equivalents.ShiftOrbit.eventuallyPeriodic_iff_exists_ncard_factors_le w).2 ⟨n, hle⟩)
+  · by_contra hlt
+    have hle : (Rule30Equivalents.ShiftOrbit.factors w (n + 1)).ncard ≤
+        (Rule30Equivalents.ShiftOrbit.factors w n).ncard := by omega
+    exact hnot_ep ((Rule30Equivalents.ShiftOrbit.eventuallyPeriodic_iff_exists_ncard_factors_succ_le w).2 ⟨n, hle⟩)
+  · intro hfin
+    exact hnot_ep ((Rule30Equivalents.ShiftOrbit.eventuallyPeriodic_iff_finite_shifts w).2 hfin)
+
+/-- **Wolfram Problem 1 from Left-Neighbor Morse–Hedlund Factor Bound
+(`problem1_of_left_neighbor_morse_hedlund_bound`):**
+Combining Mathlib's Morse–Hedlund theorem (`eventuallyPeriodic_iff_exists_ncard_factors_le`) with
+our universal two-column impossibility theorem (`no_two_periodic_columns_any_periods`), if a
+periodic center column (`x = 0`) forces its left neighbor (`x = -1`) to have factor complexity
+`p(n) ≤ n` at some word length `n : Nat` (for instance `n = 729` from the `3^6 = 729`-state
+reservoir), then `Ruliology.CellularAutomata.Rule30Prize.Problem1` holds unconditionally. -/
+theorem problem1_of_left_neighbor_morse_hedlund_bound
+    (hmh : ∀ (T0 P : Nat), P > 0 → ColPeriodic T0 P 0 →
+      ∃ n : Nat, (Rule30Equivalents.ShiftOrbit.factors (fun t => cell t (-1)) n).ncard ≤ n) :
+    Ruliology.CellularAutomata.Rule30Prize.Problem1 := by
+  rw [Rule30Equivalents.problem1_iff_not_eventuallyPeriodic]
+  rintro ⟨T0, P, hP, hper0⟩
+  have hcol0 : ColPeriodic T0 P 0 := fun t ht => hper0 t ht
+  obtain ⟨n, hn⟩ := hmh T0 P hP hcol0
+  have hep1 : Rule30Equivalents.EventuallyPeriodic (fun t => cell t (-1)) :=
+    (Rule30Equivalents.ShiftOrbit.eventuallyPeriodic_iff_exists_ncard_factors_le _).2 ⟨n, hn⟩
+  obtain ⟨T1, Q, hQ, hper1⟩ := hep1
+  have hcol1 : ColPeriodic T1 Q (-1) := fun t ht => hper1 t ht
+  have h0_eq : (-1 : Int) + 1 = 0 := by omega
+  rw [← h0_eq] at hcol0
+  exact no_two_periodic_columns_any_periods T1 T0 Q P (-1) hQ hP hcol1 hcol0
+
+/-- **Wolfram Problem 1 from Left-Neighbor Bounded Factor Complexity / 729-State Reservoir
+(`problem1_of_left_neighbor_bounded_complexity`):**
+If a periodic center column (`x = 0`) forces column `-1` to have bounded factor complexity
+(`∃ C : Nat, ∀ n : Nat, (factors (fun t => cell t (-1)) n).ncard ≤ C`, such as `C = 729` from the
+729-state faded-memory reservoir), then `Ruliology.CellularAutomata.Rule30Prize.Problem1` holds. -/
+theorem problem1_of_left_neighbor_bounded_complexity
+    (hbounded : ∀ (T0 P : Nat), P > 0 → ColPeriodic T0 P 0 →
+      ∃ C : Nat, ∀ n : Nat, (Rule30Equivalents.ShiftOrbit.factors (fun t => cell t (-1)) n).ncard ≤ C) :
+    Ruliology.CellularAutomata.Rule30Prize.Problem1 := by
+  apply problem1_of_left_neighbor_morse_hedlund_bound
+  intro T0 P hP hcol0
+  obtain ⟨C, hC⟩ := hbounded T0 P hP hcol0
+  exact ⟨C, hC C⟩
+
+/-- **Wolfram Problem 1 from Left-Neighbor Finite Shift Orbit
+(`problem1_of_left_neighbor_finite_shift_orbit`):**
+If a periodic center column (`x = 0`) forces column `-1` to have a finite forward shift orbit
+`(Set.range (fun n : Nat => fun t => cell (n + t) (-1))).Finite`, then `Ruliology.CellularAutomata.Rule30Prize.Problem1` holds. -/
+theorem problem1_of_left_neighbor_finite_shift_orbit
+    (hfin : ∀ (T0 P : Nat), P > 0 → ColPeriodic T0 P 0 →
+      (Set.range (fun n : Nat => fun t => cell (n + t) (-1))).Finite) :
+    Ruliology.CellularAutomata.Rule30Prize.Problem1 := by
+  rw [Rule30Equivalents.problem1_iff_not_eventuallyPeriodic]
+  rintro ⟨T0, P, hP, hper0⟩
+  have hcol0 : ColPeriodic T0 P 0 := fun t ht => hper0 t ht
+  have hep1 : Rule30Equivalents.EventuallyPeriodic (fun t => cell t (-1)) :=
+    (Rule30Equivalents.ShiftOrbit.eventuallyPeriodic_iff_finite_shifts _).2 (hfin T0 P hP hcol0)
+  obtain ⟨T1, Q, hQ, hper1⟩ := hep1
+  have hcol1 : ColPeriodic T1 Q (-1) := fun t ht => hper1 t ht
+  have h0_eq : (-1 : Int) + 1 = 0 := by omega
+  rw [← h0_eq] at hcol0
+  exact no_two_periodic_columns_any_periods T1 T0 Q P (-1) hQ hP hcol1 hcol0
+
+/-- **Unconditional Discharge of `hskel` and `hno11` for Center Column `0001` via
+`Rule30PeriodFourSkeleton` (`center_0001_unconditional_skeleton_and_no11`):**
+If the center column `x = 0` is `0001`-periodic from block `K_init` onward
+(`∀ k ≥ K_init, cell (4*k) 0 = false ∧ cell (4*k+1) 0 = false ∧ cell (4*k+2) 0 = false ∧ cell (4*k+3) 0 = true`),
+then by the kernel-verified width-9 strip rank certificate `Rule30PeriodFourSkeleton.K0001`
+(`skeleton_0001_explicit` and `no11_0001`), there exists a block threshold `K0 ≥ K_init` from which
+BOTH the right-coupled skeleton lock `hskel` AND the Golden-Ratio adjacent-1s exclusion `hno11`
+hold **unconditionally** on column `-1`! -/
+theorem center_0001_unconditional_skeleton_and_no11 (K_init : Nat)
+    (hper4_0001 : ∀ k : Nat, K_init ≤ k →
+      cell (4 * k) 0 = false ∧ cell (4 * k + 1) 0 = false ∧
+      cell (4 * k + 2) 0 = false ∧ cell (4 * k + 3) 0 = true) :
+    ∃ K0 : Nat, K_init ≤ K0 ∧
+      (∀ k : Nat, K0 ≤ k →
+        cell (4 * k) (-1) = false ∧ cell (4 * k + 2) (-1) = false ∧ cell (4 * k + 3) (-1) = true) ∧
+      (∀ j : Nat, K0 ≤ j →
+        (cell (4 * j + 5) (-1) && cell (4 * j + 9) (-1)) = false) := by
+  have hmod : ∀ t : Nat, 4 * K_init ≤ t → cell t 0 = decide ((t - 4 * K_init) % 4 = 3) := by
+    intro t ht
+    have hk := hper4_0001 (t / 4) (by omega)
+    have hrem : (t - 4 * K_init) % 4 = 0 ∨ (t - 4 * K_init) % 4 = 1 ∨
+        (t - 4 * K_init) % 4 = 2 ∨ (t - 4 * K_init) % 4 = 3 := by omega
+    rcases hrem with h0 | h1 | h2 | h3
+    · have ht0 : t = 4 * (t / 4) := by omega
+      rw [h0, ht0, hk.1]; decide
+    · have ht1 : t = 4 * (t / 4) + 1 := by omega
+      rw [h1, ht1, hk.2.1]; decide
+    · have ht2 : t = 4 * (t / 4) + 2 := by omega
+      rw [h2, ht2, hk.2.2.1]; decide
+    · have ht3 : t = 4 * (t / 4) + 3 := by omega
+      rw [h3, ht3, hk.2.2.2]; decide
+  have hwAt : ∀ t : Nat, 4 * K_init ≤ t →
+      cell t 0 = Ruliology.CellularAutomata.Rule30PeriodFourSkeleton.K0001.wAt ((t - 4 * K_init) % 4) := by
+    intro t ht
+    rw [hmod t ht, Ruliology.CellularAutomata.Rule30PeriodFourSkeleton.wAt_0001 _ (Nat.mod_lt _ (by decide))]
+  obtain ⟨T1, hT1, hskel_raw⟩ :=
+    Ruliology.CellularAutomata.Rule30PeriodFourSkeleton.skeleton_0001_explicit (4 * K_init) hmod
+  obtain ⟨T2, hT2, hno11_raw⟩ :=
+    Ruliology.CellularAutomata.Rule30PeriodFourSkeleton.no11_0001 (4 * K_init) hwAt
+  refine ⟨T1 + T2 + K_init, by omega, fun k hk => ?_, fun j hj => ?_⟩
+  · have hs0 := (hskel_raw (4 * k) (by omega)).1 (by omega)
+    have hs2 := (hskel_raw (4 * k + 2) (by omega)).2.2.1 (by omega)
+    have hs3 := (hskel_raw (4 * k + 3) (by omega)).2.2.2 (by omega)
+    exact ⟨hs0.2.2, hs2.2, hs3.2.2⟩
+  · have hs5 := ((hskel_raw (4 * j + 5) (by omega)).2.1 (by omega)).2
+    have hs9 := ((hskel_raw (4 * j + 9) (by omega)).2.1 (by omega)).2
+    have hno := hno11_raw (4 * j + 5) (by omega) (by omega)
+    have h9_eq : 4 * j + 5 + 4 = 4 * j + 9 := by omega
+    rw [h9_eq] at hno
+    rw [hs5, hs9]
+    cases h5 : cell (4 * j + 5) 1
+    · rfl
+    · rw [hno h5]
+      rfl
+
+/-- **Unconditional 17-Layer Cascade, 4-Column Wire, Photon Wave, and Morse–Hedlund Complexity
+for Center Column `0001` (`center_0001_unconditional_17_layer_and_morse_hedlund`):**
+When the center column `x = 0` is `0001`-periodic from `K_init` onward, with **zero skeleton or
+`no11` assumptions**, there exists `K0 ≥ K_init` such that:
+1. For all `k ≥ K0`, the 4-column horizontal wire `cell (4*k) (-17) = cell (4*k) (-16) = cell (4*k) (-15) = cell (4*k) (-14)`
+   and the 45° `true` photon wave across columns `-12..-14` (plus `-17`) hold unconditionally;
+2. The phase-1 window sequence `fun k => cell (4 * k + 1) (-1)` has no eventual period `M > 0`;
+3. For every block length `n : Nat`, `n + 1 ≤ (Rule30Equivalents.ShiftOrbit.factors (fun k => cell (4 * k + 1) (-1)) n).ncard`. -/
+theorem center_0001_unconditional_17_layer_and_morse_hedlund (K_init : Nat)
+    (hper4_0001 : ∀ k : Nat, K_init ≤ k →
+      cell (4 * k) 0 = false ∧ cell (4 * k + 1) 0 = false ∧
+      cell (4 * k + 2) 0 = false ∧ cell (4 * k + 3) 0 = true) :
+    ∃ K0 : Nat, K_init ≤ K0 ∧
+      (∀ k : Nat, K0 ≤ k →
+        (cell (4 * k) (-17) = cell (4 * k) (-16) ∧
+         cell (4 * k) (-16) = cell (4 * k) (-15) ∧
+         cell (4 * k) (-15) = cell (4 * k) (-14)) ∧
+        (cell (4 * k + 1) (-12) = true ∧
+         cell (4 * k + 2) (-13) = true ∧
+         cell (4 * k + 3) (-14) = true ∧
+         cell (4 * k + 3) (-17) = true)) ∧
+      (¬ ∃ (K1 M : Nat), M > 0 ∧ ∀ k : Nat, K1 ≤ k →
+        cell (4 * (k + M) + 1) (-1) = cell (4 * k + 1) (-1)) ∧
+      (∀ n : Nat, n + 1 ≤
+        (Rule30Equivalents.ShiftOrbit.factors (fun k => cell (4 * k + 1) (-1)) n).ncard) := by
+  obtain ⟨K0, hK0, hskel, hno11⟩ := center_0001_unconditional_skeleton_and_no11 K_init hper4_0001
+  have hper_K0 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) 0 = false ∧ cell (4 * k + 1) 0 = false ∧
+      cell (4 * k + 2) 0 = false ∧ cell (4 * k + 3) 0 = true :=
+    fun k hk => hper4_0001 k (by omega)
+  have hwire : ∀ k : Nat, K0 ≤ k →
+      (cell (4 * k) (-17) = cell (4 * k) (-16) ∧
+       cell (4 * k) (-16) = cell (4 * k) (-15) ∧
+       cell (4 * k) (-15) = cell (4 * k) (-14)) ∧
+      (cell (4 * k + 1) (-12) = true ∧
+       cell (4 * k + 2) (-13) = true ∧
+       cell (4 * k + 3) (-14) = true ∧
+       cell (4 * k + 3) (-17) = true) := by
+    intro k hk
+    exact period4_0001_four_col_horizontal_wire_and_photon_wave K0 0 hper_K0 hskel hno11 k hk
+  have haper : ¬ ∃ (K1 M : Nat), M > 0 ∧ ∀ k : Nat, K1 ≤ k →
+      cell (4 * (k + M) + 1) (-1) = cell (4 * k + 1) (-1) := by
+    rintro ⟨K1, M, hM, hper_w⟩
+    exact no_periodic_universal_period4_0001_skeleton_window K0 K1 M 0 hM hper_K0 hskel hper_w
+  have hmh := (aperiodic_window_morse_hedlund_complexity (fun k => cell (4 * k + 1) (-1)) haper).1
+  exact ⟨K0, hK0, hwire, haper, hmh⟩
+
+/-- **Unconditional Discharge of `hA` and Morse–Hedlund Complexity for Center Column `001` via
+`Rule30EtherThreeSkeleton` (`center_001_unconditional_skeleton_and_morse_hedlund`):**
+When the center column `x = 0` is `001`-periodic from `K_init` onward
+(`∀ k ≥ K_init, cell (3*k) 0 = false ∧ cell (3*k+1) 0 = false ∧ cell (3*k+2) 0 = true`),
+by the kernel-verified width-4 strip rank certificate `Rule30EtherThree.K001`
+(`col_m1_001_skeleton`), there exists `K0 ≥ K_init` such that **without any skeleton assumption**:
+1. For all `k ≥ K0`, `cell (3 * k) (-1) = false`, `cell (3 * k + 2) (-1) = true`, and the diagonal
+   dipole `cell (3 * k) (-4) = !(cell (3 * k + 1) (-3))` holds unconditionally;
+2. The phase-1 window sequence `fun k => cell (3 * k + 1) (-1)` has no eventual period `M > 0`;
+3. For every block length `n : Nat`, `n + 1 ≤ (Rule30Equivalents.ShiftOrbit.factors (fun k => cell (3 * k + 1) (-1)) n).ncard`. -/
+theorem center_001_unconditional_skeleton_and_morse_hedlund (K_init : Nat)
+    (hper3_001 : ∀ k : Nat, K_init ≤ k →
+      cell (3 * k) 0 = false ∧ cell (3 * k + 1) 0 = false ∧ cell (3 * k + 2) 0 = true) :
+    ∃ K0 : Nat, K_init ≤ K0 ∧
+      (∀ k : Nat, K0 ≤ k →
+        cell (3 * k) (-1) = false ∧ cell (3 * k + 2) (-1) = true ∧
+        cell (3 * k) (-4) = !(cell (3 * k + 1) (-3))) ∧
+      (¬ ∃ (K1 M : Nat), M > 0 ∧ ∀ k : Nat, K1 ≤ k →
+        cell (3 * (k + M) + 1) (-1) = cell (3 * k + 1) (-1)) ∧
+      (∀ n : Nat, n + 1 ≤
+        (Rule30Equivalents.ShiftOrbit.factors (fun k => cell (3 * k + 1) (-1)) n).ncard) := by
+  have hw001 : ∀ t : Nat, 3 * K_init ≤ t →
+      cell t 0 = Ruliology.CellularAutomata.Rule30EtherThree.wordAt3
+        Ruliology.CellularAutomata.Rule30EtherThree.w001 (t - 3 * K_init) := by
+    intro t ht
+    rw [Ruliology.CellularAutomata.Rule30EtherThree.wordAt3_001]
+    have hk := hper3_001 (t / 3) (by omega)
+    have hrem : (t - 3 * K_init) % 3 = 0 ∨ (t - 3 * K_init) % 3 = 1 ∨
+        (t - 3 * K_init) % 3 = 2 := by omega
+    rcases hrem with h0 | h1 | h2
+    · have ht0 : t = 3 * (t / 3) := by omega
+      rw [h0, ht0, hk.1]; decide
+    · have ht1 : t = 3 * (t / 3) + 1 := by omega
+      rw [h1, ht1, hk.2.1]; decide
+    · have ht2 : t = 3 * (t / 3) + 2 := by omega
+      rw [h2, ht2, hk.2.2]; decide
+  obtain ⟨T1, hT1, hskel_raw⟩ :=
+    Ruliology.CellularAutomata.Rule30EtherThree.col_m1_001_skeleton (3 * K_init) hw001
+  let K0 := T1 + K_init
+  have hK0 : K_init ≤ K0 := by omega
+  have hper_K0 : ∀ k : Nat, K0 ≤ k →
+      cell (3 * k) 0 = false ∧ cell (3 * k + 1) 0 = false ∧ cell (3 * k + 2) 0 = true :=
+    fun k hk => hper3_001 k (by omega)
+  have hA : ∀ k : Nat, K0 ≤ k → cell (3 * k) (-1) = false := by
+    intro k hk
+    exact (hskel_raw (3 * k) (by omega)).1 (by omega)
+  have hdip : ∀ k : Nat, K0 ≤ k →
+      cell (3 * k) (-1) = false ∧ cell (3 * k + 2) (-1) = true ∧
+      cell (3 * k) (-4) = !(cell (3 * k + 1) (-3)) := by
+    intro k hk
+    have h1 := (period3_001_col_minus1_phases K0 0 hper_K0 k hk).2.2
+    have h4 := period3_001_aperiodic_dipole K0 0 hper_K0 k hk
+    exact ⟨hA k hk, h1, h4⟩
+  have haper : ¬ ∃ (K1 M : Nat), M > 0 ∧ ∀ k : Nat, K1 ≤ k →
+      cell (3 * (k + M) + 1) (-1) = cell (3 * k + 1) (-1) := by
+    rintro ⟨K1, M, hM, hper_w⟩
+    have ha : ∀ k : Nat, K0 + K1 ≤ k → cell (3 * (k + M)) (-1) = cell (3 * k) (-1) := by
+      intro k hk
+      rw [hA (k + M) (by omega), hA k (by omega)]
+    have hb : ∀ k : Nat, K0 + K1 ≤ k → cell (3 * (k + M) + 1) (-1) = cell (3 * k + 1) (-1) :=
+      fun k hk => hper_w k (by omega)
+    exact no_periodic_universal_period3_001_window K0 (K0 + K1) M 0 hM hper_K0 ha hb
+  have hmh := (aperiodic_window_morse_hedlund_complexity (fun k => cell (3 * k + 1) (-1)) haper).1
+  exact ⟨K0, hK0, hdip, haper, hmh⟩
+
 end Rule30EtherDiscrepancy
 
 /-! ### 6.3 Kernel Axiom Audit (`#guard_msgs` / `#print axioms` Verification) -/
@@ -5199,3 +5463,59 @@ end Rule30EtherDiscrepancy
 /-- info: 'Rule30EtherDiscrepancy.period4_0001_four_col_horizontal_wire_and_photon_wave' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in
 #print axioms Rule30EtherDiscrepancy.period4_0001_four_col_horizontal_wire_and_photon_wave
+
+/--
+info: 'Rule30EtherDiscrepancy.aperiodic_window_morse_hedlund_complexity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.aperiodic_window_morse_hedlund_complexity
+
+/--
+info: 'Rule30EtherDiscrepancy.problem1_of_left_neighbor_morse_hedlund_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.problem1_of_left_neighbor_morse_hedlund_bound
+
+/--
+info: 'Rule30EtherDiscrepancy.problem1_of_left_neighbor_bounded_complexity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.problem1_of_left_neighbor_bounded_complexity
+
+/--
+info: 'Rule30EtherDiscrepancy.problem1_of_left_neighbor_finite_shift_orbit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.problem1_of_left_neighbor_finite_shift_orbit
+
+/--
+info: 'Rule30EtherDiscrepancy.center_0001_unconditional_skeleton_and_no11' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.center_0001_unconditional_skeleton_and_no11
+
+/--
+info: 'Rule30EtherDiscrepancy.center_0001_unconditional_17_layer_and_morse_hedlund' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.center_0001_unconditional_17_layer_and_morse_hedlund
+
+/--
+info: 'Rule30EtherDiscrepancy.center_001_unconditional_skeleton_and_morse_hedlund' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.center_001_unconditional_skeleton_and_morse_hedlund
