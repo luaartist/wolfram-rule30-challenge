@@ -3747,6 +3747,552 @@ theorem period4_0011_skeleton_col_minus8_and_second_dipole
     rw [h7_2, h8_1]
   exact ⟨⟨h8_0, h8_1, h8_2, h8_3⟩, hdipole⟩
 
+/-! ### 6.5 Period-4 (`0001` and `0111`) Right-Coupled Skeleton Cascades -/
+
+/-- **Period-4 (`0001`) Layer 2 (`period4_0001_skeleton_col_minus2`):**
+Under `hper4_0001` at `x0` and the right-coupled skeleton lock `hskel` on `x0 - 1`
+(`cell (4 * k) (x0 - 1) = false`, `cell (4 * k + 2) (x0 - 1) = false`, `cell (4 * k + 3) (x0 - 1) = true`),
+Column `x0 - 2` has the 1-bit profile `(b_k, b_k, true, true)` where `b_k = cell (4 * k + 1) (x0 - 1)`. -/
+theorem period4_0001_skeleton_col_minus2
+    (K0 : Nat) (x0 : Int)
+    (hper4_0001 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = false ∧ cell (4 * k + 3) x0 = true)
+    (hskel : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) (x0 - 1) = false ∧ cell (4 * k + 2) (x0 - 1) = false ∧
+      cell (4 * k + 3) (x0 - 1) = true)
+    (k : Nat) (hk : K0 ≤ k) :
+    cell (4 * k) (x0 - 2) = cell (4 * k + 1) (x0 - 1) ∧
+    cell (4 * k + 1) (x0 - 2) = cell (4 * k + 1) (x0 - 1) ∧
+    cell (4 * k + 2) (x0 - 2) = true ∧
+    cell (4 * k + 3) (x0 - 2) = true := by
+  rcases hper4_0001 k hk with ⟨hc0, hc1, hc2, _⟩
+  rcases hskel k hk with ⟨hs0, hs2, hs3⟩
+  rcases hskel (k + 1) (by omega) with ⟨hs4, _, _⟩
+  rw [show 4 * (k + 1) = 4 * k + 4 by omega] at hs4
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [show x0 - 2 = (x0 - 1) - 1 by omega,
+        cell_left_inversion (4 * k) (x0 - 1),
+        show (x0 - 1) + 1 = x0 by omega, hs0, hc0]
+    cases (cell (4 * k + 1) (x0 - 1)) <;> rfl
+  · rw [show x0 - 2 = (x0 - 1) - 1 by omega,
+        cell_left_inversion (4 * k + 1) (x0 - 1),
+        show (x0 - 1) + 1 = x0 by omega,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega, hs2, hc1]
+    cases (cell (4 * k + 1) (x0 - 1)) <;> rfl
+  · rw [show x0 - 2 = (x0 - 1) - 1 by omega,
+        cell_left_inversion (4 * k + 2) (x0 - 1),
+        show (x0 - 1) + 1 = x0 by omega,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega, hs3, hs2, hc2]
+    rfl
+  · rw [show x0 - 2 = (x0 - 1) - 1 by omega,
+        cell_left_of_true (4 * k + 3) (x0 - 1) hs3,
+        show 4 * k + 3 + 1 = 4 * k + 4 by omega, hs4]
+    rfl
+
+/-- **Period-4 (`0001`) Layer 3 (`period4_0001_skeleton_col_minus3`):**
+Column `x0 - 3` has the profile `(false, !b_k, false, !b_{k+1})`. -/
+theorem period4_0001_skeleton_col_minus3
+    (K0 : Nat) (x0 : Int)
+    (hper4_0001 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = false ∧ cell (4 * k + 3) x0 = true)
+    (hskel : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) (x0 - 1) = false ∧ cell (4 * k + 2) (x0 - 1) = false ∧
+      cell (4 * k + 3) (x0 - 1) = true)
+    (k : Nat) (hk : K0 ≤ k) :
+    cell (4 * k) (x0 - 3) = false ∧
+    cell (4 * k + 1) (x0 - 3) = !(cell (4 * k + 1) (x0 - 1)) ∧
+    cell (4 * k + 2) (x0 - 3) = false ∧
+    cell (4 * k + 3) (x0 - 3) = !(cell (4 * k + 5) (x0 - 1)) := by
+  rcases hskel k hk with ⟨hs0, _, _⟩
+  rcases period4_0001_skeleton_col_minus2 K0 x0 hper4_0001 hskel k hk with ⟨h2_0, h2_1, h2_2, h2_3⟩
+  rcases period4_0001_skeleton_col_minus2 K0 x0 hper4_0001 hskel (k + 1) (by omega) with ⟨h2_4, _, _, _⟩
+  rw [show 4 * (k + 1) + 1 = 4 * k + 5 by omega,
+      show 4 * (k + 1) = 4 * k + 4 by omega] at h2_4
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [show x0 - 3 = (x0 - 2) - 1 by omega,
+        cell_left_inversion (4 * k) (x0 - 2),
+        show (x0 - 2) + 1 = x0 - 1 by omega, h2_1, h2_0, hs0]
+    cases (cell (4 * k + 1) (x0 - 1)) <;> rfl
+  · rw [show x0 - 3 = (x0 - 2) - 1 by omega,
+        cell_left_inversion (4 * k + 1) (x0 - 2),
+        show (x0 - 2) + 1 = x0 - 1 by omega,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega, h2_2, h2_1]
+    cases (cell (4 * k + 1) (x0 - 1)) <;> rfl
+  · rw [show x0 - 3 = (x0 - 2) - 1 by omega,
+        cell_left_of_true (4 * k + 2) (x0 - 2) h2_2,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega, h2_3]
+    rfl
+  · rw [show x0 - 3 = (x0 - 2) - 1 by omega,
+        cell_left_of_true (4 * k + 3) (x0 - 2) h2_3,
+        show 4 * k + 3 + 1 = 4 * k + 4 by omega, h2_4]
+
+/-- **Period-4 (`0001`) Layer 4 (`period4_0001_skeleton_col_minus4`):**
+Column `x0 - 4` has three unconditional `true` phases: `(true, true, b_{k+1}, true)`. -/
+theorem period4_0001_skeleton_col_minus4
+    (K0 : Nat) (x0 : Int)
+    (hper4_0001 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = false ∧ cell (4 * k + 3) x0 = true)
+    (hskel : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) (x0 - 1) = false ∧ cell (4 * k + 2) (x0 - 1) = false ∧
+      cell (4 * k + 3) (x0 - 1) = true)
+    (k : Nat) (hk : K0 ≤ k) :
+    cell (4 * k) (x0 - 4) = true ∧
+    cell (4 * k + 1) (x0 - 4) = true ∧
+    cell (4 * k + 2) (x0 - 4) = cell (4 * k + 5) (x0 - 1) ∧
+    cell (4 * k + 3) (x0 - 4) = true := by
+  rcases period4_0001_skeleton_col_minus2 K0 x0 hper4_0001 hskel k hk with ⟨h2_0, h2_1, h2_2, h2_3⟩
+  rcases period4_0001_skeleton_col_minus3 K0 x0 hper4_0001 hskel k hk with ⟨h3_0, h3_1, h3_2, h3_3⟩
+  rcases period4_0001_skeleton_col_minus3 K0 x0 hper4_0001 hskel (k + 1) (by omega) with ⟨h3_4, _, _, _⟩
+  rw [show 4 * (k + 1) = 4 * k + 4 by omega] at h3_4
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [show x0 - 4 = (x0 - 3) - 1 by omega,
+        cell_left_inversion (4 * k) (x0 - 3),
+        show (x0 - 3) + 1 = x0 - 2 by omega, h3_1, h3_0, h2_0]
+    cases (cell (4 * k + 1) (x0 - 1)) <;> rfl
+  · rw [show x0 - 4 = (x0 - 3) - 1 by omega,
+        cell_left_inversion (4 * k + 1) (x0 - 3),
+        show (x0 - 3) + 1 = x0 - 2 by omega,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega, h3_2, h3_1, h2_1]
+    cases (cell (4 * k + 1) (x0 - 1)) <;> rfl
+  · rw [show x0 - 4 = (x0 - 3) - 1 by omega,
+        cell_left_inversion (4 * k + 2) (x0 - 3),
+        show (x0 - 3) + 1 = x0 - 2 by omega,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega, h3_3, h3_2, h2_2]
+    cases (cell (4 * k + 5) (x0 - 1)) <;> rfl
+  · rw [show x0 - 4 = (x0 - 3) - 1 by omega,
+        cell_left_inversion (4 * k + 3) (x0 - 3),
+        show (x0 - 3) + 1 = x0 - 2 by omega,
+        show 4 * k + 3 + 1 = 4 * k + 4 by omega, h3_4, h3_3, h2_3]
+    cases (cell (4 * k + 5) (x0 - 1)) <;> rfl
+
+/-- **Period-4 (`0001`) Layer 5 (`period4_0001_skeleton_col_minus5`):**
+Column `x0 - 5` has the profile `(false, !b_{k+1}, !b_{k+1}, false)`. -/
+theorem period4_0001_skeleton_col_minus5
+    (K0 : Nat) (x0 : Int)
+    (hper4_0001 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = false ∧ cell (4 * k + 3) x0 = true)
+    (hskel : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) (x0 - 1) = false ∧ cell (4 * k + 2) (x0 - 1) = false ∧
+      cell (4 * k + 3) (x0 - 1) = true)
+    (k : Nat) (hk : K0 ≤ k) :
+    cell (4 * k) (x0 - 5) = false ∧
+    cell (4 * k + 1) (x0 - 5) = !(cell (4 * k + 5) (x0 - 1)) ∧
+    cell (4 * k + 2) (x0 - 5) = !(cell (4 * k + 5) (x0 - 1)) ∧
+    cell (4 * k + 3) (x0 - 5) = false := by
+  rcases period4_0001_skeleton_col_minus3 K0 x0 hper4_0001 hskel k hk with ⟨_, _, h3_2, _⟩
+  rcases period4_0001_skeleton_col_minus4 K0 x0 hper4_0001 hskel k hk with ⟨h4_0, h4_1, h4_2, h4_3⟩
+  rcases period4_0001_skeleton_col_minus4 K0 x0 hper4_0001 hskel (k + 1) (by omega) with ⟨h4_4, _, _, _⟩
+  rw [show 4 * (k + 1) = 4 * k + 4 by omega] at h4_4
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [show x0 - 5 = (x0 - 4) - 1 by omega,
+        cell_left_of_true (4 * k) (x0 - 4) h4_0, h4_1]
+    rfl
+  · rw [show x0 - 5 = (x0 - 4) - 1 by omega,
+        cell_left_of_true (4 * k + 1) (x0 - 4) h4_1,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega, h4_2]
+  · rw [show x0 - 5 = (x0 - 4) - 1 by omega,
+        cell_left_inversion (4 * k + 2) (x0 - 4),
+        show (x0 - 4) + 1 = x0 - 3 by omega,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega, h4_3, h4_2, h3_2]
+    cases (cell (4 * k + 5) (x0 - 1)) <;> rfl
+  · rw [show x0 - 5 = (x0 - 4) - 1 by omega,
+        cell_left_of_true (4 * k + 3) (x0 - 4) h4_3,
+        show 4 * k + 3 + 1 = 4 * k + 4 by omega, h4_4]
+    rfl
+
+/-- **Period-4 (`0001`) Right-Coupled Skeleton Cascade at Layers 2–5 (`period4_0001_skeleton_col_minus2_to_minus5`):**
+Combined master theorem for Columns `x0 - 2` through `x0 - 5` of the `0001` cascade under `hskel`:
+- **Layer 2 (`x0 - 2`):** `(b_k, b_k, true, true)`
+- **Layer 3 (`x0 - 3`):** `(false, !b_k, false, !b_{k+1})`
+- **Layer 4 (`x0 - 4`):** `(true, true, b_{k+1}, true)`
+- **Layer 5 (`x0 - 5`):** `(false, !b_{k+1}, !b_{k+1}, false)`. -/
+theorem period4_0001_skeleton_col_minus2_to_minus5
+    (K0 : Nat) (x0 : Int)
+    (hper4_0001 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = false ∧ cell (4 * k + 3) x0 = true)
+    (hskel : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) (x0 - 1) = false ∧ cell (4 * k + 2) (x0 - 1) = false ∧
+      cell (4 * k + 3) (x0 - 1) = true)
+    (k : Nat) (hk : K0 ≤ k) :
+    (cell (4 * k) (x0 - 2) = cell (4 * k + 1) (x0 - 1) ∧
+     cell (4 * k + 1) (x0 - 2) = cell (4 * k + 1) (x0 - 1) ∧
+     cell (4 * k + 2) (x0 - 2) = true ∧
+     cell (4 * k + 3) (x0 - 2) = true) ∧
+    (cell (4 * k) (x0 - 3) = false ∧
+     cell (4 * k + 1) (x0 - 3) = !(cell (4 * k + 1) (x0 - 1)) ∧
+     cell (4 * k + 2) (x0 - 3) = false ∧
+     cell (4 * k + 3) (x0 - 3) = !(cell (4 * k + 5) (x0 - 1))) ∧
+    (cell (4 * k) (x0 - 4) = true ∧
+     cell (4 * k + 1) (x0 - 4) = true ∧
+     cell (4 * k + 2) (x0 - 4) = cell (4 * k + 5) (x0 - 1) ∧
+     cell (4 * k + 3) (x0 - 4) = true) ∧
+    (cell (4 * k) (x0 - 5) = false ∧
+     cell (4 * k + 1) (x0 - 5) = !(cell (4 * k + 5) (x0 - 1)) ∧
+     cell (4 * k + 2) (x0 - 5) = !(cell (4 * k + 5) (x0 - 1)) ∧
+     cell (4 * k + 3) (x0 - 5) = false) :=
+  ⟨period4_0001_skeleton_col_minus2 K0 x0 hper4_0001 hskel k hk,
+   period4_0001_skeleton_col_minus3 K0 x0 hper4_0001 hskel k hk,
+   period4_0001_skeleton_col_minus4 K0 x0 hper4_0001 hskel k hk,
+   period4_0001_skeleton_col_minus5 K0 x0 hper4_0001 hskel k hk⟩
+
+/-- **Period-4 (`0001`) Layer 6 Time-Shifted Clone & Layer 7 Three-Phase Zero Collapse (`period4_0001_skeleton_col_minus6_clone_and_minus7_zero`):**
+Under `hper4_0001` and `hskel`:
+- **Layer 6 (`x0 - 6`):** `(b_{k+1}, b_{k+1}, true, true)` — an **exact 4-column time-shifted clone** of
+  Column `x0 - 2` shifted by `+1` block (`cell (4 * k + r) (x0 - 6) = cell (4 * (k + 1) + r) (x0 - 2)` for `r ∈ {0, 1, 2, 3}`)!
+- **Layer 7 (`x0 - 7`):** `(false, false, false, !b_{k+2})` — **three unconditional `false` phases** (`0, 1, 2`)! -/
+theorem period4_0001_skeleton_col_minus6_clone_and_minus7_zero
+    (K0 : Nat) (x0 : Int)
+    (hper4_0001 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = false ∧ cell (4 * k + 3) x0 = true)
+    (hskel : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) (x0 - 1) = false ∧ cell (4 * k + 2) (x0 - 1) = false ∧
+      cell (4 * k + 3) (x0 - 1) = true)
+    (k : Nat) (hk : K0 ≤ k) :
+    (cell (4 * k) (x0 - 6) = cell (4 * k + 5) (x0 - 1) ∧
+     cell (4 * k + 1) (x0 - 6) = cell (4 * k + 5) (x0 - 1) ∧
+     cell (4 * k + 2) (x0 - 6) = true ∧
+     cell (4 * k + 3) (x0 - 6) = true) ∧
+    (cell (4 * k) (x0 - 6) = cell (4 * (k + 1)) (x0 - 2) ∧
+     cell (4 * k + 1) (x0 - 6) = cell (4 * (k + 1) + 1) (x0 - 2) ∧
+     cell (4 * k + 2) (x0 - 6) = cell (4 * (k + 1) + 2) (x0 - 2) ∧
+     cell (4 * k + 3) (x0 - 6) = cell (4 * (k + 1) + 3) (x0 - 2)) ∧
+    (cell (4 * k) (x0 - 7) = false ∧
+     cell (4 * k + 1) (x0 - 7) = false ∧
+     cell (4 * k + 2) (x0 - 7) = false ∧
+     cell (4 * k + 3) (x0 - 7) = !(cell (4 * k + 9) (x0 - 1))) := by
+  rcases period4_0001_skeleton_col_minus4 K0 x0 hper4_0001 hskel k hk with ⟨h4_0, h4_1, h4_2, h4_3⟩
+  rcases period4_0001_skeleton_col_minus5 K0 x0 hper4_0001 hskel k hk with ⟨h5_0, h5_1, h5_2, h5_3⟩
+  rcases period4_0001_skeleton_col_minus4 K0 x0 hper4_0001 hskel (k + 1) (by omega) with ⟨h4_4, _, _, _⟩
+  rcases period4_0001_skeleton_col_minus5 K0 x0 hper4_0001 hskel (k + 1) (by omega) with ⟨h5_4, h5_5, _, _⟩
+  rcases period4_0001_skeleton_col_minus2 K0 x0 hper4_0001 hskel (k + 1) (by omega) with ⟨h2_4, h2_5, h2_6, h2_7⟩
+  have h2_4' : cell (4 * (k + 1)) (x0 - 2) = cell (4 * k + 5) (x0 - 1) := by
+    rw [h2_4, show 4 * (k + 1) + 1 = 4 * k + 5 by omega]
+  have h2_5' : cell (4 * (k + 1) + 1) (x0 - 2) = cell (4 * k + 5) (x0 - 1) := by
+    rw [h2_5, show 4 * (k + 1) + 1 = 4 * k + 5 by omega]
+  rw [show 4 * (k + 1) + 5 = 4 * k + 9 by omega,
+      show 4 * (k + 1) + 1 = 4 * k + 5 by omega] at h5_5
+  rw [show 4 * (k + 1) = 4 * k + 4 by omega] at h4_4 h5_4
+  have h6_0 : cell (4 * k) (x0 - 6) = cell (4 * k + 5) (x0 - 1) := by
+    rw [show x0 - 6 = (x0 - 5) - 1 by omega,
+        cell_left_inversion (4 * k) (x0 - 5),
+        show (x0 - 5) + 1 = x0 - 4 by omega, h5_1, h5_0, h4_0]
+    cases (cell (4 * k + 5) (x0 - 1)) <;> rfl
+  have h6_1 : cell (4 * k + 1) (x0 - 6) = cell (4 * k + 5) (x0 - 1) := by
+    rw [show x0 - 6 = (x0 - 5) - 1 by omega,
+        cell_left_inversion (4 * k + 1) (x0 - 5),
+        show (x0 - 5) + 1 = x0 - 4 by omega,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega, h5_2, h5_1, h4_1]
+    cases (cell (4 * k + 5) (x0 - 1)) <;> rfl
+  have h6_2 : cell (4 * k + 2) (x0 - 6) = true := by
+    rw [show x0 - 6 = (x0 - 5) - 1 by omega,
+        cell_left_inversion (4 * k + 2) (x0 - 5),
+        show (x0 - 5) + 1 = x0 - 4 by omega,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega, h5_3, h5_2, h4_2]
+    cases (cell (4 * k + 5) (x0 - 1)) <;> rfl
+  have h6_3 : cell (4 * k + 3) (x0 - 6) = true := by
+    rw [show x0 - 6 = (x0 - 5) - 1 by omega,
+        cell_left_inversion (4 * k + 3) (x0 - 5),
+        show (x0 - 5) + 1 = x0 - 4 by omega,
+        show 4 * k + 3 + 1 = 4 * k + 4 by omega, h5_4, h5_3, h4_3]
+    rfl
+  have h6_4 : cell (4 * k + 4) (x0 - 6) = cell (4 * k + 9) (x0 - 1) := by
+    rw [show x0 - 6 = (x0 - 5) - 1 by omega,
+        cell_left_inversion (4 * k + 4) (x0 - 5),
+        show (x0 - 5) + 1 = x0 - 4 by omega,
+        show 4 * k + 4 + 1 = 4 * k + 5 by omega, h5_5, h5_4, h4_4]
+    cases (cell (4 * k + 9) (x0 - 1)) <;> rfl
+  have h7_0 : cell (4 * k) (x0 - 7) = false := by
+    rw [show x0 - 7 = (x0 - 6) - 1 by omega,
+        cell_left_inversion (4 * k) (x0 - 6),
+        show (x0 - 6) + 1 = x0 - 5 by omega, h6_1, h6_0, h5_0]
+    cases (cell (4 * k + 5) (x0 - 1)) <;> rfl
+  have h7_1 : cell (4 * k + 1) (x0 - 7) = false := by
+    rw [show x0 - 7 = (x0 - 6) - 1 by omega,
+        cell_left_inversion (4 * k + 1) (x0 - 6),
+        show (x0 - 6) + 1 = x0 - 5 by omega,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega, h6_2, h6_1, h5_1]
+    cases (cell (4 * k + 5) (x0 - 1)) <;> rfl
+  have h7_2 : cell (4 * k + 2) (x0 - 7) = false := by
+    rw [show x0 - 7 = (x0 - 6) - 1 by omega,
+        cell_left_of_true (4 * k + 2) (x0 - 6) h6_2,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega, h6_3]
+    rfl
+  have h7_3 : cell (4 * k + 3) (x0 - 7) = !(cell (4 * k + 9) (x0 - 1)) := by
+    rw [show x0 - 7 = (x0 - 6) - 1 by omega,
+        cell_left_of_true (4 * k + 3) (x0 - 6) h6_3,
+        show 4 * k + 3 + 1 = 4 * k + 4 by omega, h6_4]
+  exact ⟨⟨h6_0, h6_1, h6_2, h6_3⟩,
+         ⟨by rw [h6_0, h2_4'], by rw [h6_1, h2_5'], by rw [h6_2, h2_6], by rw [h6_3, h2_7]⟩,
+         ⟨h7_0, h7_1, h7_2, h7_3⟩⟩
+
+/-- **Period-4 (`0001`) Layers 8–10 & Golden-Ratio (`no11_0001`) Quadratic Annihilation (`period4_0001_skeleton_col_minus8_to_minus10_no11`):**
+Under `hper4_0001` and `hskel`:
+- **Layer 8 (`x0 - 8`):** `(b_{k+1}, b_{k+1}, b_{k+2}, true)`
+- **Layer 9 (`x0 - 9`):** `(false, xor b_{k+1} b_{k+2}, !b_{k+2}, !b_{k+2})`
+- **Layer 10 (`x0 - 10`):** Under the Golden-Ratio adjacent-ones exclusion
+  `hno11 : (cell (4 * k + 5) (x0 - 1) && cell (4 * k + 9) (x0 - 1)) = false` (proved in `Rule30PeriodFourSkeleton.no11_0001`),
+  the quadratic gate at `4 * k + 1` self-annihilates completely, yielding the pure 1-tap affine profile
+  `(b_{k+2}, !b_{k+1}, b_{k+2}, true)`. -/
+theorem period4_0001_skeleton_col_minus8_to_minus10_no11
+    (K0 : Nat) (x0 : Int)
+    (hper4_0001 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = false ∧ cell (4 * k + 3) x0 = true)
+    (hskel : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) (x0 - 1) = false ∧ cell (4 * k + 2) (x0 - 1) = false ∧
+      cell (4 * k + 3) (x0 - 1) = true)
+    (k : Nat) (hk : K0 ≤ k)
+    (hno11 : (cell (4 * k + 5) (x0 - 1) && cell (4 * k + 9) (x0 - 1)) = false) :
+    (cell (4 * k) (x0 - 8) = cell (4 * k + 5) (x0 - 1) ∧
+     cell (4 * k + 1) (x0 - 8) = cell (4 * k + 5) (x0 - 1) ∧
+     cell (4 * k + 2) (x0 - 8) = cell (4 * k + 9) (x0 - 1) ∧
+     cell (4 * k + 3) (x0 - 8) = true) ∧
+    (cell (4 * k) (x0 - 9) = false ∧
+     cell (4 * k + 1) (x0 - 9) = xor (cell (4 * k + 5) (x0 - 1)) (cell (4 * k + 9) (x0 - 1)) ∧
+     cell (4 * k + 2) (x0 - 9) = !(cell (4 * k + 9) (x0 - 1)) ∧
+     cell (4 * k + 3) (x0 - 9) = !(cell (4 * k + 9) (x0 - 1))) ∧
+    (cell (4 * k) (x0 - 10) = cell (4 * k + 9) (x0 - 1) ∧
+     cell (4 * k + 1) (x0 - 10) = !(cell (4 * k + 5) (x0 - 1)) ∧
+     cell (4 * k + 2) (x0 - 10) = cell (4 * k + 9) (x0 - 1) ∧
+     cell (4 * k + 3) (x0 - 10) = true) := by
+  rcases period4_0001_skeleton_col_minus6_clone_and_minus7_zero K0 x0 hper4_0001 hskel k hk with
+    ⟨⟨h6_0, h6_1, h6_2, h6_3⟩, _, ⟨h7_0, h7_1, h7_2, h7_3⟩⟩
+  rcases period4_0001_skeleton_col_minus6_clone_and_minus7_zero K0 x0 hper4_0001 hskel (k + 1) (by omega) with
+    ⟨⟨h6_4, h6_5, _, _⟩, _, ⟨h7_4, h7_5, _, _⟩⟩
+  rw [show 4 * (k + 1) + 5 = 4 * k + 9 by omega] at h6_4 h6_5
+  rw [show 4 * (k + 1) + 1 = 4 * k + 5 by omega] at h6_5 h7_5
+  rw [show 4 * (k + 1) = 4 * k + 4 by omega] at h6_4 h7_4
+  have h8_0 : cell (4 * k) (x0 - 8) = cell (4 * k + 5) (x0 - 1) := by
+    rw [show x0 - 8 = (x0 - 7) - 1 by omega,
+        cell_left_inversion (4 * k) (x0 - 7),
+        show (x0 - 7) + 1 = x0 - 6 by omega, h7_1, h7_0, h6_0]
+    cases (cell (4 * k + 5) (x0 - 1)) <;> rfl
+  have h8_1 : cell (4 * k + 1) (x0 - 8) = cell (4 * k + 5) (x0 - 1) := by
+    rw [show x0 - 8 = (x0 - 7) - 1 by omega,
+        cell_left_inversion (4 * k + 1) (x0 - 7),
+        show (x0 - 7) + 1 = x0 - 6 by omega,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega, h7_2, h7_1, h6_1]
+    cases (cell (4 * k + 5) (x0 - 1)) <;> rfl
+  have h8_2 : cell (4 * k + 2) (x0 - 8) = cell (4 * k + 9) (x0 - 1) := by
+    rw [show x0 - 8 = (x0 - 7) - 1 by omega,
+        cell_left_inversion (4 * k + 2) (x0 - 7),
+        show (x0 - 7) + 1 = x0 - 6 by omega,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega, h7_3, h7_2, h6_2]
+    cases (cell (4 * k + 9) (x0 - 1)) <;> rfl
+  have h8_3 : cell (4 * k + 3) (x0 - 8) = true := by
+    rw [show x0 - 8 = (x0 - 7) - 1 by omega,
+        cell_left_inversion (4 * k + 3) (x0 - 7),
+        show (x0 - 7) + 1 = x0 - 6 by omega,
+        show 4 * k + 3 + 1 = 4 * k + 4 by omega, h7_4, h7_3, h6_3]
+    cases (cell (4 * k + 9) (x0 - 1)) <;> rfl
+  have h8_4 : cell (4 * k + 4) (x0 - 8) = cell (4 * k + 9) (x0 - 1) := by
+    rw [show x0 - 8 = (x0 - 7) - 1 by omega,
+        cell_left_inversion (4 * k + 4) (x0 - 7),
+        show (x0 - 7) + 1 = x0 - 6 by omega,
+        show 4 * k + 4 + 1 = 4 * k + 5 by omega, h7_5, h7_4, h6_4]
+    cases (cell (4 * k + 9) (x0 - 1)) <;> rfl
+  have h8_5 : cell (4 * k + 5) (x0 - 8) = cell (4 * k + 9) (x0 - 1) := by
+    rcases period4_0001_skeleton_col_minus6_clone_and_minus7_zero K0 x0 hper4_0001 hskel (k + 1) (by omega) with
+      ⟨_, _, ⟨_, _, h7_6, _⟩⟩
+    rw [show 4 * (k + 1) + 2 = 4 * k + 6 by omega] at h7_6
+    rw [show x0 - 8 = (x0 - 7) - 1 by omega,
+        cell_left_inversion (4 * k + 5) (x0 - 7),
+        show (x0 - 7) + 1 = x0 - 6 by omega,
+        show 4 * k + 5 + 1 = 4 * k + 6 by omega, h7_6, h7_5, h6_5]
+    cases (cell (4 * k + 9) (x0 - 1)) <;> rfl
+  have h9_0 : cell (4 * k) (x0 - 9) = false := by
+    rw [show x0 - 9 = (x0 - 8) - 1 by omega,
+        cell_left_inversion (4 * k) (x0 - 8),
+        show (x0 - 8) + 1 = x0 - 7 by omega, h8_1, h8_0, h7_0]
+    cases (cell (4 * k + 5) (x0 - 1)) <;> rfl
+  have h9_1 : cell (4 * k + 1) (x0 - 9) = xor (cell (4 * k + 5) (x0 - 1)) (cell (4 * k + 9) (x0 - 1)) := by
+    rw [show x0 - 9 = (x0 - 8) - 1 by omega,
+        cell_left_inversion (4 * k + 1) (x0 - 8),
+        show (x0 - 8) + 1 = x0 - 7 by omega,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega, h8_2, h8_1, h7_1]
+    cases (cell (4 * k + 5) (x0 - 1)) <;> cases (cell (4 * k + 9) (x0 - 1)) <;> rfl
+  have h9_2 : cell (4 * k + 2) (x0 - 9) = !(cell (4 * k + 9) (x0 - 1)) := by
+    rw [show x0 - 9 = (x0 - 8) - 1 by omega,
+        cell_left_inversion (4 * k + 2) (x0 - 8),
+        show (x0 - 8) + 1 = x0 - 7 by omega,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega, h8_3, h8_2, h7_2]
+    cases (cell (4 * k + 9) (x0 - 1)) <;> rfl
+  have h9_3 : cell (4 * k + 3) (x0 - 9) = !(cell (4 * k + 9) (x0 - 1)) := by
+    rw [show x0 - 9 = (x0 - 8) - 1 by omega,
+        cell_left_of_true (4 * k + 3) (x0 - 8) h8_3,
+        show 4 * k + 3 + 1 = 4 * k + 4 by omega, h8_4]
+  have h9_4 : cell (4 * k + 4) (x0 - 9) = false := by
+    rw [show x0 - 9 = (x0 - 8) - 1 by omega,
+        cell_left_inversion (4 * k + 4) (x0 - 8),
+        show (x0 - 8) + 1 = x0 - 7 by omega,
+        show 4 * k + 4 + 1 = 4 * k + 5 by omega, h8_5, h8_4, h7_4]
+    cases (cell (4 * k + 9) (x0 - 1)) <;> rfl
+  have h10_0 : cell (4 * k) (x0 - 10) = cell (4 * k + 9) (x0 - 1) := by
+    rw [show x0 - 10 = (x0 - 9) - 1 by omega,
+        cell_left_inversion (4 * k) (x0 - 9),
+        show (x0 - 9) + 1 = x0 - 8 by omega, h9_1, h9_0, h8_0]
+    cases (cell (4 * k + 5) (x0 - 1)) <;> cases (cell (4 * k + 9) (x0 - 1)) <;> rfl
+  have h10_1 : cell (4 * k + 1) (x0 - 10) = !(cell (4 * k + 5) (x0 - 1)) := by
+    rw [show x0 - 10 = (x0 - 9) - 1 by omega,
+        cell_left_inversion (4 * k + 1) (x0 - 9),
+        show (x0 - 9) + 1 = x0 - 8 by omega,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega, h9_2, h9_1, h8_1]
+    revert hno11
+    cases (cell (4 * k + 5) (x0 - 1)) <;> cases (cell (4 * k + 9) (x0 - 1)) <;> decide
+  have h10_2 : cell (4 * k + 2) (x0 - 10) = cell (4 * k + 9) (x0 - 1) := by
+    rw [show x0 - 10 = (x0 - 9) - 1 by omega,
+        cell_left_inversion (4 * k + 2) (x0 - 9),
+        show (x0 - 9) + 1 = x0 - 8 by omega,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega, h9_3, h9_2, h8_2]
+    cases (cell (4 * k + 9) (x0 - 1)) <;> rfl
+  have h10_3 : cell (4 * k + 3) (x0 - 10) = true := by
+    rw [show x0 - 10 = (x0 - 9) - 1 by omega,
+        cell_left_inversion (4 * k + 3) (x0 - 9),
+        show (x0 - 9) + 1 = x0 - 8 by omega,
+        show 4 * k + 3 + 1 = 4 * k + 4 by omega, h9_4, h9_3, h8_3]
+    cases (cell (4 * k + 9) (x0 - 1)) <;> rfl
+  exact ⟨⟨h8_0, h8_1, h8_2, h8_3⟩, ⟨h9_0, h9_1, h9_2, h9_3⟩, ⟨h10_0, h10_1, h10_2, h10_3⟩⟩
+
+/-- **Unconditional Period-4 (`0111`) Universal Cascade at Layers 1–4 (`period4_0111_col_minus1_to_minus4`):**
+For ANY column `x0 : Int` in the weight-3 Period-4 `0111` state, the three `true` phases (`1, 2, 3`)
+on `x0` unconditionally shield `x0 - 1` into `(a_k, false, false, true)` (with `a_k = cell (4 * k) (x0 - 1)`),
+driving a pure 1-bit affine cascade through `x0 - 4`, where **three of the four phases collapse to `false`**:
+- **Layer 1 (`x0 - 1`):** `(a_k, false, false, true)` (with `a_k = !(cell (4 * k) (x0 + 1))`)
+- **Layer 2 (`x0 - 2`):** `(a_k, true, false, !a_{k+1})`
+- **Layer 3 (`x0 - 3`):** `(!a_k, true, !a_{k+1}, !a_{k+1})`
+- **Layer 4 (`x0 - 4`):** `(false, a_{k+1}, false, false)` (3 unconditional `false` phases!). -/
+theorem period4_0111_col_minus1_to_minus4
+    (K0 : Nat) (x0 : Int)
+    (hper4_0111 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = true ∧
+      cell (4 * k + 2) x0 = true ∧ cell (4 * k + 3) x0 = true)
+    (k : Nat) (hk : K0 ≤ k) :
+    (cell (4 * k) (x0 - 1) = !(cell (4 * k) (x0 + 1)) ∧
+     cell (4 * k + 1) (x0 - 1) = false ∧
+     cell (4 * k + 2) (x0 - 1) = false ∧
+     cell (4 * k + 3) (x0 - 1) = true) ∧
+    (cell (4 * k) (x0 - 2) = cell (4 * k) (x0 - 1) ∧
+     cell (4 * k + 1) (x0 - 2) = true ∧
+     cell (4 * k + 2) (x0 - 2) = false ∧
+     cell (4 * k + 3) (x0 - 2) = !(cell (4 * k + 4) (x0 - 1))) ∧
+    (cell (4 * k) (x0 - 3) = !(cell (4 * k) (x0 - 1)) ∧
+     cell (4 * k + 1) (x0 - 3) = true ∧
+     cell (4 * k + 2) (x0 - 3) = !(cell (4 * k + 4) (x0 - 1)) ∧
+     cell (4 * k + 3) (x0 - 3) = !(cell (4 * k + 4) (x0 - 1))) ∧
+    (cell (4 * k) (x0 - 4) = false ∧
+     cell (4 * k + 1) (x0 - 4) = cell (4 * k + 4) (x0 - 1) ∧
+     cell (4 * k + 2) (x0 - 4) = false ∧
+     cell (4 * k + 3) (x0 - 4) = false) := by
+  have hm1 : ∀ j : Nat, K0 ≤ j →
+      cell (4 * j) (x0 - 1) = !(cell (4 * j) (x0 + 1)) ∧
+      cell (4 * j + 1) (x0 - 1) = false ∧
+      cell (4 * j + 2) (x0 - 1) = false ∧
+      cell (4 * j + 3) (x0 - 1) = true := by
+    intro j hj
+    rcases hper4_0111 j hj with ⟨hc0, hc1, hc2, hc3⟩
+    rcases hper4_0111 (j + 1) (by omega) with ⟨hc4, _, _, _⟩
+    rw [show 4 * (j + 1) = 4 * j + 4 by omega] at hc4
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · rw [cell_left_inversion (4 * j) x0, hc1, hc0]
+      cases (cell (4 * j) (x0 + 1)) <;> rfl
+    · rw [cell_left_of_true (4 * j + 1) x0 hc1,
+          show 4 * j + 1 + 1 = 4 * j + 2 by omega, hc2]
+      rfl
+    · rw [cell_left_of_true (4 * j + 2) x0 hc2,
+          show 4 * j + 2 + 1 = 4 * j + 3 by omega, hc3]
+      rfl
+    · rw [cell_left_of_true (4 * j + 3) x0 hc3,
+          show 4 * j + 3 + 1 = 4 * j + 4 by omega, hc4]
+      rfl
+  have hm2 : ∀ j : Nat, K0 ≤ j →
+      cell (4 * j) (x0 - 2) = cell (4 * j) (x0 - 1) ∧
+      cell (4 * j + 1) (x0 - 2) = true ∧
+      cell (4 * j + 2) (x0 - 2) = false ∧
+      cell (4 * j + 3) (x0 - 2) = !(cell (4 * j + 4) (x0 - 1)) := by
+    intro j hj
+    rcases hper4_0111 j hj with ⟨hc0, hc1, hc2, _⟩
+    rcases hm1 j hj with ⟨_, h1_1, h1_2, h1_3⟩
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · rw [show x0 - 2 = (x0 - 1) - 1 by omega,
+          cell_left_inversion (4 * j) (x0 - 1),
+          show (x0 - 1) + 1 = x0 by omega, h1_1, hc0]
+      cases (cell (4 * j) (x0 - 1)) <;> rfl
+    · rw [show x0 - 2 = (x0 - 1) - 1 by omega,
+          cell_left_inversion (4 * j + 1) (x0 - 1),
+          show (x0 - 1) + 1 = x0 by omega,
+          show 4 * j + 1 + 1 = 4 * j + 2 by omega, h1_2, h1_1, hc1]
+      rfl
+    · rw [show x0 - 2 = (x0 - 1) - 1 by omega,
+          cell_left_inversion (4 * j + 2) (x0 - 1),
+          show (x0 - 1) + 1 = x0 by omega,
+          show 4 * j + 2 + 1 = 4 * j + 3 by omega, h1_3, h1_2, hc2]
+      rfl
+    · rw [show x0 - 2 = (x0 - 1) - 1 by omega,
+          cell_left_of_true (4 * j + 3) (x0 - 1) h1_3,
+          show 4 * j + 3 + 1 = 4 * j + 4 by omega]
+  have hm3 : ∀ j : Nat, K0 ≤ j →
+      cell (4 * j) (x0 - 3) = !(cell (4 * j) (x0 - 1)) ∧
+      cell (4 * j + 1) (x0 - 3) = true ∧
+      cell (4 * j + 2) (x0 - 3) = !(cell (4 * j + 4) (x0 - 1)) ∧
+      cell (4 * j + 3) (x0 - 3) = !(cell (4 * j + 4) (x0 - 1)) := by
+    intro j hj
+    rcases hm1 j hj with ⟨_, h1_1, h1_2, h1_3⟩
+    rcases hm2 j hj with ⟨h2_0, h2_1, h2_2, h2_3⟩
+    rcases hm2 (j + 1) (by omega) with ⟨h2_4, _, _, _⟩
+    rw [show 4 * (j + 1) = 4 * j + 4 by omega] at h2_4
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · rw [show x0 - 3 = (x0 - 2) - 1 by omega,
+          cell_left_inversion (4 * j) (x0 - 2),
+          show (x0 - 2) + 1 = x0 - 1 by omega, h2_1, h2_0]
+      cases (cell (4 * j) (x0 - 1)) <;> rfl
+    · rw [show x0 - 3 = (x0 - 2) - 1 by omega,
+          cell_left_of_true (4 * j + 1) (x0 - 2) h2_1,
+          show 4 * j + 1 + 1 = 4 * j + 2 by omega, h2_2]
+      rfl
+    · rw [show x0 - 3 = (x0 - 2) - 1 by omega,
+          cell_left_inversion (4 * j + 2) (x0 - 2),
+          show (x0 - 2) + 1 = x0 - 1 by omega,
+          show 4 * j + 2 + 1 = 4 * j + 3 by omega, h2_3, h2_2, h1_2]
+      cases (cell (4 * j + 4) (x0 - 1)) <;> rfl
+    · rw [show x0 - 3 = (x0 - 2) - 1 by omega,
+          cell_left_inversion (4 * j + 3) (x0 - 2),
+          show (x0 - 2) + 1 = x0 - 1 by omega,
+          show 4 * j + 3 + 1 = 4 * j + 4 by omega, h2_4, h2_3, h1_3]
+      cases (cell (4 * j + 4) (x0 - 1)) <;> rfl
+  rcases hm2 k hk with ⟨h2_0, h2_1, h2_2, h2_3⟩
+  rcases hm3 k hk with ⟨h3_0, h3_1, h3_2, h3_3⟩
+  rcases hm3 (k + 1) (by omega) with ⟨h3_4, _, _, _⟩
+  rw [show 4 * (k + 1) = 4 * k + 4 by omega] at h3_4
+  have h4_0 : cell (4 * k) (x0 - 4) = false := by
+    rw [show x0 - 4 = (x0 - 3) - 1 by omega,
+        cell_left_inversion (4 * k) (x0 - 3),
+        show (x0 - 3) + 1 = x0 - 2 by omega, h3_1, h3_0, h2_0]
+    cases (cell (4 * k) (x0 - 1)) <;> rfl
+  have h4_1 : cell (4 * k + 1) (x0 - 4) = cell (4 * k + 4) (x0 - 1) := by
+    rw [show x0 - 4 = (x0 - 3) - 1 by omega,
+        cell_left_of_true (4 * k + 1) (x0 - 3) h3_1,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega, h3_2]
+    cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+  have h4_2 : cell (4 * k + 2) (x0 - 4) = false := by
+    rw [show x0 - 4 = (x0 - 3) - 1 by omega,
+        cell_left_inversion (4 * k + 2) (x0 - 3),
+        show (x0 - 3) + 1 = x0 - 2 by omega,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega, h3_3, h3_2, h2_2]
+    cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+  have h4_3 : cell (4 * k + 3) (x0 - 4) = false := by
+    rw [show x0 - 4 = (x0 - 3) - 1 by omega,
+        cell_left_inversion (4 * k + 3) (x0 - 3),
+        show (x0 - 3) + 1 = x0 - 2 by omega,
+        show 4 * k + 3 + 1 = 4 * k + 4 by omega, h3_4, h3_3, h2_3]
+    cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+  exact ⟨hm1 k hk, ⟨h2_0, h2_1, h2_2, h2_3⟩, ⟨h3_0, h3_1, h3_2, h3_3⟩, ⟨h4_0, h4_1, h4_2, h4_3⟩⟩
+
 end Rule30EtherDiscrepancy
 
 /-! ### 6.3 Kernel Axiom Audit (`#guard_msgs` / `#print axioms` Verification) -/
@@ -3802,3 +4348,19 @@ end Rule30EtherDiscrepancy
 /-- info: 'Rule30EtherDiscrepancy.period4_0011_skeleton_col_minus8_and_second_dipole' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in
 #print axioms Rule30EtherDiscrepancy.period4_0011_skeleton_col_minus8_and_second_dipole
+
+/-- info: 'Rule30EtherDiscrepancy.period4_0001_skeleton_col_minus2_to_minus5' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.period4_0001_skeleton_col_minus2_to_minus5
+
+/-- info: 'Rule30EtherDiscrepancy.period4_0001_skeleton_col_minus6_clone_and_minus7_zero' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.period4_0001_skeleton_col_minus6_clone_and_minus7_zero
+
+/-- info: 'Rule30EtherDiscrepancy.period4_0001_skeleton_col_minus8_to_minus10_no11' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.period4_0001_skeleton_col_minus8_to_minus10_no11
+
+/-- info: 'Rule30EtherDiscrepancy.period4_0111_col_minus1_to_minus4' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.period4_0111_col_minus1_to_minus4
