@@ -4587,6 +4587,208 @@ theorem period4_16_words_orbit_classification (w0 w1 w2 w3 : Bool) :
      (w0 = true ∧ w1 = false ∧ w2 = false ∧ w3 = false)) := by
   cases w0 <;> cases w1 <;> cases w2 <;> cases w3 <;> decide
 
+/-! ### 6.7 Period-4 (`0001`) Layers 11–12 Unconditional `true` & Dipoles, `0111` Layer 8, and Period-2/3 Orbit Classifications -/
+
+/-- **Period-4 (`0001`) Layers 11 & 12 Under `no11_0001` (`period4_0001_skeleton_col_minus11_and_minus12_no11`):**
+Under `hper4_0001`, the right-coupled skeleton `hskel`, and the Golden-Ratio constraint `no11_0001`
+at blocks `(k + 1, k + 2)` and `(k + 2, k + 3)` (`b_{k+1} && b_{k+2} = false` and `b_{k+2} && b_{k+3} = false`),
+for every block `k ≥ K0`:
+- **Layer 11 (`x0 - 11`):**
+  `(!(xor b_{k+1} b_{k+2}), !b_{k+2}, false, !b_{k+3})`
+  (where `cell (4 * k + 1) (x0 - 11) = xor b_{k+2} (!b_{k+1} || xor b_{k+1} b_{k+2}) = !b_{k+2}` and
+  `cell (4 * k + 2) (x0 - 11) = false` unconditionally)
+- **Layer 12 (`x0 - 12`):**
+  `(xor b_{k+1} b_{k+2}, true, !(xor b_{k+2} b_{k+3}), xor b_{k+2} b_{k+3})`
+  (where `cell (4 * k) (x0 - 12) = xor b_{k+1} b_{k+2}` under `b_{k+1} && b_{k+2} = false`, and
+  `cell (4 * k + 1) (x0 - 12) = true` unconditionally via De Morgan's Law `!b_{k+2} || !b_{k+1} = !(b_{k+1} && b_{k+2}) = true`!). -/
+theorem period4_0001_skeleton_col_minus11_and_minus12_no11 (K0 : Nat) (x0 : Int)
+    (hper4_0001 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = false ∧ cell (4 * k + 3) x0 = true)
+    (hskel : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) (x0 - 1) = false ∧ cell (4 * k + 2) (x0 - 1) = false ∧
+      cell (4 * k + 3) (x0 - 1) = true)
+    (k : Nat) (hk : K0 ≤ k)
+    (hno11_1 : (cell (4 * k + 5) (x0 - 1) && cell (4 * k + 9) (x0 - 1)) = false)
+    (hno11_2 : (cell (4 * k + 9) (x0 - 1) && cell (4 * k + 13) (x0 - 1)) = false) :
+    -- Layer 11 (x0 - 11):
+    cell (4 * k) (x0 - 11) = !(xor (cell (4 * k + 5) (x0 - 1)) (cell (4 * k + 9) (x0 - 1))) ∧
+    cell (4 * k + 1) (x0 - 11) = !(cell (4 * k + 9) (x0 - 1)) ∧
+    cell (4 * k + 2) (x0 - 11) = false ∧
+    cell (4 * k + 3) (x0 - 11) = !(cell (4 * k + 13) (x0 - 1)) ∧
+    -- Layer 12 (x0 - 12):
+    cell (4 * k) (x0 - 12) = xor (cell (4 * k + 5) (x0 - 1)) (cell (4 * k + 9) (x0 - 1)) ∧
+    cell (4 * k + 1) (x0 - 12) = true ∧
+    cell (4 * k + 2) (x0 - 12) = !(xor (cell (4 * k + 9) (x0 - 1)) (cell (4 * k + 13) (x0 - 1))) ∧
+    cell (4 * k + 3) (x0 - 12) = xor (cell (4 * k + 9) (x0 - 1)) (cell (4 * k + 13) (x0 - 1)) := by
+  rcases period4_0001_skeleton_col_minus8_to_minus10_no11 K0 x0 hper4_0001 hskel k hk hno11_1 with
+    ⟨_, ⟨h9_0, h9_1, h9_2, h9_3⟩, ⟨h10_0, h10_1, h10_2, h10_3⟩⟩
+  have hno11_2' : (cell (4 * (k + 1) + 5) (x0 - 1) && cell (4 * (k + 1) + 9) (x0 - 1)) = false := by
+    rw [show 4 * (k + 1) + 5 = 4 * k + 9 by omega,
+        show 4 * (k + 1) + 9 = 4 * k + 13 by omega]
+    exact hno11_2
+  rcases period4_0001_skeleton_col_minus8_to_minus10_no11 K0 x0 hper4_0001 hskel (k + 1) (by omega) hno11_2' with
+    ⟨_, ⟨h9_4, _, _, _⟩, ⟨h10_4, h10_5, _, _⟩⟩
+  rw [show 4 * (k + 1) = 4 * k + 4 by omega] at h9_4
+  rw [show 4 * (k + 1) + 9 = 4 * k + 13 by omega,
+      show 4 * (k + 1) = 4 * k + 4 by omega] at h10_4
+  rw [show 4 * (k + 1) + 5 = 4 * k + 9 by omega,
+      show 4 * (k + 1) + 1 = 4 * k + 5 by omega] at h10_5
+  have h11_0 : cell (4 * k) (x0 - 11) = !(xor (cell (4 * k + 5) (x0 - 1)) (cell (4 * k + 9) (x0 - 1))) := by
+    have hinv := cell_left_inversion (4 * k) (x0 - 10)
+    rw [show x0 - 10 - 1 = x0 - 11 by omega, show x0 - 10 + 1 = x0 - 9 by omega] at hinv
+    rw [hinv, h10_1, h10_0, h9_0]
+    cases (cell (4 * k + 5) (x0 - 1)) <;> cases (cell (4 * k + 9) (x0 - 1)) <;> rfl
+  have h11_1 : cell (4 * k + 1) (x0 - 11) = !(cell (4 * k + 9) (x0 - 1)) := by
+    have hinv := cell_left_inversion (4 * k + 1) (x0 - 10)
+    rw [show x0 - 10 - 1 = x0 - 11 by omega, show x0 - 10 + 1 = x0 - 9 by omega,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega] at hinv
+    rw [hinv, h10_2, h10_1, h9_1]
+    revert hno11_1
+    cases (cell (4 * k + 5) (x0 - 1)) <;> cases (cell (4 * k + 9) (x0 - 1)) <;> decide
+  have h11_2 : cell (4 * k + 2) (x0 - 11) = false := by
+    have hinv := cell_left_inversion (4 * k + 2) (x0 - 10)
+    rw [show x0 - 10 - 1 = x0 - 11 by omega, show x0 - 10 + 1 = x0 - 9 by omega,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega] at hinv
+    rw [hinv, h10_3, h10_2, h9_2]
+    cases (cell (4 * k + 9) (x0 - 1)) <;> rfl
+  have h11_3 : cell (4 * k + 3) (x0 - 11) = !(cell (4 * k + 13) (x0 - 1)) := by
+    have hinv := cell_left_inversion (4 * k + 3) (x0 - 10)
+    rw [show x0 - 10 - 1 = x0 - 11 by omega, show x0 - 10 + 1 = x0 - 9 by omega,
+        show 4 * k + 3 + 1 = 4 * k + 4 by omega] at hinv
+    rw [hinv, h10_4, h10_3, h9_3]
+    cases (cell (4 * k + 13) (x0 - 1)) <;> rfl
+  have h11_4 : cell (4 * k + 4) (x0 - 11) = !(xor (cell (4 * k + 9) (x0 - 1)) (cell (4 * k + 13) (x0 - 1))) := by
+    have hinv := cell_left_inversion (4 * k + 4) (x0 - 10)
+    rw [show x0 - 10 - 1 = x0 - 11 by omega, show x0 - 10 + 1 = x0 - 9 by omega,
+        show 4 * k + 4 + 1 = 4 * k + 5 by omega] at hinv
+    rw [hinv, h10_5, h10_4, h9_4]
+    cases (cell (4 * k + 9) (x0 - 1)) <;> cases (cell (4 * k + 13) (x0 - 1)) <;> rfl
+  have h12_0 : cell (4 * k) (x0 - 12) = xor (cell (4 * k + 5) (x0 - 1)) (cell (4 * k + 9) (x0 - 1)) := by
+    have hinv := cell_left_inversion (4 * k) (x0 - 11)
+    rw [show x0 - 11 - 1 = x0 - 12 by omega, show x0 - 11 + 1 = x0 - 10 by omega] at hinv
+    rw [hinv, h11_1, h11_0, h10_0]
+    revert hno11_1
+    cases (cell (4 * k + 5) (x0 - 1)) <;> cases (cell (4 * k + 9) (x0 - 1)) <;> decide
+  have h12_1 : cell (4 * k + 1) (x0 - 12) = true := by
+    have hinv := cell_left_inversion (4 * k + 1) (x0 - 11)
+    rw [show x0 - 11 - 1 = x0 - 12 by omega, show x0 - 11 + 1 = x0 - 10 by omega,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega] at hinv
+    rw [hinv, h11_2, h11_1, h10_1]
+    revert hno11_1
+    cases (cell (4 * k + 5) (x0 - 1)) <;> cases (cell (4 * k + 9) (x0 - 1)) <;> decide
+  have h12_2 : cell (4 * k + 2) (x0 - 12) = !(xor (cell (4 * k + 9) (x0 - 1)) (cell (4 * k + 13) (x0 - 1))) := by
+    have hinv := cell_left_inversion (4 * k + 2) (x0 - 11)
+    rw [show x0 - 11 - 1 = x0 - 12 by omega, show x0 - 11 + 1 = x0 - 10 by omega,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega] at hinv
+    rw [hinv, h11_3, h11_2, h10_2]
+    cases (cell (4 * k + 9) (x0 - 1)) <;> cases (cell (4 * k + 13) (x0 - 1)) <;> rfl
+  have h12_3 : cell (4 * k + 3) (x0 - 12) = xor (cell (4 * k + 9) (x0 - 1)) (cell (4 * k + 13) (x0 - 1)) := by
+    have hinv := cell_left_inversion (4 * k + 3) (x0 - 11)
+    rw [show x0 - 11 - 1 = x0 - 12 by omega, show x0 - 11 + 1 = x0 - 10 by omega,
+        show 4 * k + 3 + 1 = 4 * k + 4 by omega] at hinv
+    rw [hinv, h11_4, h11_3, h10_3]
+    cases (cell (4 * k + 9) (x0 - 1)) <;> cases (cell (4 * k + 13) (x0 - 1)) <;> rfl
+  exact ⟨h11_0, h11_1, h11_2, h11_3, h12_0, h12_1, h12_2, h12_3⟩
+
+/-- **Period-4 (`0001`) Layer 12 Same-Column Vertical & Cross-Column Horizontal Dipoles (`period4_0001_col_minus12_vertical_dipole`):**
+Under `hper4_0001`, `hskel`, and `no11_0001`, every block `k ≥ K0` exhibits:
+1. A same-column vertical dipole on `x0 - 12`: `cell (4 * k + 2) (x0 - 12) = !(cell (4 * k + 3) (x0 - 12))`
+2. A same-time horizontal dipole at `t = 4 * k` between `x0 - 12` and `x0 - 11`:
+   `cell (4 * k) (x0 - 12) = !(cell (4 * k) (x0 - 11))`. -/
+theorem period4_0001_col_minus12_vertical_dipole (K0 : Nat) (x0 : Int)
+    (hper4_0001 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = false ∧
+      cell (4 * k + 2) x0 = false ∧ cell (4 * k + 3) x0 = true)
+    (hskel : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) (x0 - 1) = false ∧ cell (4 * k + 2) (x0 - 1) = false ∧
+      cell (4 * k + 3) (x0 - 1) = true)
+    (k : Nat) (hk : K0 ≤ k)
+    (hno11_1 : (cell (4 * k + 5) (x0 - 1) && cell (4 * k + 9) (x0 - 1)) = false)
+    (hno11_2 : (cell (4 * k + 9) (x0 - 1) && cell (4 * k + 13) (x0 - 1)) = false) :
+    cell (4 * k + 2) (x0 - 12) = !(cell (4 * k + 3) (x0 - 12)) ∧
+    cell (4 * k) (x0 - 12) = !(cell (4 * k) (x0 - 11)) := by
+  rcases period4_0001_skeleton_col_minus11_and_minus12_no11 K0 x0 hper4_0001 hskel k hk hno11_1 hno11_2 with
+    ⟨h11_0, _, _, _, h12_0, _, h12_2, h12_3⟩
+  refine ⟨by rw [h12_2, h12_3], ?_⟩
+  rw [h12_0, h11_0]
+  cases (cell (4 * k + 5) (x0 - 1)) <;> cases (cell (4 * k + 9) (x0 - 1)) <;> rfl
+
+/-- **Unconditional Period-4 (`0111`) Layer 8 & Cross-Column Sync (`period4_0111_col_minus8_and_sync`):**
+Under `hper4_0111` (with ZERO extra skeleton assumptions), for every block `k ≥ K0`:
+- **Layer 8 (`x0 - 8`):**
+  `(a_{k+1} && a_k, xor a_{k+2} a_{k+1}, a_{k+1} && !a_{k+2}, a_{k+2})`
+- **Cross-Column Synchronization:**
+  `cell (4 * k + 3) (x0 - 8) = cell (4 * k + 3) (x0 - 6)` (both equal `a_{k+2} = cell (4 * k + 8) (x0 - 1)`). -/
+theorem period4_0111_col_minus8_and_sync (K0 : Nat) (x0 : Int)
+    (hper4_0111 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) x0 = false ∧ cell (4 * k + 1) x0 = true ∧
+      cell (4 * k + 2) x0 = true ∧ cell (4 * k + 3) x0 = true)
+    (k : Nat) (hk : K0 ≤ k) :
+    cell (4 * k) (x0 - 8) = (cell (4 * k + 4) (x0 - 1) && cell (4 * k) (x0 - 1)) ∧
+    cell (4 * k + 1) (x0 - 8) = xor (cell (4 * k + 8) (x0 - 1)) (cell (4 * k + 4) (x0 - 1)) ∧
+    cell (4 * k + 2) (x0 - 8) = (cell (4 * k + 4) (x0 - 1) && !(cell (4 * k + 8) (x0 - 1))) ∧
+    cell (4 * k + 3) (x0 - 8) = cell (4 * k + 8) (x0 - 1) ∧
+    cell (4 * k + 3) (x0 - 8) = cell (4 * k + 3) (x0 - 6) := by
+  rcases period4_0111_col_minus5_to_minus7 K0 x0 hper4_0111 k hk with
+    ⟨_, ⟨h6_0, h6_1, h6_2, h6_3⟩, ⟨h7_0, h7_1, h7_2, h7_3⟩⟩
+  rcases period4_0111_col_minus5_to_minus7 K0 x0 hper4_0111 (k + 1) (by omega) with
+    ⟨_, _, ⟨h7_4, _, _, _⟩⟩
+  rw [show 4 * (k + 1) + 4 = 4 * k + 8 by omega,
+      show 4 * (k + 1) = 4 * k + 4 by omega] at h7_4
+  have h8_0 : cell (4 * k) (x0 - 8) = (cell (4 * k + 4) (x0 - 1) && cell (4 * k) (x0 - 1)) := by
+    have hinv := cell_left_inversion (4 * k) (x0 - 7)
+    rw [show x0 - 7 - 1 = x0 - 8 by omega, show x0 - 7 + 1 = x0 - 6 by omega] at hinv
+    rw [hinv, h7_1, h7_0, h6_0]
+    cases (cell (4 * k) (x0 - 1)) <;> cases (cell (4 * k + 4) (x0 - 1)) <;> rfl
+  have h8_1 : cell (4 * k + 1) (x0 - 8) = xor (cell (4 * k + 8) (x0 - 1)) (cell (4 * k + 4) (x0 - 1)) := by
+    have hinv := cell_left_inversion (4 * k + 1) (x0 - 7)
+    rw [show x0 - 7 - 1 = x0 - 8 by omega, show x0 - 7 + 1 = x0 - 6 by omega,
+        show 4 * k + 1 + 1 = 4 * k + 2 by omega] at hinv
+    rw [hinv, h7_2, h7_1, h6_1]
+    cases (cell (4 * k + 4) (x0 - 1)) <;> cases (cell (4 * k + 8) (x0 - 1)) <;> rfl
+  have h8_2 : cell (4 * k + 2) (x0 - 8) = (cell (4 * k + 4) (x0 - 1) && !(cell (4 * k + 8) (x0 - 1))) := by
+    have hinv := cell_left_inversion (4 * k + 2) (x0 - 7)
+    rw [show x0 - 7 - 1 = x0 - 8 by omega, show x0 - 7 + 1 = x0 - 6 by omega,
+        show 4 * k + 2 + 1 = 4 * k + 3 by omega] at hinv
+    rw [hinv, h7_3, h7_2, h6_2]
+    cases (cell (4 * k + 4) (x0 - 1)) <;> cases (cell (4 * k + 8) (x0 - 1)) <;> rfl
+  have h8_3 : cell (4 * k + 3) (x0 - 8) = cell (4 * k + 8) (x0 - 1) := by
+    have hinv := cell_left_inversion (4 * k + 3) (x0 - 7)
+    rw [show x0 - 7 - 1 = x0 - 8 by omega, show x0 - 7 + 1 = x0 - 6 by omega,
+        show 4 * k + 3 + 1 = 4 * k + 4 by omega] at hinv
+    rw [hinv, h7_4, h7_3, h6_3]
+    cases (cell (4 * k + 4) (x0 - 1)) <;> cases (cell (4 * k + 8) (x0 - 1)) <;> rfl
+  exact ⟨h8_0, h8_1, h8_2, h8_3, by rw [h8_3, h6_3]⟩
+
+/-- **Exhaustive 4-State Period-2 Cyclic Orbit Classification (`period2_4_words_orbit_classification`):**
+Every 2-bit temporal period-2 word `(w0, w1 : Bool)` belongs to one of the 3 canonical cyclic-shift orbits:
+1. Period-1 `00` (`(false, false)`)
+2. Period-1 `11` (`(true, true)`)
+3. Minimal Period-2 `01` / `10` (`(false, true)` or `(true, false)`). -/
+theorem period2_4_words_orbit_classification (w0 w1 : Bool) :
+    (w0 = false ∧ w1 = false) ∨
+    (w0 = true ∧ w1 = true) ∨
+    ((w0 = false ∧ w1 = true) ∨ (w0 = true ∧ w1 = false)) := by
+  cases w0 <;> cases w1 <;> decide
+
+/-- **Exhaustive 8-State Period-3 Cyclic Orbit Classification (`period3_8_words_orbit_classification`):**
+Every 3-bit temporal period-3 word `(w0, w1, w2 : Bool)` belongs to one of the 4 canonical cyclic-shift orbits:
+1. Period-1 `000` (`(false, false, false)`)
+2. Period-1 `111` (`(true, true, true)`)
+3. Weight-2 `011` orbit (`011`, `110`, `101`)
+4. Weight-1 `001` orbit (`001`, `010`, `100`). -/
+theorem period3_8_words_orbit_classification (w0 w1 w2 : Bool) :
+    (w0 = false ∧ w1 = false ∧ w2 = false) ∨
+    (w0 = true ∧ w1 = true ∧ w2 = true) ∨
+    ((w0 = false ∧ w1 = true ∧ w2 = true) ∨
+     (w0 = true ∧ w1 = true ∧ w2 = false) ∨
+     (w0 = true ∧ w1 = false ∧ w2 = true)) ∨
+    ((w0 = false ∧ w1 = false ∧ w2 = true) ∨
+     (w0 = false ∧ w1 = true ∧ w2 = false) ∨
+     (w0 = true ∧ w1 = false ∧ w2 = false)) := by
+  cases w0 <;> cases w1 <;> cases w2 <;> decide
+
 end Rule30EtherDiscrepancy
 
 /-! ### 6.3 Kernel Axiom Audit (`#guard_msgs` / `#print axioms` Verification) -/
@@ -4682,3 +4884,23 @@ end Rule30EtherDiscrepancy
 /-- info: 'Rule30EtherDiscrepancy.period4_16_words_orbit_classification' does not depend on any axioms -/
 #guard_msgs in
 #print axioms Rule30EtherDiscrepancy.period4_16_words_orbit_classification
+
+/-- info: 'Rule30EtherDiscrepancy.period4_0001_skeleton_col_minus11_and_minus12_no11' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.period4_0001_skeleton_col_minus11_and_minus12_no11
+
+/-- info: 'Rule30EtherDiscrepancy.period4_0001_col_minus12_vertical_dipole' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.period4_0001_col_minus12_vertical_dipole
+
+/-- info: 'Rule30EtherDiscrepancy.period4_0111_col_minus8_and_sync' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.period4_0111_col_minus8_and_sync
+
+/-- info: 'Rule30EtherDiscrepancy.period2_4_words_orbit_classification' does not depend on any axioms -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.period2_4_words_orbit_classification
+
+/-- info: 'Rule30EtherDiscrepancy.period3_8_words_orbit_classification' does not depend on any axioms -/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.period3_8_words_orbit_classification
