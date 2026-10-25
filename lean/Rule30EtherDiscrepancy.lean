@@ -5336,6 +5336,79 @@ theorem center_001_unconditional_skeleton_and_morse_hedlund (K_init : Nat)
   have hmh := (aperiodic_window_morse_hedlund_complexity (fun k => cell (3 * k + 1) (-1)) haper).1
   exact ⟨K0, hK0, hdip, haper, hmh⟩
 
+/-- **Unconditional Discharge of `hB`, Dual Dipoles, and Morse–Hedlund Complexity for Center Column
+`0011` via `Rule30PeriodFourSkeleton` (`center_0011_unconditional_skeleton_and_morse_hedlund`):**
+When the center column `x = 0` is `0011`-periodic from `K_init` onward
+(`∀ k ≥ K_init, cell (4*k) 0 = false ∧ cell (4*k+1) 0 = false ∧ cell (4*k+2) 0 = true ∧ cell (4*k+3) 0 = true`),
+by the kernel-verified width-4 strip rank certificate `Rule30PeriodFourSkeleton.K0011`
+(`skeleton_0011_explicit`), there exists `K0 ≥ K_init` such that **without any skeleton assumption**:
+1. For all `k ≥ K0`, `cell (4 * k + 1) (-1) = false`, `cell (4 * k + 2) (-1) = false`,
+   `cell (4 * k + 3) (-1) = true`, and both diagonal aperiodic dipoles
+   `cell (4 * k + 3) (-5) = !(cell (4 * k + 4) (-4))` and
+   `cell (4 * k + 2) (-7) = !(cell (4 * k + 1) (-8))` hold unconditionally;
+2. The phase-0 window sequence `fun k => cell (4 * k) (-1)` has no eventual period `M > 0`;
+3. For every block length `n : Nat`, `n + 1 ≤ (Rule30Equivalents.ShiftOrbit.factors (fun k => cell (4 * k) (-1)) n).ncard`. -/
+theorem center_0011_unconditional_skeleton_and_morse_hedlund (K_init : Nat)
+    (hper4_0011 : ∀ k : Nat, K_init ≤ k →
+      cell (4 * k) 0 = false ∧ cell (4 * k + 1) 0 = false ∧
+      cell (4 * k + 2) 0 = true ∧ cell (4 * k + 3) 0 = true) :
+    ∃ K0 : Nat, K_init ≤ K0 ∧
+      (∀ k : Nat, K0 ≤ k →
+        cell (4 * k + 1) (-1) = false ∧ cell (4 * k + 2) (-1) = false ∧
+        cell (4 * k + 3) (-1) = true ∧
+        cell (4 * k + 3) (-5) = !(cell (4 * k + 4) (-4)) ∧
+        cell (4 * k + 2) (-7) = !(cell (4 * k + 1) (-8))) ∧
+      (¬ ∃ (K1 M : Nat), M > 0 ∧ ∀ k : Nat, K1 ≤ k →
+        cell (4 * (k + M)) (-1) = cell (4 * k) (-1)) ∧
+      (∀ n : Nat, n + 1 ≤
+        (Rule30Equivalents.ShiftOrbit.factors (fun k => cell (4 * k) (-1)) n).ncard) := by
+  have hmod : ∀ t : Nat, 4 * K_init ≤ t → cell t 0 = decide (2 ≤ (t - 4 * K_init) % 4) := by
+    intro t ht
+    have hk := hper4_0011 (t / 4) (by omega)
+    have hrem : (t - 4 * K_init) % 4 = 0 ∨ (t - 4 * K_init) % 4 = 1 ∨
+        (t - 4 * K_init) % 4 = 2 ∨ (t - 4 * K_init) % 4 = 3 := by omega
+    rcases hrem with h0 | h1 | h2 | h3
+    · have ht0 : t = 4 * (t / 4) := by omega
+      rw [h0, ht0, hk.1]; decide
+    · have ht1 : t = 4 * (t / 4) + 1 := by omega
+      rw [h1, ht1, hk.2.1]; decide
+    · have ht2 : t = 4 * (t / 4) + 2 := by omega
+      rw [h2, ht2, hk.2.2.1]; decide
+    · have ht3 : t = 4 * (t / 4) + 3 := by omega
+      rw [h3, ht3, hk.2.2.2]; decide
+  obtain ⟨T1, hT1, hskel_raw⟩ :=
+    Ruliology.CellularAutomata.Rule30PeriodFourSkeleton.skeleton_0011_explicit (4 * K_init) hmod
+  let K0 := T1 + K_init
+  have hK0 : K_init ≤ K0 := by omega
+  have hper_K0 : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k) 0 = false ∧ cell (4 * k + 1) 0 = false ∧
+      cell (4 * k + 2) 0 = true ∧ cell (4 * k + 3) 0 = true :=
+    fun k hk => hper4_0011 k (by omega)
+  have hB : ∀ k : Nat, K0 ≤ k → cell (4 * k + 1) (-1) = false := by
+    intro k hk
+    exact ((hskel_raw (4 * k + 1) (by omega)).2.1 (by omega)).2
+  have hdip : ∀ k : Nat, K0 ≤ k →
+      cell (4 * k + 1) (-1) = false ∧ cell (4 * k + 2) (-1) = false ∧
+      cell (4 * k + 3) (-1) = true ∧
+      cell (4 * k + 3) (-5) = !(cell (4 * k + 4) (-4)) ∧
+      cell (4 * k + 2) (-7) = !(cell (4 * k + 1) (-8)) := by
+    intro k hk
+    have hm1 := period4_col_minus1_phases K0 0 hper_K0 k hk
+    have hd1 := period4_aperiodic_dipole K0 0 hper_K0 k hk
+    have hd2 := (period4_0011_skeleton_col_minus8_and_second_dipole K0 0 hper_K0 hB k hk).2
+    exact ⟨hB k hk, hm1.2.2.1, hm1.2.2.2, hd1, hd2⟩
+  have haper : ¬ ∃ (K1 M : Nat), M > 0 ∧ ∀ k : Nat, K1 ≤ k →
+      cell (4 * (k + M)) (-1) = cell (4 * k) (-1) := by
+    rintro ⟨K1, M, hM, hper_w⟩
+    have ha : ∀ k : Nat, K0 + K1 ≤ k → cell (4 * (k + M)) (-1) = cell (4 * k) (-1) :=
+      fun k hk => hper_w k (by omega)
+    have hb : ∀ k : Nat, K0 + K1 ≤ k → cell (4 * (k + M) + 1) (-1) = cell (4 * k + 1) (-1) := by
+      intro k hk
+      rw [hB (k + M) (by omega), hB k (by omega)]
+    exact no_periodic_universal_period4_window K0 (K0 + K1) M 0 hM hper_K0 ha hb
+  have hmh := (aperiodic_window_morse_hedlund_complexity (fun k => cell (4 * k) (-1)) haper).1
+  exact ⟨K0, hK0, hdip, haper, hmh⟩
+
 end Rule30EtherDiscrepancy
 
 /-! ### 6.3 Kernel Axiom Audit (`#guard_msgs` / `#print axioms` Verification) -/
@@ -5519,3 +5592,11 @@ info: 'Rule30EtherDiscrepancy.center_001_unconditional_skeleton_and_morse_hedlun
 -/
 #guard_msgs in
 #print axioms Rule30EtherDiscrepancy.center_001_unconditional_skeleton_and_morse_hedlund
+
+/--
+info: 'Rule30EtherDiscrepancy.center_0011_unconditional_skeleton_and_morse_hedlund' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Rule30EtherDiscrepancy.center_0011_unconditional_skeleton_and_morse_hedlund
