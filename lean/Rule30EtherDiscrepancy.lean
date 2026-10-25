@@ -663,6 +663,18 @@ theorem chiral_absorption_to_col_neg2 (T0 k : Nat)
   rw [hs, hEn1, hE0, hL6, hL7]
   cases (d (4 * k + 3) (-1)) <;> cases (d (4 * k + 4) 4) <;> cases (d (4 * k + 5) 4) <;> rfl
 
+/-- **Layer 8 Phase 0 (`col_neg2_phase_mod0`):**
+At the torus seam `x = -2 = 5 - 7`, phase `4 * k` satisfies
+`d (4 * k) (-2) = xor (d (4 * k + 1) (-1)) (!(d (4 * k) (-1)) && d (4 * k) 0)`. -/
+theorem col_neg2_phase_mod0 (k : Nat) :
+    d (4 * k) (-2) = xor (d (4 * k + 1) (-1)) (!(d (4 * k) (-1)) && d (4 * k) 0) := by
+  have hs := d_sideways (4 * k) (-1)
+  rw [show (-1 : Int) - 1 = -2 by decide, show (-1 : Int) + 1 = 0 by decide] at hs
+  have hEn1 := (E_col_neg1_phases k).1
+  have hE0 := (E_col0_phases k).1
+  rw [hs, hEn1, hE0]
+  cases (d (4 * k + 1) (-1)) <;> cases (d (4 * k) (-1)) <;> cases (d (4 * k) 0) <;> rfl
+
 /-- **Layer 8 Cubic 1/8 Gate (`col_neg2_cubic_gate_mod1`):**
 At the torus seam `x = -2 = 5 - 7` (one full 7-column period left of Column 5), phase `4 * k + 1`
 evaluates to the exact 1/8 cubic conjunction `(!a_{k+1} && b_{k+1} && !b_k)` (complementary to
@@ -697,6 +709,19 @@ theorem col_neg2_chiral_flip_mod2 (T0 k : Nat)
   rw [habs, hL7_3, hL6_next, hL7_2]
   cases (d (4 * k + 8) 4) <;> cases (d (4 * k + 4) 4) <;> cases (d (4 * k + 5) 4) <;> rfl
 
+/-- **Layer 8 Phase 3 (`col_neg2_phase_mod3`):**
+At the torus seam `x = -2 = 5 - 7`, phase `4 * k + 3` satisfies
+`d (4 * k + 3) (-2) = xor (d (4 * k + 4) (-1)) (!(d (4 * k + 3) (-1)) && d (4 * k + 3) 0)`. -/
+theorem col_neg2_phase_mod3 (k : Nat) :
+    d (4 * k + 3) (-2) = xor (d (4 * k + 4) (-1)) (!(d (4 * k + 3) (-1)) && d (4 * k + 3) 0) := by
+  have hs := d_sideways (4 * k + 3) (-1)
+  rw [show (-1 : Int) - 1 = -2 by decide, show (-1 : Int) + 1 = 0 by decide,
+      show (4 * k + 3) + 1 = 4 * k + 4 by omega] at hs
+  have hEn1 := (E_col_neg1_phases k).2.2.2
+  have hE0 := (E_col0_phases k).2.2.2
+  rw [hs, hEn1, hE0]
+  cases (d (4 * k + 4) (-1)) <;> cases (d (4 * k + 3) (-1)) <;> cases (d (4 * k + 3) 0) <;> rfl
+
 /-- **Combined Torus Seam Theorem at Layer 8 (`layer8_col_neg2_seam`):**
 Packages the cubic 1/8 gate at `4 * k + 1` and the chiral flip echo at `4 * k + 2` on `x = -2 = 5 - 7`. -/
 theorem layer8_col_neg2_seam (T0 k : Nat)
@@ -704,6 +729,49 @@ theorem layer8_col_neg2_seam (T0 k : Nat)
     d (4 * k + 1) (-2) = (!(d (4 * k + 4) 4) && d (4 * k + 5) 4 && !(d (4 * k + 1) 4)) ∧
     d (4 * k + 2) (-2) = xor (d (4 * k + 8) 4) (d (4 * k + 4) 4 && !(d (4 * k + 5) 4)) :=
   ⟨col_neg2_cubic_gate_mod1 T0 k hcol5 hk, col_neg2_chiral_flip_mod2 T0 k hcol5 hk⟩
+
+/-- **4-Phase Chiral Echo Zero Theorem at Layer 8 (`col_neg2_chiral_echo_zero`):**
+If three consecutive blocks `k, k + 1, k + 2` on Column 4 take either the constant
+Left-Handed Chair state `(c, !c) = (true, false)` or the constant Right-Handed Chair state
+`(c, !c) = (false, true)`, then all 4 phases of the discrepancy field at Layer 8 (`x = -2 = 5 - 7`)
+vanish identically (`d (4 * k + r) (-2) = false` for `r = 0, 1, 2, 3`), creating an exact
+Period-7 Column-5 torus echo! -/
+theorem col_neg2_chiral_echo_zero (T0 k : Nat) (c : Bool)
+    (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false) (hk : T0 ≤ 4 * k)
+    (ha0 : d (4 * k) 4 = c) (hb0 : d (4 * k + 1) 4 = !c)
+    (ha1 : d (4 * k + 4) 4 = c) (hb1 : d (4 * k + 5) 4 = !c)
+    (ha2 : d (4 * k + 8) 4 = c) (hb2 : d (4 * k + 9) 4 = !c) :
+    d (4 * k) (-2) = false ∧
+    d (4 * k + 1) (-2) = false ∧
+    d (4 * k + 2) (-2) = false ∧
+    d (4 * k + 3) (-2) = false := by
+  have hL6 := layer6_col0_flux T0 k hcol5 hk
+  have hL6_next := layer6_col0_flux T0 (k + 1) hcol5 (by omega)
+  have hL7 := layer7_col_neg1_flux T0 k hcol5 hk
+  have hL7_next := layer7_col_neg1_flux T0 (k + 1) hcol5 (by omega)
+  have hL6_next0 := hL6_next.1
+  have hL7_next0 := hL7_next.1
+  rw [show 4 * (k + 1) + 4 = 4 * k + 8 by omega,
+      show 4 * (k + 1) + 1 = 4 * k + 5 by omega,
+      show 4 * (k + 1) = 4 * k + 4 by omega] at hL6_next0
+  rw [show 4 * (k + 1) + 5 = 4 * k + 9 by omega,
+      show 4 * (k + 1) + 4 = 4 * k + 8 by omega,
+      show 4 * (k + 1) + 1 = 4 * k + 5 by omega,
+      show 4 * (k + 1) = 4 * k + 4 by omega] at hL7_next0
+  have p0 : d (4 * k) (-2) = false := by
+    rw [col_neg2_phase_mod0 k, hL7.2.1, hL7.1, hL6.1, ha0, hb0, ha1, hb1]
+    cases c <;> rfl
+  have p1 : d (4 * k + 1) (-2) = false := by
+    rw [col_neg2_cubic_gate_mod1 T0 k hcol5 hk, hb0, ha1, hb1]
+    cases c <;> rfl
+  have p2 : d (4 * k + 2) (-2) = false := by
+    rw [col_neg2_chiral_flip_mod2 T0 k hcol5 hk, ha1, hb1, ha2]
+    cases c <;> rfl
+  have p3 : d (4 * k + 3) (-2) = false := by
+    rw [col_neg2_phase_mod3 k, hL7_next0, hL7.2.2.2, hL6_next0, hL6.2.2.2,
+        ha1, hb1, ha2, hb2]
+    cases c <;> rfl
+  exact ⟨p0, p1, p2, p3⟩
 
 /-- **Exact Vacuum Identity Outside the Left Light Cone (`d_eq_E_outside_cone`):**
 For all `x < -t`, the single-cell evolution is in the vacuum (`cell t x = false`), so the
@@ -771,6 +839,119 @@ theorem part_B_reduces_to_part_A_of_col4_zero (T0 K0 : Nat)
     intro t ht
     exact hcol5 t (by omega)
   exact part_A_no_two_ether_columns T1 4 (fun t ht => ⟨hcol4 t ht, hcol5' t ht⟩)
+
+/-- Sideways Rule 30 inversion for a `(0, 1)` column pair: if `cell t x = false`,
+`cell (t + 1) x = false`, and `cell t (x + 1) = true`, then `cell t (x - 1) = true`. -/
+theorem cell_step_left_zero_one (t : Nat) (x : Int)
+    (hc0 : cell t x = false) (hc0p : cell (t + 1) x = false) (hc1 : cell t (x + 1) = true) :
+    cell t (x - 1) = true := by
+  have hcell : cell (t + 1) x = rule (cell t (x - 1)) (cell t x) (cell t (x + 1)) := rfl
+  rw [hc0p, hc0, hc1] at hcell
+  cases h : cell t (x - 1) <;> rw [h] at hcell <;> revert hcell <;> decide
+
+/-- Sideways Rule 30 inversion for a `(1, 0)` column pair: if `cell t x = true`,
+`cell (t + 1) x = true`, and `cell t (x + 1) = false`, then `cell t (x - 1) = false`. -/
+theorem cell_step_left_one_zero (t : Nat) (x : Int)
+    (hc0 : cell t x = true) (hc0p : cell (t + 1) x = true) (hc1 : cell t (x + 1) = false) :
+    cell t (x - 1) = false := by
+  have hcell : cell (t + 1) x = rule (cell t (x - 1)) (cell t x) (cell t (x + 1)) := rfl
+  rw [hc0p, hc0, hc1] at hcell
+  cases h : cell t (x - 1) <;> rw [h] at hcell <;> revert hcell <;> decide
+
+/-- By induction on `m`, a temporal Period-1 `(false, true)` stripe at `(x0, x0 + 1)`
+repeats every 2 columns leftward for all `t ≥ T1`. -/
+theorem zero_one_stripe_leftward (T1 : Nat) (x0 : Int)
+    (hstripe : ∀ t : Nat, T1 ≤ t → cell t x0 = false ∧ cell t (x0 + 1) = true) :
+    ∀ (m : Nat) (t : Nat), T1 ≤ t →
+      cell t (x0 - 2 * (m : Int)) = false ∧ cell t (x0 - 2 * (m : Int) + 1) = true
+  | 0, t, ht => by
+    have h := hstripe t ht
+    have h0 : x0 - 2 * ((0 : Nat) : Int) = x0 := by omega
+    have h1 : x0 - 2 * ((0 : Nat) : Int) + 1 = x0 + 1 := by omega
+    rw [h1, h0]
+    exact h
+  | m + 1, t, ht => by
+    have ih_t := zero_one_stripe_leftward T1 x0 hstripe m t ht
+    have ih_tp1 := zero_one_stripe_leftward T1 x0 hstripe m (t + 1) (by omega)
+    have ih_tp2 := zero_one_stripe_leftward T1 x0 hstripe m (t + 2) (by omega)
+    have hc_odd_t : cell t (x0 - 2 * (m : Int) - 1) = true :=
+      cell_step_left_zero_one t (x0 - 2 * (m : Int)) ih_t.1 ih_tp1.1 ih_t.2
+    have hc_odd_tp1 : cell (t + 1) (x0 - 2 * (m : Int) - 1) = true :=
+      cell_step_left_zero_one (t + 1) (x0 - 2 * (m : Int)) ih_tp1.1 ih_tp2.1 ih_tp1.2
+    have hc_even_t : cell t (x0 - 2 * (m : Int) - 1 - 1) = false := by
+      have h0 : (x0 - 2 * (m : Int) - 1) + 1 = x0 - 2 * (m : Int) := by omega
+      exact cell_step_left_one_zero t (x0 - 2 * (m : Int) - 1) hc_odd_t hc_odd_tp1
+        (by rw [h0]; exact ih_t.1)
+    have hs0 : x0 - 2 * ((m + 1 : Nat) : Int) = x0 - 2 * (m : Int) - 1 - 1 := by omega
+    have hs1 : x0 - 2 * ((m + 1 : Nat) : Int) + 1 = x0 - 2 * (m : Int) - 1 := by omega
+    rw [hs1, hs0]
+    exact ⟨hc_even_t, hc_odd_t⟩
+
+/-- No two adjacent columns `(x0, x0 + 1)` can form a permanent `(false, true)` stripe
+from `T1` onward, because its Period-2 leftward propagation collides with the left-cone vacuum. -/
+theorem no_zero_one_cell_stripe (T1 : Nat) (x0 : Int)
+    (hstripe : ∀ t : Nat, T1 ≤ t → cell t x0 = false ∧ cell t (x0 + 1) = true) :
+    False := by
+  let m : Nat := (x0 + (T1 : Int) + 2).toNat
+  have htrue : cell T1 (x0 - 2 * (m : Int) + 1) = true :=
+    (zero_one_stripe_leftward T1 x0 hstripe m T1 (Nat.le_refl T1)).2
+  have hcone : x0 - 2 * (m : Int) + 1 < -(T1 : Int) := by omega
+  have hfalse : cell T1 (x0 - 2 * (m : Int) + 1) = false :=
+    cell_eq_false_of_lt T1 (x0 - 2 * (m : Int) + 1) hcone
+  rw [htrue] at hfalse
+  exact Bool.noConfusion hfalse
+
+/-- Reconstructs `cell t x` from the discrepancy `d t x` and the Ether `E t x`. -/
+theorem cell_of_d (t : Nat) (x : Int) : cell t x = xor (d t x) (E t x) := by
+  unfold d
+  cases (cell t x) <;> cases (E t x) <;> rfl
+
+/-- **Unconditional Exclusion of the `(true, true)` Window State (`no_col4_all_ones_window`):**
+If Column 5 has zero Ether discrepancy from `T0` onward (`d t 5 = false`), and the two free
+window bits `a_k = d (4 * k) 4` and `b_k = d (4 * k + 1) 4` on Column 4 settle to `(true, true)`
+from any block `K0` onward, then at Columns `x = 0` and `x = 1` we get `d t 0 = E t 0` and
+`d t 1 = !(E t 1)`, which cancels the Period-4 Ether completely into a raw `(false, true)`
+cell stripe (`cell t 0 = false ∧ cell t 1 = true`), contradicting `no_zero_one_cell_stripe`! -/
+theorem no_col4_all_ones_window (T0 K0 : Nat)
+    (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false)
+    (ha : ∀ k : Nat, K0 ≤ k → d (4 * k) 4 = true)
+    (hb : ∀ k : Nat, K0 ≤ k → d (4 * k + 1) 4 = true) :
+    False := by
+  let T1 := T0 + 4 * K0 + 4
+  have hstripe : ∀ t : Nat, T1 ≤ t → cell t 0 = false ∧ cell t (0 + 1) = true := by
+    intro t ht
+    rw [show (0 : Int) + 1 = 1 by decide]
+    let k := t / 4
+    have hk_div : t = 4 * k ∨ t = 4 * k + 1 ∨ t = 4 * k + 2 ∨ t = 4 * k + 3 := by omega
+    have hkT0 : T0 ≤ 4 * k := by omega
+    have hkK0 : K0 ≤ k := by omega
+    have hkK1 : K0 ≤ k + 1 := by omega
+    have ha0 : d (4 * k) 4 = true := ha k hkK0
+    have hb0 : d (4 * k + 1) 4 = true := hb k hkK0
+    have ha1 : d (4 * k + 4) 4 = true := by
+      have h := ha (k + 1) hkK1
+      rwa [show 4 * (k + 1) = 4 * k + 4 by omega] at h
+    have hb1 : d (4 * k + 5) 4 = true := by
+      have h := hb (k + 1) hkK1
+      rwa [show 4 * (k + 1) + 1 = 4 * k + 5 by omega] at h
+    have hE0 := E_col0_phases k
+    have hE1 := E_col1_phases k
+    have hL5 := layer5_col1_flux T0 k hcol5 hkT0
+    have hL6 := layer6_col0_flux T0 k hcol5 hkT0
+    rcases hk_div with h0 | h1 | h2 | h3
+    · rw [h0, cell_of_d (4 * k) 0, cell_of_d (4 * k) 1,
+          hL6.1, hL5.1, hE0.1, hE1.1, ha0, hb0, ha1]
+      decide
+    · rw [h1, cell_of_d (4 * k + 1) 0, cell_of_d (4 * k + 1) 1,
+          hL6.2.1, hL5.2.1, hE0.2.1, hE1.2.1, hb0, ha1, hb1]
+      decide
+    · rw [h2, cell_of_d (4 * k + 2) 0, cell_of_d (4 * k + 2) 1,
+          hL6.2.2.1, hL5.2.2.1, hE0.2.2.1, hE1.2.2.1, ha1, hb1]
+      decide
+    · rw [h3, cell_of_d (4 * k + 3) 0, cell_of_d (4 * k + 3) 1,
+          hL6.2.2.2, hL5.2.2.2, hE0.2.2.2, hE1.2.2.2, ha1]
+      decide
+  exact no_zero_one_cell_stripe T1 0 hstripe
 
 /-! ### 6. Theoretical Closure Interface: Single-Column Faded-Memory Contraction -/
 
