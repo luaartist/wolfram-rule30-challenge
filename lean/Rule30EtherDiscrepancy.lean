@@ -1181,6 +1181,218 @@ theorem no_constant_col4_window (T0 K0 : Nat) (a b : Bool)
   · exact no_chiral_col4_window T0 K0 true hcol5 ha hb
   · exact no_col4_all_ones_window T0 K0 hcol5 ha hb
 
+/-- **Exact Left Inversion of Rule 30 (`cell_left_inversion`):**
+Because `rule l c r = xor l (c || r)` is bijective in `l`, the left neighbor `cell t (x - 1)`
+is uniquely determined by `cell (t + 1) x`, `cell t x`, and `cell t (x + 1)` with zero time lag. -/
+theorem cell_left_inversion (t : Nat) (x : Int) :
+    cell t (x - 1) = xor (cell (t + 1) x) (cell t x || cell t (x + 1)) := by
+  have hcell : cell (t + 1) x = rule (cell t (x - 1)) (cell t x) (cell t (x + 1)) := rfl
+  rw [hcell]
+  cases (cell t (x - 1)) <;> cases (cell t x) <;> cases (cell t (x + 1)) <;> rfl
+
+/-- **Rightward Zero Step (`cell_right_zero_step`):**
+If `cell t (x - 1) = false`, `cell t x = false`, and `cell (t + 1) x = false`, then
+`false || cell t (x + 1) = false`, forcing `cell t (x + 1) = false` at the same time step `t`. -/
+theorem cell_right_zero_step (t : Nat) (x : Int)
+    (hm1 : cell t (x - 1) = false) (h0 : cell t x = false) (hp : cell (t + 1) x = false) :
+    cell t (x + 1) = false := by
+  have hcell : cell (t + 1) x = rule (cell t (x - 1)) (cell t x) (cell t (x + 1)) := rfl
+  rw [hp, hm1, h0] at hcell
+  cases h : cell t (x + 1) <;> rw [h] at hcell <;> revert hcell <;> decide
+
+/-- **Column Periodicity Predicate (`ColPeriodic`):**
+Column `x` is eventually periodic with period `P` starting at time `T1`
+(`∀ t ≥ T1, cell (t + P) x = cell t x`). -/
+def ColPeriodic (T1 P : Nat) (x : Int) : Prop :=
+  ∀ t : Nat, T1 ≤ t → cell (t + P) x = cell t x
+
+/-- **Zero-Lag Leftward Propagation of Periodicity (`colPeriodic_step_left`):**
+If columns `x` and `x + 1` are both periodic with period `P` from `T1` onward, then by
+`cell_left_inversion`, column `x - 1` is also periodic with period `P` from the exact same `T1` onward. -/
+theorem colPeriodic_step_left (T1 P : Nat) (x : Int)
+    (hx : ColPeriodic T1 P x) (hx1 : ColPeriodic T1 P (x + 1)) :
+    ColPeriodic T1 P (x - 1) := by
+  intro t ht
+  rw [cell_left_inversion (t + P) x, cell_left_inversion t x,
+      show (t + P) + 1 = (t + 1) + P by omega,
+      hx (t + 1) (by omega), hx t ht, hx1 t ht]
+
+/-- **Unbounded Leftward Periodicity Propagation (`colPeriodic_leftward`):**
+Two adjacent periodic columns at `x0` and `x0 + 1` force every column `x0 - m` to the left
+to be periodic with the same period `P` and the same onset time `T1`. -/
+theorem colPeriodic_leftward (T1 P : Nat) (x0 : Int)
+    (hp0 : ColPeriodic T1 P x0) (hp1 : ColPeriodic T1 P (x0 + 1)) :
+    ∀ m : Nat, ColPeriodic T1 P (x0 - (m : Int)) ∧ ColPeriodic T1 P (x0 - (m : Int) + 1)
+  | 0 => by
+    rw [show x0 - ((0 : Nat) : Int) + 1 = x0 + 1 by omega,
+        show x0 - ((0 : Nat) : Int) = x0 by omega]
+    exact ⟨hp0, hp1⟩
+  | m + 1 => by
+    rcases colPeriodic_leftward T1 P x0 hp0 hp1 m with ⟨hm0, hm1⟩
+    have hstep := colPeriodic_step_left T1 P (x0 - (m : Int)) hm0 hm1
+    have hs1 : x0 - ((m + 1 : Nat) : Int) + 1 = x0 - (m : Int) := by omega
+    have hs0 : x0 - ((m + 1 : Nat) : Int) = x0 - (m : Int) - 1 := by omega
+    rw [hs1, hs0]
+    exact ⟨hstep, hm0⟩
+
+/-- Helper for `cell_eq_false_of_colPeriodic_outside_cone`: by strong induction on the offset `n`,
+if column `x` is periodic with period `P > 0` from `T1` onward and lies strictly left of the
+light cone at `t = T1 + P` (`x < -(T1 + P)`), then `cell (T1 + n) x = false` for all `n`. -/
+theorem cell_eq_false_of_colPeriodic_offset (T1 P : Nat) (x : Int)
+    (hP : 0 < P) (hper : ColPeriodic T1 P x)
+    (hcone : x < -((T1 + P : Nat) : Int)) :
+    ∀ n : Nat, cell (T1 + n) x = false
+  | n => by
+    by_cases hn : n < P
+    · exact cell_eq_false_of_lt (T1 + n) x (by omega)
+    · have hsub : T1 + n = (T1 + (n - P)) + P := by omega
+      rw [hsub, hper (T1 + (n - P)) (by omega)]
+      exact cell_eq_false_of_colPeriodic_offset T1 P x hP hper hcone (n - P)
+termination_by n => n
+decreasing_by omega
+
+/-- **Vacuum Pinning Outside the Left Light Cone (`cell_eq_false_of_colPeriodic_outside_cone`):**
+Any column `x < -(T1 + P)` that is periodic with period `P > 0` from `T1` onward is pinned
+identically to `false` for all `t ≥ T1`, because its first full period `[T1, T1 + P - 1]` lies
+strictly outside the left light cone `x < -t`. -/
+theorem cell_eq_false_of_colPeriodic_outside_cone (T1 P : Nat) (x : Int)
+    (hP : 0 < P) (hper : ColPeriodic T1 P x)
+    (hcone : x < -((T1 + P : Nat) : Int)) :
+    ∀ t : Nat, T1 ≤ t → cell t x = false := by
+  intro t ht
+  have hsplit : t = T1 + (t - T1) := by omega
+  rw [hsplit]
+  exact cell_eq_false_of_colPeriodic_offset T1 P x hP hper hcone (t - T1)
+
+/-- **Zero-Lag Rightward Zero Propagation (`cell_zero_rightward`):**
+Two adjacent identically-zero columns at `xStar` and `xStar + 1` (for all `t ≥ T1`) force
+every column `xStar + n` to the right to be identically `false` for all `t ≥ T1` via `cell_right_zero_step`. -/
+theorem cell_zero_rightward (T1 : Nat) (xStar : Int)
+    (hz : ∀ t : Nat, T1 ≤ t → cell t xStar = false ∧ cell t (xStar + 1) = false) :
+    ∀ (n : Nat) (t : Nat), T1 ≤ t →
+      cell t (xStar + (n : Int)) = false ∧ cell t (xStar + (n : Int) + 1) = false
+  | 0, t, ht => by
+    rw [show xStar + ((0 : Nat) : Int) + 1 = xStar + 1 by omega,
+        show xStar + ((0 : Nat) : Int) = xStar by omega]
+    exact hz t ht
+  | n + 1, t, ht => by
+    have ih_t := cell_zero_rightward T1 xStar hz n t ht
+    have ih_tp1 := cell_zero_rightward T1 xStar hz n (t + 1) (by omega)
+    have hstep : cell t ((xStar + (n : Int) + 1) + 1) = false := by
+      apply cell_right_zero_step t (xStar + (n : Int) + 1)
+      · rw [show (xStar + (n : Int) + 1) - 1 = xStar + (n : Int) by omega]
+        exact ih_t.1
+      · exact ih_t.2
+      · exact ih_tp1.2
+    have hs1 : xStar + ((n + 1 : Nat) : Int) + 1 = (xStar + (n : Int) + 1) + 1 := by omega
+    have hs0 : xStar + ((n + 1 : Nat) : Int) = xStar + (n : Int) + 1 := by omega
+    rw [hs1, hs0]
+    exact ⟨ih_t.2, hstep⟩
+
+/-- **Universal Two-Column Periodicity Exclusion (`no_two_periodic_columns_with_nonzero`):**
+No two adjacent columns `x0` and `x0 + 1` in Rule 30 can both be eventually periodic with
+period `P > 0` from `T1` onward while taking at least one `true` value at `t_nz ≥ T1`:
+1. Zero-lag leftward periodicity (`colPeriodic_leftward`) makes `xStar` and `xStar + 1`
+   periodic with period `P` from `T1` onward at `xStar < -(T1 + P) - 1`.
+2. Left-cone vacuum pinning (`cell_eq_false_of_colPeriodic_outside_cone`) forces both `xStar`
+   and `xStar + 1` to be identically `false` for all `t ≥ T1`.
+3. Zero-lag rightward zero propagation (`cell_zero_rightward`) forces `cell t (x0 + 1) = false`
+   for all `t ≥ T1`, contradicting `cell t_nz (x0 + 1) = true`. -/
+theorem no_two_periodic_columns_with_nonzero (T1 P : Nat) (x0 : Int)
+    (hP : 0 < P)
+    (hp0 : ColPeriodic T1 P x0) (hp1 : ColPeriodic T1 P (x0 + 1))
+    (t_nz : Nat) (ht_nz : T1 ≤ t_nz) (hnz : cell t_nz (x0 + 1) = true) :
+    False := by
+  let m : Nat := (x0 + (T1 : Int) + (P : Int) + 2).toNat
+  let xStar : Int := x0 - (m : Int)
+  rcases colPeriodic_leftward T1 P x0 hp0 hp1 m with ⟨hper0, hper1⟩
+  have hz : ∀ t : Nat, T1 ≤ t → cell t xStar = false ∧ cell t (xStar + 1) = false := by
+    intro t ht
+    refine ⟨?_, ?_⟩
+    · exact cell_eq_false_of_colPeriodic_outside_cone T1 P xStar hP hper0 (by omega) t ht
+    · exact cell_eq_false_of_colPeriodic_outside_cone T1 P (xStar + 1) hP hper1 (by omega) t ht
+  have hright := (cell_zero_rightward T1 xStar hz m t_nz ht_nz).2
+  have hx : xStar + (m : Int) + 1 = x0 + 1 := by omega
+  rw [hx, hnz] at hright
+  exact Bool.noConfusion hright
+
+/-- The background Ether `E` is periodic in time with period `4 * M` for any `M : Nat`. -/
+theorem E_periodic_4M (t M : Nat) (x : Int) :
+    E (t + 4 * M) x = E t x := by
+  unfold E
+  rw [show (t + 4 * M) % 4 = t % 4 by omega]
+
+/-- **Universal Exclusion of Arbitrary-Period Column 4 Window Streams (`no_periodic_col4_window`):**
+If Column 5 matches the Period-4 `0011` Ether (`d t 5 = false` for `t ≥ T0`), then the
+2-bit Dalí aperture window `(a_k, b_k) = (d (4 * k) 4, d (4 * k + 1) 4)` on Column 4 can
+NEVER be eventually periodic with any period `M ≥ 1` (`a_{k + M} = a_k`, `b_{k + M} = b_k`).
+This rules out all constant window states (`M = 1`) as well as all oscillating/cyclic window
+streams (`M ≥ 2`) in a single universal light-cone reflection theorem. -/
+theorem no_periodic_col4_window (T0 K0 M : Nat) (hM : 0 < M)
+    (hcol5 : ∀ t : Nat, T0 ≤ t → d t 5 = false)
+    (ha : ∀ k : Nat, K0 ≤ k → d (4 * (k + M)) 4 = d (4 * k) 4)
+    (hb : ∀ k : Nat, K0 ≤ k → d (4 * (k + M) + 1) 4 = d (4 * k + 1) 4) :
+    False := by
+  let T1 : Nat := T0 + 4 * K0 + 4
+  have hp5 : ColPeriodic T1 (4 * M) (4 + 1) := by
+    intro t ht
+    rw [show (4 : Int) + 1 = 5 by omega, cell_of_d (t + 4 * M) 5, cell_of_d t 5,
+        hcol5 (t + 4 * M) (by omega), hcol5 t (by omega), E_periodic_4M t M 5]
+  have hp4 : ColPeriodic T1 (4 * M) 4 := by
+    intro t ht
+    let k := t / 4
+    have hd4 : d (t + 4 * M) 4 = d t 4 := by
+      have hk_div : t = 4 * k ∨ t = 4 * k + 1 ∨ t = 4 * k + 2 ∨ t = 4 * k + 3 := by omega
+      rcases hk_div with ht0 | ht1 | ht2 | ht3
+      · rw [ht0, show 4 * k + 4 * M = 4 * (k + M) by omega]
+        exact ha k (by omega)
+      · rw [ht1, show (4 * k + 1) + 4 * M = 4 * (k + M) + 1 by omega]
+        exact hb k (by omega)
+      · rw [ht2, show (4 * k + 2) + 4 * M = 4 * (k + M) + 2 by omega,
+            col5_shield_mod2 T0 hcol5 (k + M) (by omega),
+            col5_shield_mod2 T0 hcol5 k (by omega)]
+      · rw [ht3, show (4 * k + 3) + 4 * M = 4 * (k + M) + 3 by omega,
+            col5_shield_mod3 T0 hcol5 (k + M) (by omega),
+            col5_shield_mod3 T0 hcol5 k (by omega)]
+    rw [cell_of_d (t + 4 * M) 4, cell_of_d t 4, hd4, E_periodic_4M t M 4]
+  have hnz : cell (4 * T1 + 2) (4 + 1) = true := by
+    rw [show (4 : Int) + 1 = 5 by omega, cell_of_d (4 * T1 + 2) 5,
+        hcol5 (4 * T1 + 2) (by omega), E_col5_mod2 T1]
+    rfl
+  exact no_two_periodic_columns_with_nonzero T1 (4 * M) 4 (by omega) hp4 hp5 (4 * T1 + 2) (by omega) hnz
+
+/-- **Universal Exclusion of Arbitrary-Period Column 0 Window Streams (`no_periodic_col0_window`):**
+If Column 1 matches the Period-2 `0101` Ether (`d t 1 = false` for `t ≥ T0`), then the
+even-step window stream `u_m = d (2 * m) 0` on Column 0 (where odd steps `d (2 * m + 1) 0 = false`
+are already killed by `col1_shield_odd`) can NEVER be eventually periodic with any period `M ≥ 1`
+(`u_{m + M} = u_m` for all `m ≥ M0`). -/
+theorem no_periodic_col0_window (T0 M0 M : Nat) (hM : 0 < M)
+    (hcol1 : ∀ t : Nat, T0 ≤ t → d t 1 = false)
+    (hu : ∀ m : Nat, M0 ≤ m → d (2 * (m + M)) 0 = d (2 * m) 0) :
+    False := by
+  let T1 : Nat := T0 + 2 * M0 + 4
+  have hp1 : ColPeriodic T1 (4 * M) (0 + 1) := by
+    intro t ht
+    rw [show (0 : Int) + 1 = 1 by omega, cell_of_d (t + 4 * M) 1, cell_of_d t 1,
+        hcol1 (t + 4 * M) (by omega), hcol1 t (by omega), E_periodic_4M t M 1]
+  have hp0 : ColPeriodic T1 (4 * M) 0 := by
+    intro t ht
+    let m := t / 2
+    have hd0 : d (t + 4 * M) 0 = d t 0 := by
+      have hm_div : t = 2 * m ∨ t = 2 * m + 1 := by omega
+      rcases hm_div with ht0 | ht1
+      · rw [ht0, show 2 * m + 4 * M = 2 * ((m + M) + M) by omega,
+            hu (m + M) (by omega), hu m (by omega)]
+      · rw [ht1, show (2 * m + 1) + 4 * M = 2 * (m + 2 * M) + 1 by omega,
+            col1_shield_odd T0 hcol1 (m + 2 * M) (by omega),
+            col1_shield_odd T0 hcol1 m (by omega)]
+    rw [cell_of_d (t + 4 * M) 0, cell_of_d t 0, hd0, E_periodic_4M t M 0]
+  have hnz : cell (2 * T1 + 1) (0 + 1) = true := by
+    rw [show (0 : Int) + 1 = 1 by omega, cell_of_d (2 * T1 + 1) 1,
+        hcol1 (2 * T1 + 1) (by omega), E_col1_odd T1]
+    rfl
+  exact no_two_periodic_columns_with_nonzero T1 (4 * M) 0 (by omega) hp0 hp1 (2 * T1 + 1) (by omega) hnz
+
 /-! ### 6. Theoretical Closure Interface: Single-Column Faded-Memory Contraction -/
 
 /-- **Single-Column Faded-Memory Contraction Hypothesis (`SingleColumnFadedMemoryContraction`):**
