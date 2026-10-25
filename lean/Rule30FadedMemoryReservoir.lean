@@ -619,6 +619,80 @@ theorem problem1_of_reservoir729_left_neighbor_bound
   rcases hep with ⟨T1, Q, hQ, hleft⟩
   exact h_no_two T1 T0 Q P hQ hP hleft hcenter
 
+/-- **Origin-Anchored Left Light-Cone Catch (`origin_anchored_left_cone_catch`):**
+Because the automaton begins from a single black cell at `(t = 0, x = 0)` ("knowing where it begins"),
+for every pair of times `t₁ < t₂`, column `q = -t₂` is strictly outside the light cone at time `t₁`
+(`cell t₁ (-t₂) = false`) and lies directly on the left light-cone edge at time `t₂` (`cell t₂ (-t₂) = true`).
+Consequently, without ANY periodicity assumption, no two times `t₁ < t₂` can share the same causal
+`(center, orCol 0)` window of length `t₂`. -/
+theorem origin_anchored_left_cone_catch {t₁ t₂ : Nat} (hlt : t₁ < t₂) :
+    cell t₁ (-(t₂ : Int)) = false ∧
+    cell t₂ (-(t₂ : Int)) = true ∧
+    cell t₁ (-(t₂ : Int)) ≠ cell t₂ (-(t₂ : Int)) ∧
+    ¬((∀ r ≤ t₂, Ruliology.CellularAutomata.Rule30Prize.center (t₁ + r) =
+          Ruliology.CellularAutomata.Rule30Prize.center (t₂ + r)) ∧
+      (∀ r < t₂, Ruliology.CellularAutomata.Rule30MaskedJen.orCol 0 (t₁ + r) =
+          Ruliology.CellularAutomata.Rule30MaskedJen.orCol 0 (t₂ + r))) := by
+  have hfalse : cell t₁ (-(t₂ : Int)) = false :=
+    Ruliology.CellularAutomata.Rule30Jen.cell_eq_false_of_lt t₁ (-(t₂ : Int)) (by omega)
+  have htrue : cell t₂ (-(t₂ : Int)) = true :=
+    Ruliology.CellularAutomata.Rule30Jen.cell_left_edge t₂
+  refine ⟨hfalse, htrue, ?_, ?_⟩
+  · rw [hfalse, htrue]
+    decide
+  · rintro ⟨hc, hor⟩
+    exact Ruliology.CellularAutomata.Rule30MaskedJen.window_jen hlt hc hor
+
+/-- **Local Kill-Off Gates (`local_black_kill_off_and_adjacent_ones_gate`):**
+1. **Right-Half Black Kill-Off (`left_of_black`):** Whenever `cell t i = true`, the OR-boundary
+   `orCol i t = cell t i || cell t (i + 1)` evaluates to `true`, completely killing off `cell t (i + 1)`
+   and forcing the deterministic diagonal inversion `cell t (i - 1) = !cell (t + 1) i`.
+2. **Left-Half Adjacent-1s Kill-Off (`effective_step`):** Column `-1` only sees the center column `0`
+   through the adjacent-1s product `center t && center (t + 1)`; whenever `center t && center (t + 1) = false`
+   (e.g. on every isolated `1` or `0`), the right-hand input to column `-1` is killed off to `false`. -/
+theorem local_black_kill_off_and_adjacent_ones_gate (t : Nat) (i : Int) :
+    (cell t i = true →
+      Ruliology.CellularAutomata.Rule30MaskedJen.orCol i t = true ∧
+      cell t (i - 1) = !cell (t + 1) i) ∧
+    ((Ruliology.CellularAutomata.Rule30Prize.center t &&
+      Ruliology.CellularAutomata.Rule30Prize.center (t + 1)) = false →
+      cell (t + 1) (-1) =
+        Ruliology.CellularAutomata.Rule30Jen.rule (cell t (-2)) (cell t (-1)) false) := by
+  refine ⟨fun hblack => ?_, fun hkill => ?_⟩
+  · refine ⟨?_, Ruliology.CellularAutomata.Rule30MaskedJen.left_of_black t i hblack⟩
+    unfold Ruliology.CellularAutomata.Rule30MaskedJen.orCol
+    rw [hblack, Bool.true_or]
+  · have heff := Ruliology.CellularAutomata.Rule30MaskedJen.effective_step t
+    rw [hkill] at heff
+    exact heff
+
+/-- **Universal Dyadic Kill-Off Vortex to Infinity (`universal_dyadic_kill_off_vortex_to_infinity`):**
+No matter what period `P > 0` or phase shift the center column has from onset `T` onward, anchored at
+the known initial horizon `T + P`, EVERY dyadic doubling interval `[2^k * (T + P), 2^(k + 1) * (T + P))`
+for all `k : Nat` (`k → ∞`) MUST contain a white-phase kill-off discrepancy where `cell s 0 = false`
+(exposing column `1` through the unmasked OR-gate) and `cell s 1 ≠ cell (s - P) 1`. -/
+theorem universal_dyadic_kill_off_vortex_to_infinity
+    {T P : Nat} (hP : 0 < P)
+    (hper : ∀ t : Nat, T ≤ t →
+      Ruliology.CellularAutomata.Rule30Prize.center (t + P) =
+        Ruliology.CellularAutomata.Rule30Prize.center t)
+    (k : Nat) :
+    ∃ s : Nat,
+      2 ^ k * (T + P) ≤ s ∧
+      s < 2 ^ (k + 1) * (T + P) ∧
+      cell s 0 = false ∧
+      cell s 1 ≠ cell (s - P) 1 := by
+  have hpow : 1 ≤ 2 ^ k := Nat.one_le_two_pow
+  have hn : T + P ≤ 2 ^ k * (T + P) := by
+    have hmul := Nat.mul_le_mul_right (T + P) hpow
+    omega
+  rcases Ruliology.CellularAutomata.Rule30MaskedJen.periodic_window hP hper (2 ^ k * (T + P)) hn with
+    ⟨s, hs1, hs2, hwhite, hflip⟩
+  refine ⟨s, hs1, ?_, hwhite, hflip⟩
+  have htwo : 2 * (2 ^ k * (T + P)) = 2 ^ (k + 1) * (T + P) := by
+    rw [Nat.pow_succ, Nat.mul_comm (2 ^ k) 2, Nat.mul_assoc]
+  omega
+
 end Rule30FadedMemoryReservoir
 
 /-- info: 'Rule30FadedMemoryReservoir.faded_memory_reservoir_master_certificate' depends on axioms: [propext, Quot.sound] -/
