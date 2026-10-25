@@ -1,4 +1,5 @@
 import Ruliology.CellularAutomata.Rule30Jen
+import Ruliology.CellularAutomata.Rule30Prize
 
 /-!
 # Ether Discrepancy Closure: Period 4 (0011) and Period 2 (01)
@@ -1516,6 +1517,44 @@ theorem no_periodic_col2_drive (T0 M0 M : Nat) (hM : 0 < M)
     exact hu2 m (by omega)
   exact no_periodic_col0_window T0 M1 M hM hcol1 hu0
 
+/-- **100%-Shield Left Pinning (`cell_left_false_of_true_column`):**
+If `cell t x0 = true` and `cell (t + 1) x0 = true`, then `cell t x0 || cell t (x0 + 1) = true`,
+so `cell_left_inversion` forces `cell t (x0 - 1) = xor true true = false`. -/
+theorem cell_left_false_of_true_column (t : Nat) (x0 : Int)
+    (hc0 : cell t x0 = true) (hc1 : cell (t + 1) x0 = true) :
+    cell t (x0 - 1) = false := by
+  rw [cell_left_inversion t x0, hc0, hc1]
+  cases (cell t (x0 + 1)) <;> rfl
+
+/-- **Unconditional Exclusion of Every All-`true` Column (`no_eventually_true_column`):**
+No column `x0` in Rule 30 can ever remain `true` from any time `T0` onward, because
+`cell_left_false_of_true_column` pins `cell t (x0 - 1) = false` for all `t ≥ T0`, making
+both `x0 - 1` and `x0` periodic with period `1`, which `no_two_periodic_columns_any_periods` refutes. -/
+theorem no_eventually_true_column (T0 : Nat) (x0 : Int)
+    (htrue : ∀ t : Nat, T0 ≤ t → cell t x0 = true) :
+    False := by
+  have hp_left : ColPeriodic T0 1 (x0 - 1) := by
+    intro t ht
+    rw [cell_left_false_of_true_column (t + 1) x0 (htrue (t + 1) (by omega)) (htrue (t + 1 + 1) (by omega)),
+        cell_left_false_of_true_column t x0 (htrue t ht) (htrue (t + 1) (by omega))]
+  have hp_right : ColPeriodic T0 1 ((x0 - 1) + 1) := by
+    intro t ht
+    rw [show (x0 - 1) + 1 = x0 by omega, htrue (t + 1) (by omega), htrue t ht]
+  exact no_two_periodic_columns_any_periods T0 T0 1 1 (x0 - 1) (by decide) (by decide) hp_left hp_right
+
+/-- **Unconditional Exclusion of Every Anti-Ether Column (`no_anti_ether_column`):**
+No column `x0` in Rule 30 can ever lock to the inverted Ether `d t x0 = !(E t x0)` from any `T0`
+onward, because `cell t x0 = xor (d t x0) (E t x0) = xor (!(E t x0)) (E t x0) = true` for all `t ≥ T0`,
+which `no_eventually_true_column` refutes. -/
+theorem no_anti_ether_column (T0 : Nat) (x0 : Int)
+    (hanti : ∀ t : Nat, T0 ≤ t → d t x0 = !(E t x0)) :
+    False := by
+  have htrue : ∀ t : Nat, T0 ≤ t → cell t x0 = true := by
+    intro t ht
+    rw [cell_of_d t x0, hanti t ht]
+    cases (E t x0) <;> rfl
+  exact no_eventually_true_column T0 x0 htrue
+
 /-! ### 6. Theoretical Closure Interface: Single-Column Faded-Memory Contraction -/
 
 /-- **Upgraded All-Period Faded-Memory Periodicity Hypothesis (`SingleColumnFadedMemoryPeriodicity`):**
@@ -1555,6 +1594,15 @@ theorem all_periods_center_column_closure
     (hcenter : ColPeriodic T0 P 0) :
     False :=
   all_periods_single_column_closure h T0 P 0 hP hcenter
+
+/-- **Direct Bridge to Official Wolfram `Problem1` (`problem1_of_faded_memory_periodicity`):**
+Under `SingleColumnFadedMemoryPeriodicity`, the official Wolfram Rule 30 Prize `Problem1`
+(`¬ EventuallyPeriodic center`) holds unconditionally across all periods `P ≥ 1`. -/
+theorem problem1_of_faded_memory_periodicity
+    (h : SingleColumnFadedMemoryPeriodicity) :
+    Ruliology.CellularAutomata.Rule30Prize.Problem1 := by
+  rintro ⟨T0, P, hP, hper⟩
+  exact all_periods_center_column_closure h T0 P hP hper
 
 /-- **Single-Column Faded-Memory Contraction Hypothesis (`SingleColumnFadedMemoryContraction`):**
 Formalizes the theoretical bridge step: if a single column `x0` has zero Ether discrepancy
