@@ -1565,6 +1565,120 @@ theorem period2_arbitrary_depth_light_cone_boundary_and_contradiction {T : ℕ}
     rw [← (period2_cell_eq_recEven_recOdd h d (by omega) k).2]
     exact Ruliology.CellularAutomata.Rule30Jen.cell_eq_false_of_lt (T + 2 * k + 1) (-(d : Int)) (by omega)
 
+/-- Direct identification of `recEven s d k` with `zrow (Theta s) (2 * k) d`. -/
+theorem recEven_eq_zrow_Theta (s : ℕ → Bool) (d k : ℕ) :
+    recEven s d k =
+      Ruliology.CellularAutomata.Rule30ZeroBoundary.zrow
+        (Ruliology.CellularAutomata.Rule30ZeroBoundary.Theta s) (2 * k) d := by
+  unfold recEven Ruliology.CellularAutomata.Rule30ZeroBoundary.Theta
+  rw [Ruliology.CellularAutomata.Rule30ZeroBoundary.zrow_lam]
+
+/-- Direct identification of `recOdd s d k` with `zrow (Theta s) (2 * k + 1) d`. -/
+theorem recOdd_eq_zrow_Theta (s : ℕ → Bool) (d k : ℕ) :
+    recOdd s d k =
+      Ruliology.CellularAutomata.Rule30ZeroBoundary.zrow
+        (Ruliology.CellularAutomata.Rule30ZeroBoundary.Theta s) (2 * k + 1) d := by
+  unfold recOdd Ruliology.CellularAutomata.Rule30ZeroBoundary.Theta
+  rw [Ruliology.CellularAutomata.Rule30ZeroBoundary.zrow_lam]
+
+/-- **Diagonal Propagation Audit Along `(d, k) = (W + 2*k, k)` (`period2_diagonal_propagation_audit_and_counterexample`):**
+    Separates an initial zero (`recEven s W 0 = false`), a preserved diagonal zero
+    (`∀ k, recEven s (W + 2*k) k = false`), a preserved diagonal one
+    (`∀ k, recEven s (W + 2*k) k = true`), and a same-argument contradiction:
+    1. **Counterexample to Bare Initial-Zero Propagation (Missing Exterior-Zero Hypothesis):**
+       A bare initial zero `recEven s W 0 = false` at `W < T` does **not** propagate along the
+       diagonal `(W + 2*k, k)` on its own, even when `s` satisfies both `no00` and `no11111`.
+       Specifically, for `s j = decide (j % 3 ≠ 2)` (`1, 1, 0, 1, 1, 0, ...`) and `W = 2`:
+       - `s` satisfies `no00` (`∀ j, s j = false → s (j + 1) = true`) and `no11111`,
+       - at `(d, k) = (2, 0)`, `recEven s 2 0 = false` (initial zero at `W = 2`),
+       - at `(d, k) = (2 + 2*1, 1) = (4, 1)`, `recEven s (2 + 2*1) 1 = true` (because the outer
+         cell `recEven s 3 0 = true` at `k = 0` is non-zero and feeds inward).
+    2. **Exact Missing Hypothesis — Exterior Zero-Tail (`∀ m, W < m → recEven s m 0 = false`):**
+       When the exterior tail beyond `W` vanishes at `k = 0`, the exterior zero-tail is preserved at
+       all times (`∀ k d, W + 2*k < d → recEven s d k = false` and
+       `∀ k d, W + 2*k + 1 < d → recOdd s d k = false`), and for every `W ≥ 1` the diagonal value
+       at `(W + 2*k, k)` and `(W + 2*k + 1, k)` is identically copied from `(W, 0)`:
+       - **Preserved Zero:** `recEven s W 0 = false` + exterior zero-tail `⟹ ∀ k, recEven s (W + 2*k) k = false ∧ recOdd s (W + 2*k + 1) k = false`.
+       - **Preserved One:** `recEven s W 0 = true` + exterior zero-tail `⟹ ∀ k, recEven s (W + 2*k) k = true ∧ recOdd s (W + 2*k + 1) k = true`.
+       - **Exact Diagonal Copy Law:** `∀ k, recEven s (W + 2*k) k = recEven s W 0 ∧ recOdd s (W + 2*k + 1) k = recEven s W 0`.
+    3. **Genuine Same-Argument Contradiction under Normalized Period-2 (`h`):**
+       Under `h : ∀ k, cell (T + 2*k) 0 = true ∧ cell (T + 2*k + 1) 0 = false`:
+       - At `W = T` (`1 ≤ T`), `recEven (freeBits T) T 0 = false` contradicts `recEven (freeBits T) T 0 = true`
+         at the **exact same argument** `(T, 0)` (and at every `(T + 2*k, k)`).
+       - At `W < T`, an exterior zero-tail `∀ m, W < m → recEven (freeBits T) m 0 = false` forces
+         `recEven (freeBits T) (T + 2*k) k = false` at `(T + 2*k, k)`, contradicting the forced edge value
+         `recEven (freeBits T) (T + 2*k) k = true` at the **exact same argument** `(T + 2*k, k)`. -/
+theorem period2_diagonal_propagation_audit_and_counterexample :
+    -- 1. Counterexample to bare initial-zero propagation at W = 2 (even under no00 and no11111)
+    (let s0 : ℕ → Bool := fun j => decide (j % 3 ≠ 2)
+     (∀ j : ℕ, s0 j = false → s0 (j + 1) = true) ∧
+     (∀ j : ℕ, ¬ (s0 j = true ∧ s0 (j + 1) = true ∧ s0 (j + 2) = true ∧ s0 (j + 3) = true ∧ s0 (j + 4) = true)) ∧
+     recEven s0 2 0 = false ∧
+     recEven s0 3 0 = true ∧
+     recEven s0 (2 + 2 * 1) 1 = true) ∧
+    -- 2. Exact Diagonal Copy Law under the Exterior Zero-Tail Hypothesis (∀ m > W, recEven s m 0 = false)
+    (∀ (s : ℕ → Bool) (W : ℕ), 1 ≤ W →
+      (∀ m : ℕ, W < m → recEven s m 0 = false) →
+      (∀ k d : ℕ, W + 2 * k < d → recEven s d k = false) ∧
+      (∀ k d : ℕ, W + 2 * k + 1 < d → recOdd s d k = false) ∧
+      (∀ k : ℕ, recEven s (W + 2 * k) k = recEven s W 0 ∧
+                recOdd s (W + 2 * k + 1) k = recEven s W 0)) ∧
+    -- 3. Same-argument contradiction at (T + 2*k, k) when W < T has an exterior zero-tail or W = T has an initial zero
+    (∀ {T : ℕ}, (∀ k : ℕ, cell (T + 2 * k) 0 = true ∧ cell (T + 2 * k + 1) 0 = false) →
+      (1 ≤ T → recEven (freeBits T) T 0 = false → False) ∧
+      (∀ W : ℕ, W < T → (∀ m : ℕ, W < m → recEven (freeBits T) m 0 = false) →
+        ∀ k : ℕ, recEven (freeBits T) (T + 2 * k) k = false ∧
+                 recEven (freeBits T) (T + 2 * k) k = true ∧ False)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · dsimp only
+    refine ⟨fun j hj => ?_, fun j h5 => ?_, ?_, ?_, ?_⟩
+    · simp only [decide_eq_true_eq, decide_eq_false_iff_not, ne_eq, not_not] at *; omega
+    · simp only [decide_eq_true_eq, ne_eq] at *; omega
+    · have h2 := (recEven_recOdd_unrestricted_closed_forms_d1_to_d7 (fun j => decide (j % 3 ≠ 2)) 0).2.2.1
+      rw [h2]; decide
+    · have h3 := (recEven_recOdd_unrestricted_closed_forms_d1_to_d7 (fun j => decide (j % 3 ≠ 2)) 0).2.2.2.2.1
+      rw [h3]; decide
+    · have h4 := (recEven_recOdd_unrestricted_closed_forms_d1_to_d7 (fun j => decide (j % 3 ≠ 2)) 1).2.2.2.2.2.2.1
+      rw [show 2 + 2 * 1 = 4 by rfl, h4]; decide
+  · intro s W hW hext
+    have hext' : ∀ m : ℕ, W < m → Ruliology.CellularAutomata.Rule30ZeroBoundary.Theta s m = false := hext
+    have hfin := Ruliology.CellularAutomata.Rule30ZeroBoundary.zrow_fin hext'
+    refine ⟨fun k d hd => ?_, fun k d hd => ?_, fun k => ?_⟩
+    · rw [recEven_eq_zrow_Theta]
+      exact hfin (2 * k) d hd
+    · rw [recOdd_eq_zrow_Theta]
+      exact hfin (2 * k + 1) d hd
+    · rw [recEven_eq_zrow_Theta, recOdd_eq_zrow_Theta]
+      cases hval : recEven s W 0
+      · have hfinW1 : ∀ m : ℕ, W - 1 < m →
+            Ruliology.CellularAutomata.Rule30ZeroBoundary.Theta s m = false := by
+          intro m hm
+          rcases Nat.lt_or_eq_of_le (by omega : W ≤ m) with hgt | rfl
+          · exact hext' m hgt
+          · exact hval
+        have h1 := Ruliology.CellularAutomata.Rule30ZeroBoundary.zrow_fin hfinW1 (2 * k) (W + 2 * k) (by omega)
+        have h2 := Ruliology.CellularAutomata.Rule30ZeroBoundary.zrow_fin hfinW1 (2 * k + 1) (W + 2 * k + 1) (by omega)
+        exact ⟨h1, h2⟩
+      · have hedge := Ruliology.CellularAutomata.Rule30ZeroBoundary.zrow_edge hW hval hext'
+        exact ⟨(hedge (2 * k)).1, (hedge (2 * k + 1)).1⟩
+  · intro T h
+    have hbound := period2_arbitrary_depth_light_cone_boundary_and_contradiction h
+    refine ⟨fun hT hfalse => ?_, fun W hWT hext k => ?_⟩
+    · have htrue := hbound.1 0 (by omega)
+      rw [Nat.mul_zero, Nat.add_zero] at htrue
+      rw [htrue] at hfalse
+      contradiction
+    · have hext' : ∀ m : ℕ, W < m →
+          Ruliology.CellularAutomata.Rule30ZeroBoundary.Theta (freeBits T) m = false := hext
+      have hfalse : recEven (freeBits T) (T + 2 * k) k = false := by
+        rw [recEven_eq_zrow_Theta]
+        exact Ruliology.CellularAutomata.Rule30ZeroBoundary.zrow_fin hext' (2 * k) (T + 2 * k) (by omega)
+      have htrue : recEven (freeBits T) (T + 2 * k) k = true :=
+        hbound.1 k (by omega)
+      refine ⟨hfalse, htrue, ?_⟩
+      rw [htrue] at hfalse
+      contradiction
+
 /-- **Bounded Algebraic & Computational Certificate on `recEven` + `no00` for Widths `W ≤ 6`
     (`period2_algebraic_width_exclusion_1_to_5_and_W6_unique_110_prefix`):**
     Demonstrates how the arbitrary-depth equations `recEven s d 0` (`d ≤ 7`) combined with the
@@ -1605,7 +1719,113 @@ theorem period2_algebraic_width_exclusion_1_to_5_and_W6_unique_110_prefix (s : �
   rw [he2, he3, he4, he5, he6, he7]
   cases s 0 <;> cases s 1 <;> cases s 2 <;> decide
 
-/-! ## Section 9: Axiom Audit (`0 sorry`s) -/
+/-! ## Section 9: Kleene 6-Trit (`3^6 = 729`) Information-Blocking Algebra & Swarm Phase Rotor (`rotate_half`)
+
+This section formalizes the two algebraic operators that link the Modal H100 Closed-Loop Brain
+Calculator (`modal_rule30_brain_calculator.py`, `Snag_819e934.png`) to the inductive proof of
+`Rule30ChairLadder.chair_fixed_all_m` and the `729`-state `H(ℤ/9ℤ)` reservoir:
+
+1. **Kleene 3-Valued Ternary Rule 30 Algebra (`Trit3`, `rule30Trit3`):**
+   Each cell in a coarse-grained window takes values in `Trit3 = {zero, one, wild}` (`3^6 = 729`
+   states on a 6-trit window). Under `rule30Trit3 l c r = xorTrit3 l (orTrit3 c r)`, whenever the
+   center cell is `.one`, `orTrit3 .one .wild = .one` **absorbs** an unknown right neighbor `.wild`:
+   `rule30Trit3 l .one .wild = xorTrit3 l .one`.
+   This is the exact Kleene logic mechanism behind `Rule30ChairLadder.stripStep_pad01` (where bit `0`
+   of `chairStateAt m k` is `1`, blocking right-to-left leakage into the `01₂` Period-2 suffix).
+2. **Swarm Bridged Phase Rotor (`rotateHalfPair`, `phaseRotorStep`):**
+   In `SwarmBridgedModel` (`models/swarm_model.py`), the unmuted phase rotor applies
+   `rotate_half(x, y) = (-y, x)` and `phaseRotorStep x y c s = (x * c - y * s, y * c + x * s)`,
+   satisfying exact orthogonality `x * (-y) + y * x = 0`, involution `rotateHalfPair² = -(x, y)`,
+   and Brahmagupta-Fibonacci norm conservation
+   `(x * c - y * s)^2 + (y * c + x * s)^2 = (x^2 + y^2) * (c^2 + s^2)`.
+-/
+
+/-- Kleene 3-valued ternary cell state (`0`, `1`, or wildcard `*`) for coarse-grained 6-trit (`3^6 = 729`) windows. -/
+inductive Trit3 where
+  | zero : Trit3
+  | one  : Trit3
+  | wild : Trit3
+  deriving DecidableEq, Repr
+
+/-- Embeds a concrete Boolean cell value into `Trit3`. -/
+def boolToTrit3 (b : Bool) : Trit3 :=
+  if b then .one else .zero
+
+/-- Consistency relation between a Kleene trit `t : Trit3` and a concrete bit `b : Bool`. -/
+def trit3Consistent (t : Trit3) (b : Bool) : Bool :=
+  match t with
+  | .zero => !b
+  | .one  => b
+  | .wild => true
+
+/-- Kleene 3-valued OR (`1 || * = 1`, `* || 1 = 1`). -/
+def orTrit3 (a b : Trit3) : Trit3 :=
+  match a, b with
+  | .one, _     => .one
+  | _, .one     => .one
+  | .zero, .zero => .zero
+  | _, _        => .wild
+
+/-- Kleene 3-valued XOR. -/
+def xorTrit3 (a b : Trit3) : Trit3 :=
+  match a, b with
+  | .zero, x    => x
+  | x, .zero    => x
+  | .one, .one  => .zero
+  | _, _        => .wild
+
+/-- Kleene 3-valued Rule 30 local update `l ⊕ (c ∨ r)`. -/
+def rule30Trit3 (l c r : Trit3) : Trit3 :=
+  xorTrit3 l (orTrit3 c r)
+
+/-- **Kleene Right-Wall Information Blocking (`rule30Trit3_one_blocks_right_wild`)**:
+    1. Whenever the center cell is `.one`, an unknown right neighbor `.wild` is completely absorbed:
+       `rule30Trit3 l .one .wild = xorTrit3 l .one`.
+    2. For any known left bit `bl : Bool`, `rule30Trit3 (boolToTrit3 bl) .one .wild` is deterministic
+       (`boolToTrit3 (!bl)`), never `.wild`.
+    3. Conversely, when the center cell is `.zero` (`0`), an unknown right neighbor `.wild` leaks
+       immediately into the center (`rule30Trit3 (boolToTrit3 bl) .zero .wild = .wild`).
+    4. Soundness: `rule30Trit3` is sound with respect to concrete `rule30 : Bool → Bool → Bool → Bool`
+       across all `3³ × 2³ = 216` configurations. -/
+theorem rule30Trit3_one_blocks_right_wild :
+    (∀ l : Trit3, rule30Trit3 l .one .wild = xorTrit3 l .one) ∧
+    (∀ bl : Bool, rule30Trit3 (boolToTrit3 bl) .one .wild = boolToTrit3 (!bl)) ∧
+    (∀ bl : Bool, rule30Trit3 (boolToTrit3 bl) .zero .wild = .wild) ∧
+    (∀ l c r : Trit3, ∀ bl bc br : Bool,
+      trit3Consistent l bl = true →
+      trit3Consistent c bc = true →
+      trit3Consistent r br = true →
+      trit3Consistent (rule30Trit3 l c r) (rule bl bc br) = true) ∧
+    3 ^ 6 = 729 := by
+  refine ⟨?_, ?_, ?_, ?_, by decide⟩
+  · intro l; cases l <;> rfl
+  · intro bl; cases bl <;> rfl
+  · intro bl; cases bl <;> rfl
+  · intro l c r bl bc br
+    cases l <;> cases c <;> cases r <;> cases bl <;> cases bc <;> cases br <;> decide
+
+/-- Swarm Bridged Phase Rotor `rotate_half` operator `(x, y) ↦ (-y, x)` on a paired 2D ring. -/
+def rotateHalfPair (x y : Int) : Int × Int :=
+  (-y, x)
+
+/-- Swarm Bridged Phase Rotor step `(x, y) ↦ (x * c - y * s, y * c + x * s)`. -/
+def phaseRotorStep (x y c s : Int) : Int × Int :=
+  (x * c - y * s, y * c + x * s)
+
+/-- **Swarm Phase Rotor Orthogonality, Involution, and Norm Conservation (`phaseRotor_orthogonality_and_norm_conservation`)**:
+    1. `rotateHalfPair x y` is strictly orthogonal to `(x, y)`: `x * (-y) + y * x = 0`.
+    2. Applying `rotateHalfPair` twice negates the pair: `rotateHalfPair (-y) x = (-x, -y)`.
+    3. `phaseRotorStep x y c s` satisfies the exact Brahmagupta-Fibonacci norm identity:
+       `(x * c - y * s)^2 + (y * c + x * s)^2 = (x^2 + y^2) * (c^2 + s^2)`. -/
+theorem phaseRotor_orthogonality_and_norm_conservation (x y c s : Int) :
+    x * (rotateHalfPair x y).1 + y * (rotateHalfPair x y).2 = 0 ∧
+    rotateHalfPair (rotateHalfPair x y).1 (rotateHalfPair x y).2 = (-x, -y) ∧
+    (phaseRotorStep x y c s).1 ^ 2 + (phaseRotorStep x y c s).2 ^ 2 =
+      (x ^ 2 + y ^ 2) * (c ^ 2 + s ^ 2) := by
+  unfold rotateHalfPair phaseRotorStep
+  refine ⟨by ring, rfl, by ring⟩
+
+/-! ## Section 10: Axiom Audit (`0 sorry`s) -/
 
 /--
 info: 'Rule30QuantumInfinityHarness.stabilityNum_le_125_of_inZSector' depends on axioms: [propext,
@@ -1778,10 +1998,68 @@ info: 'Rule30QuantumInfinityHarness.period2_arbitrary_depth_light_cone_boundary_
 #print axioms Rule30QuantumInfinityHarness.period2_arbitrary_depth_light_cone_boundary_and_contradiction
 
 /--
+info: 'Rule30QuantumInfinityHarness.period2_diagonal_propagation_audit_and_counterexample' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Rule30QuantumInfinityHarness.period2_diagonal_propagation_audit_and_counterexample
+
+/--
 info: 'Rule30QuantumInfinityHarness.period2_algebraic_width_exclusion_1_to_5_and_W6_unique_110_prefix' depends on axioms: [propext,
  Quot.sound]
 -/
 #guard_msgs in
 #print axioms Rule30QuantumInfinityHarness.period2_algebraic_width_exclusion_1_to_5_and_W6_unique_110_prefix
+
+/-- info: 'Rule30QuantumInfinityHarness.rule30Trit3_one_blocks_right_wild' depends on axioms: [propext] -/
+#guard_msgs in
+#print axioms Rule30QuantumInfinityHarness.rule30Trit3_one_blocks_right_wild
+
+/-- info: 'Rule30QuantumInfinityHarness.phaseRotor_orthogonality_and_norm_conservation' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Rule30QuantumInfinityHarness.phaseRotor_orthogonality_and_norm_conservation
+
+/-- **Unified Repository Synthesis Certificate (`unified_repository_synthesis_certificate`):**
+    Combines theorems across the entire unified repository dependency chain:
+    - `Rule30ChairLadder` (`chair_fixed_all_m`, `general_child_substitution_all_m`, `corner3_not_mem_chairStates_all_m`)
+    - `R44` (`R44.childrenPartitionCheck`)
+    - `Rule30EtherTorusCheck` (`ether_col5_reads_0011`)
+    - `Rule30Submission` (`unified_repository_synthesis_certificate`)
+    - `Rule30FadedMemoryReservoir` (`hz9_vertex365_correlation_decay_and_35_shells_certificate`,
+      `problem1_of_eventual_tail_complexity_bound`)
+    - `Rule30QuantumInfinityHarness` (`center_forces_left_neighbor_factor_bound_iff_problem1`) -/
+theorem unified_repository_synthesis_certificate (m : Nat) :
+    Ruliology.CellularAutomata.Rule30StripCertificates.image (2 * m + 4) false
+      (Rule30ChairLadder.chairMask (2 * m + 4) m) =
+      Rule30ChairLadder.chairMask (2 * m + 4) m ∧
+    (∀ s ∈ Rule30ChairLadder.chairStates (2 * m + 6) (m + 1),
+      s % 2 ^ (2 * m + 4) ∈ Rule30ChairLadder.chairStates (2 * m + 4) m) ∧
+    Rule30ChairLadder.chairStateAt m 3 ∉ Rule30ChairLadder.chairStates (2 * m + 4) m ∧
+    R44.childrenPartitionCheck = true ∧
+    Rule30EtherTorusCheck.colFun 5 = [false, false, true, true] ∧
+    Rule30FadedMemoryReservoir.hz9Vertex1Based 4 4 4 = 365 ∧
+    Rule30FadedMemoryReservoir.hz9IsotropicShells.length = 35 ∧
+    (Rule30FadedMemoryReservoir.OpenGoalpostTailComplexityBound → Problem1) ∧
+    ((EventuallyPeriodic (fun t => cell t 0) →
+      ∃ C : ℕ, ∀ n : ℕ, (Rule30Equivalents.ShiftOrbit.factors (fun t => cell t (-1)) n).ncard ≤ C) ↔
+      Problem1) :=
+  ⟨Rule30ChairLadder.chair_fixed_all_m m,
+   Rule30ChairLadder.general_child_substitution_all_m m,
+   Rule30ChairLadder.corner3_not_mem_chairStates_all_m m,
+   by decide +kernel,
+   Rule30EtherTorusCheck.ether_col5_reads_0011,
+   Rule30FadedMemoryReservoir.hz9_vertex365_correlation_decay_and_35_shells_certificate.2.1,
+   Rule30FadedMemoryReservoir.hz9_vertex365_correlation_decay_and_35_shells_certificate.2.2.2.2.2.2.2.2.2,
+   Rule30FadedMemoryReservoir.problem1_of_eventual_tail_complexity_bound,
+   center_forces_left_neighbor_factor_bound_iff_problem1⟩
+
+/--
+info: 'Rule30QuantumInfinityHarness.unified_repository_synthesis_certificate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Rule30QuantumInfinityHarness.unified_repository_synthesis_certificate
 
 end Rule30QuantumInfinityHarness

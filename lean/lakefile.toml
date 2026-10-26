@@ -1,0 +1,80 @@
+name = "rule30prizekit"
+version = "1.0.0"
+defaultTargets = ["Rule30PrizeKit"]
+
+# The official statements `Problem1` and `Problem2`, and the catalog of partial results
+# (namespace `Ruliology.CellularAutomata`). Core Lean only.
+[[require]]
+name = "rule30prize"
+path = "lean"
+
+# The 96 `problem1_iff_*` equivalences. Brings Mathlib, pinned at its v4.35.0 tag.
+[[require]]
+name = "rule30equivalents"
+path = "equivalents"
+
+[[lean_lib]]
+name = "Rule30PrizeKit"
+
+# Your submission, as a single module. Build it with `lake build Rule30Submission`, then
+# check it the way the verifier does with `lake env lean --run Check.lean Rule30Submission`.
+[[lean_lib]]
+name = "Rule30Submission"
+
+# Official R44 / Chair44 3D monotile finite model and varying-geometry coarsening tower.
+[[lean_lib]]
+name = "R44"
+roots = ["R44"]
+
+# Core zero-dependency Rule 30 formalization and L-run depth 1..4 parity alternation.
+[[lean_lib]]
+name = "Rule30"
+
+# 729-state ternary preimage and ANF laws.
+[[lean_lib]]
+name = "Rule30TernaryPreimage"
+
+# Side-by-side triangle tiling for B1, B2, B3 triads.
+[[lean_lib]]
+name = "Rule30TriangleTiling"
+
+# 7x4 Ether crystal torus certificate.
+[[lean_lib]]
+name = "Rule30EtherTorusCheck"
+
+# Period-2 (Q01) forbidden free-bit word certificates across widths K = 2..9.
+[[lean_lib]]
+name = "Rule30PeriodTwoForbiddenWords"
+
+# K-universal Chair Ladder, general-m inductive child substitution, and R44 bridge.
+[[lean_lib]]
+name = "Rule30ChairLadder"
+
+# Minimal standalone Chair Ladder theorem file separating invariance, attraction, reachability, and contradiction.
+[[lean_lib]]
+name = "Rule30ChairLadderMinimal"
+
+# General-depth F2 shield law and Condrey bound.
+[[lean_lib]]
+name = "Rule30ShieldLaw"
+
+# Transient-to-pure time-shift reduction.
+[[lean_lib]]
+name = "Rule30TimeShiftReduction"
+
+# Ether discrepancy closure for Period 4 (0011), Period 3 (001, 011), and Period 2 (01).
+[[lean_lib]]
+name = "Rule30EtherDiscrepancy"
+
+# Standalone reservoir, fGate over-the-wall calculus, and goalpost reduction module.
+[[lean_lib]]
+name = "Rule30FadedMemoryReservoir"
+
+# Directed infinite-coordinate approximation and expanding-cone persistence harness.
+[[lean_lib]]
+name = "QuantumInfinityHarness"
+
+# The official targets with `sorry`, for maintainers running Lean's comparator. Never import it.
+[[lean_lib]]
+name = "Rule30Challenge"
+srcDir = "comparator"

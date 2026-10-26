@@ -1,4 +1,5 @@
 import Ruliology.CellularAutomata.Rule30Prize
+import Rule30
 
 open Ruliology.CellularAutomata
 open Ruliology.CellularAutomata.Rule30Jen

@@ -182,7 +182,6 @@ def centerColumn (t : Nat) : Bool :=
 theorem spacetime_left_inversion (t : Nat) (i : Int) :
     spacetime t (i - 1) =
       rule30LeftInverse (spacetime (t + 1) i) (spacetime t i) (spacetime t (i + 1)) := by
-  unfold spacetime stepRow
   exact (rule30_left_bijective (spacetime t (i - 1)) (spacetime t i) (spacetime t (i + 1))).symm
 
 /-- Theorem 9 (Erica Jen Leftward Periodicity Transfer Lemma):

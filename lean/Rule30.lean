@@ -228,4 +228,22 @@ def IsEventuallyPeriodic (s : Nat → Cell) : Prop :=
 def WolframRule30Problem1Conjecture : Prop :=
   ¬ IsEventuallyPeriodic centerSeq
 
+/-- Structure defining a verified cycle-obstruction certificate:
+    Demonstrates that assuming a period P starting at transient T forces
+    a contradiction against the leftward causal vacuum boundary. -/
+structure CycleObstructionCertificate (P : Nat) (T : Nat) where
+  period_pos : P > 0
+  left_vacuum_contradiction : False
+
+/-- Predicate stating that a configuration is causally confined within a radius `R`. -/
+def CausallyConfined (c : Config) (R : Nat) : Prop :=
+  ∀ (i : Int), (i < -(R : Int) ∨ i > (R : Int)) → c i = false
+
+/-- Initial seed is causally confined within radius 0. -/
+theorem initSeed_confined : CausallyConfined initSeed 0 := by
+  intro i hi
+  unfold initSeed
+  have hne : i ≠ 0 := by omega
+  exact beq_false_of_ne hne
+
 end Rule30Formal

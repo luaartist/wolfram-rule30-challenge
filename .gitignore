@@ -33,3 +33,19 @@ einstein-tile-proof/
 # Node & JS
 node_modules/
 dist/
+
+# Model weights & large tensors
+*.safetensors
+*.safetensors*
+*.pth
+*.pt
+*.bin
+*.onnx
+
+# Large archives, datasets & screenshots
+*.zip
+*.png
+.serena/
+lake_build.txt
+
+

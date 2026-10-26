@@ -1,5 +1,9 @@
 import Ruliology.CellularAutomata.Rule30Prize
 import Ruliology.CellularAutomata.Rule30StripCertificates
+import R44
+import Rule30ChairLadder
+import Rule30TernaryPreimage
+import Rule30EtherDiscrepancy
 
 /-!
 # Rule 30 Prize submission
@@ -2304,5 +2308,38 @@ theorem not_eventuallyWord_multiBlock_32
       (by rw [hW10_eq]; exact hW10_fix)
       (by rw [hW10_eq]; exact whiteFamilySuffixCert_of_semigroupBlockCert hU_cert)
       (q1 - 36) T hT ⟨1, r2, he2, hr2_pos⟩
+
+/-!
+## Unified Cross-Repository Synthesis (`unified_repository_synthesis_certificate`)
+
+Wires together the entire formal repository into `Rule30Submission`:
+- `R44` (`R44.FiniteModel`, `R44.Tower`): official 3D `Chair44` 7-of-8 cube model, 56-cell child
+  partition, and `EinsteinCalibration.CoarseningTower` trivial-stabilizer reduction;
+- `Rule30ChairLadder`: finite (`K = 4..12`) and universal inductive (`∀ m : Nat`) Chair Ladder
+  2-adic child substitution (`general_child_substitution_all_m`) and Corner-3 exclusion
+  (`corner3_not_mem_chairStates_all_m`);
+- `Rule30PeriodTwoForbiddenWords`: Period-2 (`Q01`) forbidden free-bit word certificates across
+  widths `K = 2..9`;
+- `Rule30`, `Rule30TriangleTiling`, `Rule30ShieldLaw`, `Rule30TimeShiftReduction`: `F₂` shield
+  laws, side-by-side triangle tilings, and transient-to-pure time-shift reduction;
+- `Rule30EtherTorusCheck` & `Rule30EtherDiscrepancy`: `7 × 4` Ether crystal and discrepancy closure;
+- `Rule30TernaryPreimage`, `Rule30FadedMemoryReservoir`, `QuantumInfinityHarness`: 729-state
+  ternary reservoir, `fGate` over-the-wall calculus, `Chair44` Dalí Cross enclosure, and conditional
+  `Problem1` bridges.
+-/
+theorem unified_repository_synthesis_certificate (m : Nat) :
+    (∀ s ∈ Rule30ChairLadder.chairStates (2 * m + 6) (m + 1),
+      s % 2 ^ (2 * m + 4) ∈ Rule30ChairLadder.chairStates (2 * m + 4) m) ∧
+    Rule30ChairLadder.chairStateAt m 3 ∉ Rule30ChairLadder.chairStates (2 * m + 4) m ∧
+    R44.childrenPartitionCheck = true ∧
+    Rule30EtherTorusCheck.colFun 5 = [false, false, true, true] ∧
+    WolframRule30.wolframRuleNumber = 30 ∧
+    (¬ ∃ N, ∀ t, N ≤ t → center (t + 1) = center t) :=
+  ⟨Rule30ChairLadder.general_child_substitution_all_m m,
+   Rule30ChairLadder.corner3_not_mem_chairStates_all_m m,
+   by decide +kernel,
+   Rule30EtherTorusCheck.ether_col5_reads_0011,
+   WolframRule30.wolfram_rule_number_eq_30,
+   no_period_one⟩
 
 end Rule30Submission

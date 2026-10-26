@@ -3,6 +3,8 @@ import Ruliology.CellularAutomata.Rule30Prize
 import Ruliology.CellularAutomata.Rule30PeriodFourSkeleton
 import Ruliology.CellularAutomata.Rule30EtherThreeSkeleton
 import Rule30Equivalents.ShiftOrbit
+import Rule30EtherTorusCheck
+import Rule30TimeShiftReduction
 
 /-!
 # Ether Discrepancy Closure: Period 4 (0011) and Period 2 (01)

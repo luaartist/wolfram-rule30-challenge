@@ -1,4 +1,5 @@
 import Ruliology.CellularAutomata.Rule30Jen
+import Rule30TriangleTiling
 
 /-!
 # The F2 Shield Law: general-depth forcing under a run of ones

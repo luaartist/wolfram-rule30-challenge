@@ -1,5 +1,6 @@
 import Ruliology.CellularAutomata.Rule30Jen
 import Ruliology.CellularAutomata.Rule30StripCertificates
+import Rule30ShieldLaw
 
 /-!
 # Time-shift reduction: a transient is a wider PURE start
