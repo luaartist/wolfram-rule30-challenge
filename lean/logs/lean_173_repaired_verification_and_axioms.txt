@@ -1,0 +1,16 @@
+Standalone Lean 4.35.0 Compilation & Axiom Audit — Rule30BitCollapseTransfer173_repaired.lean
+SHA-256 (CRLF): DA001D71C30CB3E2165CAB45346853D442823844E5B2C20C0F6FA5D7C4F7D12F
+Lines: 30,220
+DIRECT_LEAN_173_REPAIRED_EXIT = 0 (elapsed: 1089.94s)
+
+--- Corrected CheckAxioms173.lean Output ---
+'WolframRule30BitCollapse.branch_a_diag18Wave10001000110_diag17_18Wave1001000110_and_delta7_3_of_256_sieve' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'WolframRule30BitCollapse.branch_a_diag18Waves_64step_8step_and_delta8_stage5_a8_locking' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'WolframRule30BitCollapse.branch_a_diag17_18Wave100001010_diag18Wave10000001000_and_delta5_delta8_mod512_sieves' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+AXIOMS_173_EXIT = 0

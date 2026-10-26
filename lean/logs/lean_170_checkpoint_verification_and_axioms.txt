@@ -1,0 +1,28 @@
+Standalone Lean 4.35.0 Compilation & Axiom Audit — Rule30BitCollapseTransfer170.lean
+SHA-256 (CRLF): 277A66AFF48DEA263AE710812C240955115E817E6457CA6B1EDFCBE1DA4F94A6
+Lines: 27,619
+DIRECT_LEAN_170_EXIT = 0 (elapsed: 998.49s)
+
+--- Corrected CheckAxioms170.lean Output ---
+'WolframRule30BitCollapse.first_zero_separator_crystal_flip_depth8_a0_erasure_and_k4_same_alignment_reduction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'WolframRule30BitCollapse.decision015_carrier_scope_universal_gm_bit0_shielding_tail_free_odd_M_refutation_and_depth16_3zero_erasure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'WolframRule30BitCollapse.task_agent002_bare_separator_same_alignment_simplification_dichotomy_and_nonpreservation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'WolframRule30BitCollapse.addendum002_normalized_continuation_and_tail_free_even_M_k0_localization' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'WolframRule30BitCollapse.complete_delta_minus1_refutation_unified_delta_le1_barrier_and_universal_M_separator_localization' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'WolframRule30BitCollapse.branch_a_complete_delta6_closure_and_even_M_le_2n6_sieve' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'WolframRule30BitCollapse.branch_a_64step_phase_shift_diag15_16_17_waves_and_delta8_complete_lower_half_closure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+AXIOMS_170_EXIT = 0
