@@ -1,0 +1,2201 @@
+Command exited with code 0.
+
+Command output:
+Rule30BitCollapseTransfer.lean:28480:98: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 0
+where
+ b := ↑n / 256
+Rule30BitCollapseTransfer.lean:28686:51: error: unsolved goals
+hT159 :
+  ((∀ (d : Nat), diag11Wave10000 (d + 64) = diag11Wave10000 d) ∧
+      ∀ (a : Nat → Bool) (n d r : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              a (n + 3) = false →
+                a (n + 4) = false →
+                  1 ≤ d →
+                    d + r = 2 * n + 11 → reconLeft a d r = diag11Wave10000 (d + if a (n + 2) = true then 8 else 0)) ∧
+    (∀ (a : Nat → Bool) (n : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              (a (n + 2) && a (n + 3)) = false →
+                (a (n + 3) && a (n + 4)) = false →
+                  (∀ (s : Nat), s ≤ 2 → subDiag a (2 * n + 7) 0 s = true ∧ subDiag a (2 * n + 7) 1 s = true) →
+                    n % 32 = 4 ∨ n % 32 = 9 ∨ n % 32 = 10 ∨ n % 32 = 13 ∨ n % 32 = 14 ∨ n % 32 = 17) ∧
+      (∀ (a : Nat → Bool) (n : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                (a (n + 2) && a (n + 3)) = false →
+                  (a (n + 3) && a (n + 4)) = false →
+                    (∀ (s : Nat), s ≤ 1 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) →
+                      (n % 32 = 1 ∨
+                          n % 32 = 4 ∨
+                            n % 32 = 7 ∨
+                              n % 32 = 8 ∨ n % 32 = 11 ∨ n % 32 = 16 ∨ n % 32 = 20 ∨ n % 32 = 22 ∨ n % 32 = 29) ∧
+                        (n % 32 = 1 ∨ n % 32 = 22 ∨ n % 32 = 29 →
+                            a (n + 2) = false ∧ a (n + 3) = true ∧ a (n + 4) = false) ∧
+                          (n % 32 = 4 ∨ n % 32 = 7 → a (n + 2) = true ∧ a (n + 3) = false ∧ a (n + 4) = false) ∧
+                            (n % 32 = 8 ∨ n % 32 = 11 → a (n + 2) = false ∧ a (n + 3) = false ∧ a (n + 4) = false) ∧
+                              (n % 32 = 16 → a (n + 2) = true ∧ a (n + 3) = false ∧ a (n + 4) = true) ∧
+                                (n % 32 = 20 → a (n + 2) = false ∧ a (n + 3) = false ∧ a (n + 4) = true)) ∧
+        ∀ (a : Nat → Bool) (n M : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            (∀ (k : Nat), k ≤ 6 → (a (n + k) && a (n + k + 1)) = false) →
+              1 ≤ M →
+                ¬(n % 32 = 1 ∨
+                      n % 32 = 4 ∨
+                        n % 32 = 7 ∨ n % 32 = 8 ∨ n % 32 = 11 ∨ n % 32 = 16 ∨ n % 32 = 20 ∨ n % 32 = 22 ∨ n % 32 = 29) →
+                  (¬∀ (s : Nat), s ≤ 4 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) ∧
+                    (M % 2 = 0 →
+                      (∀ (s : Nat), s ≤ 4 → subDiag a M 0 s = true ∧ subDiag a M 1 s = true) → 2 * n + 10 ≤ M)
+hT160 :
+  ((∀ (d : Nat), diag12Wave100000 (d + 64) = !diag12Wave100000 d ∧ diag12Wave100000 (d + 128) = diag12Wave100000 d) ∧
+      ∀ (a : Nat → Bool) (n d r : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              a (n + 3) = false →
+                a (n + 4) = false →
+                  1 ≤ d →
+                    d + r = 2 * n + 12 →
+                      reconLeft a d r = (a (n + 5) ^^ diag12Wave100000 (d + if a (n + 2) = true then 8 else 0))) ∧
+    ((∀ (d : Nat), diag12Wave100010 (d + 64) = !diag12Wave100010 d ∧ diag12Wave100010 (d + 128) = diag12Wave100010 d) ∧
+        ∀ (a : Nat → Bool) (n d r : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                a (n + 3) = false →
+                  a (n + 4) = true →
+                    1 ≤ d →
+                      d + r = 2 * n + 12 →
+                        reconLeft a d r = (a (n + 5) ^^ diag12Wave100010 (d + if a (n + 2) = true then 8 else 0))) ∧
+      ((∀ (d : Nat),
+            diag12Wave100100 (d + 64) = !diag12Wave100100 d ∧ diag12Wave100100 (d + 128) = diag12Wave100100 d) ∧
+          ∀ (a : Nat → Bool) (n d r : Nat),
+            (∀ (i : Nat), i < n → a i = false) →
+              a n = true →
+                a (n + 1) = false →
+                  a (n + 2) = false →
+                    a (n + 3) = true →
+                      a (n + 4) = false →
+                        1 ≤ d → d + r = 2 * n + 12 → reconLeft a d r = (a (n + 5) ^^ diag12Wave100100 d)) ∧
+        (∀ (a : Nat → Bool) (n : Nat),
+            (∀ (i : Nat), i < n → a i = false) →
+              a n = true →
+                a (n + 1) = false →
+                  (a (n + 2) && a (n + 3)) = false →
+                    (∀ (s : Nat), s ≤ 3 → subDiag a (2 * n + 5) 0 s = true ∧ subDiag a (2 * n + 5) 1 s = true) →
+                      (n % 64 = 2 ∨ n % 64 = 6 ∨ n % 64 = 39 ∨ n % 64 = 53 ∨ n % 64 = 57 → a (n + 5) = true) ∧
+                        (n % 64 = 7 ∨ n % 64 = 21 ∨ n % 64 = 25 ∨ n % 64 = 34 ∨ n % 64 = 38 → a (n + 5) = false)) ∧
+          (∀ (a : Nat → Bool) (n : Nat),
+              (∀ (i : Nat), i < n → a i = false) →
+                a n = true →
+                  a (n + 1) = false →
+                    (a (n + 2) && a (n + 3)) = false →
+                      (a (n + 3) && a (n + 4)) = false →
+                        (a (n + 4) && a (n + 5)) = false →
+                          (∀ (s : Nat), s ≤ 2 → subDiag a (2 * n + 7) 0 s = true ∧ subDiag a (2 * n + 7) 1 s = true) →
+                            n % 64 = 4 ∨
+                              n % 64 = 10 ∨
+                                n % 64 = 14 ∨
+                                  n % 64 = 36 ∨ n % 64 = 41 ∨ n % 64 = 42 ∨ n % 64 = 45 ∨ n % 64 = 46 ∨ n % 64 = 49) ∧
+            (∀ (a : Nat → Bool) (n : Nat),
+                (∀ (i : Nat), i < n → a i = false) →
+                  a n = true →
+                    a (n + 1) = false →
+                      (a (n + 2) && a (n + 3)) = false →
+                        (a (n + 3) && a (n + 4)) = false →
+                          (a (n + 4) && a (n + 5)) = false →
+                            (∀ (s : Nat), s ≤ 2 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) →
+                              n % 64 = 1 ∨
+                                n % 64 = 4 ∨
+                                  n % 64 = 7 ∨
+                                    n % 64 = 8 ∨
+                                      n % 64 = 11 ∨
+                                        n % 64 = 22 ∨
+                                          n % 64 = 29 ∨
+                                            n % 64 = 33 ∨
+                                              n % 64 = 36 ∨
+                                                n % 64 = 39 ∨
+                                                  n % 64 = 40 ∨
+                                                    n % 64 = 43 ∨
+                                                      n % 64 = 48 ∨ n % 64 = 52 ∨ n % 64 = 54 ∨ n % 64 = 61) ∧
+              ∀ (a : Nat → Bool) (n M : Nat),
+                (∀ (i : Nat), i < n → a i = false) →
+                  a n = true →
+                    (∀ (k : Nat), k ≤ 6 → (a (n + k) && a (n + k + 1)) = false) →
+                      1 ≤ M →
+                        n % 32 = 0 ∨
+                            n % 32 = 3 ∨
+                              n % 32 = 5 ∨
+                                n % 32 = 12 ∨
+                                  n % 32 = 15 ∨
+                                    n % 32 = 18 ∨
+                                      n % 32 = 19 ∨
+                                        n % 32 = 23 ∨
+                                          n % 32 = 24 ∨
+                                            n % 32 = 26 ∨ n % 32 = 27 ∨ n % 32 = 28 ∨ n % 32 = 30 ∨ n % 32 = 31 →
+                          (∀ (s : Nat), s ≤ 4 → subDiag a M 0 s = true ∧ subDiag a M 1 s = true) → 2 * n + 9 ≤ M
+hT164 :
+  ((∀ (a : Nat → Bool) (n d r : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              a (n + 3) = false →
+                a (n + 4) = false →
+                  a (n + 5) = false →
+                    1 ≤ d →
+                      d + r = 2 * n + 14 →
+                        reconLeft a d r =
+                          (!a (n + 6) ^^ diag14Wave1000001 (d + 64 + if a (n + 2) = true then 8 else 0))) ∧
+      ∀ (a : Nat → Bool) (n d r : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              a (n + 2) = false →
+                a (n + 3) = true →
+                  a (n + 4) = false →
+                    a (n + 5) = false →
+                      1 ≤ d → d + r = 2 * n + 14 → reconLeft a d r = (a (n + 6) ^^ diag14Wave1001001 (d + 64))) ∧
+    ((∀ (d : Nat),
+          diag15Wave10000010 (d + 256) = !diag15Wave10000010 d ∧ diag15Wave10000010 (d + 512) = diag15Wave10000010 d) ∧
+        (∀ (a : Nat → Bool) (n d r : Nat),
+            (∀ (i : Nat), i < n → a i = false) →
+              a n = true →
+                a (n + 1) = false →
+                  a (n + 3) = false →
+                    a (n + 4) = false →
+                      (a (n + 5) ^^ a (n + 6)) = true →
+                        1 ≤ d →
+                          d + r = 2 * n + 15 →
+                            reconLeft a d r =
+                              (!a (n + 5) ^^
+                                diag15Wave10000010
+                                  ((d + if a (n + 5) = true then 0 else 64) + if a (n + 2) = true then 8 else 0))) ∧
+          (∀ (d : Nat), diag15Wave10010001 (d + 256) = diag15Wave10010001 d) ∧
+            ∀ (a : Nat → Bool) (n d r : Nat),
+              (∀ (i : Nat), i < n → a i = false) →
+                a n = true →
+                  a (n + 1) = false →
+                    a (n + 2) = false →
+                      a (n + 3) = true →
+                        a (n + 4) = false →
+                          a (n + 5) = false →
+                            a (n + 6) = true → 1 ≤ d → d + r = 2 * n + 15 → reconLeft a d r = diag15Wave10010001 d) ∧
+      (∀ (a : Nat → Bool) (n : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                (a (n + 2) && a (n + 3)) = false →
+                  (a (n + 3) && a (n + 4)) = false →
+                    (a (n + 4) && a (n + 5)) = false →
+                      (a (n + 5) && a (n + 6)) = false →
+                        (∀ (s : Nat), s ≤ 4 → subDiag a (2 * n + 7) 0 s = true ∧ subDiag a (2 * n + 7) 1 s = true) →
+                          (n % 128 = 10 ∨
+                              n % 128 = 14 ∨
+                                n % 128 = 42 ∨
+                                  n % 128 = 45 ∨ n % 128 = 46 ∨ n % 128 = 49 ∨ n % 128 = 105 ∨ n % 128 = 109) ∧
+                            n % 256 ≠ 10 ∧ n % 256 ≠ 14 ∧ n % 256 ≠ 170 ∧ n % 256 ≠ 174) ∧
+        ∀ (a : Nat → Bool) (n : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                (a (n + 2) && a (n + 3)) = false →
+                  (a (n + 3) && a (n + 4)) = false →
+                    (a (n + 4) && a (n + 5)) = false →
+                      (a (n + 5) && a (n + 6)) = false →
+                        (∀ (s : Nat), s ≤ 3 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) →
+                          n % 256 ≠ 36 ∧
+                            n % 256 ≠ 39 ∧
+                              n % 256 ≠ 40 ∧
+                                n % 256 ≠ 43 ∧ n % 256 ≠ 132 ∧ n % 256 ≠ 135 ∧ n % 256 ≠ 136 ∧ n % 256 ≠ 139
+hT165 :
+  ((∀ (d : Nat), diag14Wave1000100 (d + 256) = diag14Wave1000100 d) ∧
+      (∀ (a : Nat → Bool) (n d r : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                a (n + 3) = false →
+                  a (n + 4) = true →
+                    a (n + 5) = false →
+                      1 ≤ d →
+                        d + r = 2 * n + 14 →
+                          reconLeft a d r =
+                            (a (n + 6) ^^ a (n + 2) ^^ diag14Wave1000100 (d + if a (n + 2) = true then 8 else 0))) ∧
+        (∀ (d : Nat), diag15Wave10001000 (d + 256) = diag15Wave10001000 d) ∧
+          ∀ (a : Nat → Bool) (n d r : Nat),
+            (∀ (i : Nat), i < n → a i = false) →
+              a n = true →
+                a (n + 1) = false →
+                  a (n + 3) = false →
+                    a (n + 4) = true →
+                      a (n + 5) = false →
+                        a (n + 6) = a (n + 2) →
+                          1 ≤ d →
+                            d + r = 2 * n + 15 →
+                              reconLeft a d r = diag15Wave10001000 (d + if a (n + 2) = true then 8 else 0)) ∧
+    (∀ (a : Nat → Bool) (n : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              (a (n + 2) && a (n + 3)) = false →
+                (a (n + 3) && a (n + 4)) = false →
+                  (a (n + 4) && a (n + 5)) = false →
+                    (a (n + 5) && a (n + 6)) = false →
+                      (∀ (s : Nat), s ≤ 4 → subDiag a (2 * n + 7) 0 s = true ∧ subDiag a (2 * n + 7) 1 s = true) →
+                        n / 64 % 2 = 0 ∧
+                          (n % 256 = 42 ∨
+                            n % 256 = 45 ∨
+                              n % 256 = 46 ∨
+                                n % 256 = 49 ∨ n % 256 = 138 ∨ n % 256 = 142 ∨ n % 256 = 173 ∨ n % 256 = 177)) ∧
+      ∀ (a : Nat → Bool) (n : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              (a (n + 2) && a (n + 3)) = false →
+                (a (n + 3) && a (n + 4)) = false →
+                  (a (n + 5) && a (n + 6)) = false →
+                    (∀ (s : Nat), s ≤ 5 → subDiag a (2 * n + 5) 0 s = true ∧ subDiag a (2 * n + 5) 1 s = true) →
+                      n % 256 ≠ 66 ∧ n % 256 ≠ 70 ∧ n % 256 ≠ 162 ∧ n % 256 ≠ 166
+hT166 :
+  ((∀ (d : Nat),
+        diag15Wave10000000 (d + 256) = !diag15Wave10000000 d ∧ diag15Wave10000000 (d + 512) = diag15Wave10000000 d) ∧
+      (∀ (a : Nat → Bool) (n d r : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                a (n + 3) = false →
+                  a (n + 4) = false →
+                    a (n + 5) = false →
+                      a (n + 6) = false →
+                        1 ≤ d →
+                          d + r = 2 * n + 15 →
+                            reconLeft a d r = diag15Wave10000000 (d + if a (n + 2) = true then 8 else 0)) ∧
+        (∀ (d : Nat), diag16Wave100100011 (d + 256) = diag16Wave100100011 d) ∧
+          (∀ (a : Nat → Bool) (n d r : Nat),
+              (∀ (i : Nat), i < n → a i = false) →
+                a n = true →
+                  a (n + 1) = false →
+                    a (n + 2) = false →
+                      a (n + 3) = true →
+                        a (n + 4) = false →
+                          a (n + 5) = false →
+                            a (n + 6) = true →
+                              1 ≤ d → d + r = 2 * n + 16 → reconLeft a d r = (a (n + 7) ^^ diag16Wave100100011 d)) ∧
+            (∀ (d : Nat), diag16Wave100010001 (d + 256) = diag16Wave100010001 d) ∧
+              ∀ (a : Nat → Bool) (n d r : Nat),
+                (∀ (i : Nat), i < n → a i = false) →
+                  a n = true →
+                    a (n + 1) = false →
+                      a (n + 3) = false →
+                        a (n + 4) = true →
+                          a (n + 5) = false →
+                            a (n + 6) = a (n + 2) →
+                              1 ≤ d →
+                                d + r = 2 * n + 16 →
+                                  reconLeft a d r =
+                                    (a (n + 7) ^^ diag16Wave100010001 (d + if a (n + 2) = true then 8 else 0))) ∧
+    (∀ (a : Nat → Bool) (n : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              (a (n + 2) && a (n + 3)) = false →
+                (a (n + 3) && a (n + 4)) = false →
+                  (a (n + 5) && a (n + 6)) = false →
+                    (∀ (s : Nat), s ≤ 5 → subDiag a (2 * n + 5) 0 s = true ∧ subDiag a (2 * n + 5) 1 s = true) →
+                      n % 256 = 7 ∨
+                        n % 256 = 34 ∨
+                          n % 256 = 38 ∨
+                            n % 256 = 135 ∨ n % 256 = 194 ∨ n % 256 = 198 ∨ n % 256 = 213 ∨ n % 256 = 217) ∧
+      (∀ (a : Nat → Bool) (n : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                (a (n + 2) && a (n + 3)) = false →
+                  (a (n + 3) && a (n + 4)) = false →
+                    (a (n + 4) && a (n + 5)) = false →
+                      (a (n + 5) && a (n + 6)) = false →
+                        (a (n + 6) && a (n + 7)) = false →
+                          (∀ (s : Nat), s ≤ 4 → subDiag a (2 * n + 7) 0 s = true ∧ subDiag a (2 * n + 7) 1 s = true) →
+                            n / 64 % 2 = 0 ∧
+                              (n % 256 = 42 ∨
+                                n % 256 = 46 ∨ n % 256 = 49 ∨ n % 256 = 138 ∨ n % 256 = 142 ∨ n % 256 = 177)) ∧
+        ∀ (a : Nat → Bool) (n : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                (a (n + 2) && a (n + 3)) = false →
+                  (a (n + 3) && a (n + 4)) = false →
+                    (a (n + 4) && a (n + 5)) = false →
+                      (a (n + 5) && a (n + 6)) = false →
+                        (a (n + 6) && a (n + 7)) = false →
+                          (∀ (s : Nat), s ≤ 4 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) →
+                            n / 64 % 2 = 0 ∧
+                              (n % 256 = 4 ∨
+                                n % 256 = 7 ∨
+                                  n % 256 = 8 ∨
+                                    n % 256 = 11 ∨
+                                      n % 256 = 22 ∨
+                                        n % 256 = 48 ∨
+                                          n % 256 = 52 ∨
+                                            n % 256 = 54 ∨
+                                              n % 256 = 150 ∨
+                                                n % 256 = 164 ∨
+                                                  n % 256 = 167 ∨
+                                                    n % 256 = 168 ∨
+                                                      n % 256 = 171 ∨ n % 256 = 176 ∨ n % 256 = 180 ∨ n % 256 = 182)
+hT169 :
+  ((∀ (d : Nat),
+        diag17Wave1000100011 (d + 256) = !diag17Wave1000100011 d ∧
+          diag17Wave1000100011 (d + 512) = diag17Wave1000100011 d) ∧
+      (∀ (a : Nat → Bool) (n d r : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                a (n + 3) = false →
+                  a (n + 4) = true →
+                    a (n + 5) = false →
+                      a (n + 6) = a (n + 2) →
+                        a (n + 7) = true →
+                          1 ≤ d →
+                            d + r = 2 * n + 17 →
+                              reconLeft a d r = diag17Wave1000100011 (d + if a (n + 2) = true then 8 else 0)) ∧
+        (∀ (d : Nat),
+            diag17Wave1000100010 (d + 256) = !diag17Wave1000100010 d ∧
+              diag17Wave1000100010 (d + 512) = diag17Wave1000100010 d) ∧
+          ∀ (a : Nat → Bool) (n d r : Nat),
+            (∀ (i : Nat), i < n → a i = false) →
+              a n = true →
+                a (n + 1) = false →
+                  a (n + 3) = false →
+                    a (n + 4) = true →
+                      a (n + 5) = false →
+                        a (n + 6) = a (n + 2) →
+                          a (n + 7) = false →
+                            1 ≤ d →
+                              d + r = 2 * n + 17 →
+                                reconLeft a d r = diag17Wave1000100010 (d + if a (n + 2) = true then 8 else 0)) ∧
+    (∀ (a : Nat → Bool) (n : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              (a (n + 2) && a (n + 3)) = false →
+                (a (n + 3) && a (n + 4)) = false →
+                  (a (n + 4) && a (n + 5)) = false →
+                    (a (n + 5) && a (n + 6)) = false →
+                      (a (n + 6) && a (n + 7)) = false →
+                        (∀ (s : Nat), s ≤ 5 → subDiag a (2 * n + 7) 0 s = true ∧ subDiag a (2 * n + 7) 1 s = true) →
+                          n / 64 % 2 = 0 ∧
+                            (n % 128 = 10 ∨ n % 128 = 14 ∨ n % 128 = 42 ∨ n % 128 = 49) ∧
+                              (n % 256 = 42 ∨ n % 256 = 138 ∨ n % 256 = 142 ∨ n % 256 = 177)) ∧
+      ∀ (a : Nat → Bool) (n : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              (a (n + 2) && a (n + 3)) = false →
+                (a (n + 3) && a (n + 4)) = false →
+                  (a (n + 4) && a (n + 5)) = false →
+                    (a (n + 5) && a (n + 6)) = false →
+                      (a (n + 6) && a (n + 7)) = false →
+                        (∀ (s : Nat), s ≤ 4 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) →
+                          n / 64 % 2 = 0 ∧
+                            (n % 128 = 22 ∨
+                                n % 128 = 36 ∨
+                                  n % 128 = 40 ∨ n % 128 = 43 ∨ n % 128 = 48 ∨ n % 128 = 52 ∨ n % 128 = 54) ∧
+                              (n % 256 = 22 ∨
+                                n % 256 = 54 ∨
+                                  n % 256 = 150 ∨
+                                    n % 256 = 164 ∨
+                                      n % 256 = 168 ∨ n % 256 = 171 ∨ n % 256 = 176 ∨ n % 256 = 180 ∨ n % 256 = 182)
+hT170 :
+  ((∀ (d : Nat), diag15Wave10010100 (d + 256) = diag15Wave10010100 d) ∧
+      (∀ (a : Nat → Bool) (n d r : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                a (n + 2) = false →
+                  a (n + 3) = true →
+                    a (n + 4) = false →
+                      a (n + 6) = false →
+                        1 ≤ d →
+                          d + r = 2 * n + 15 →
+                            reconLeft a d r = diag15Wave10010100 (d + if a (n + 5) = true then 0 else 64)) ∧
+        (∀ (d : Nat), diag16Wave100101000 (d + 256) = diag16Wave100101000 d) ∧
+          (∀ (a : Nat → Bool) (n d r : Nat),
+              (∀ (i : Nat), i < n → a i = false) →
+                a n = true →
+                  a (n + 1) = false →
+                    a (n + 2) = false →
+                      a (n + 3) = true →
+                        a (n + 4) = false →
+                          a (n + 6) = false →
+                            1 ≤ d →
+                              d + r = 2 * n + 16 →
+                                reconLeft a d r =
+                                  (a (n + 7) ^^ diag16Wave100101000 (d + if a (n + 5) = true then 0 else 64))) ∧
+            (∀ (d : Nat),
+                diag17Wave1001010011 (d + 256) = !diag17Wave1001010011 d ∧
+                  diag17Wave1001010011 (d + 512) = diag17Wave1001010011 d) ∧
+              ∀ (a : Nat → Bool) (n d r : Nat),
+                (∀ (i : Nat), i < n → a i = false) →
+                  a n = true →
+                    a (n + 1) = false →
+                      a (n + 2) = false →
+                        a (n + 3) = true →
+                          a (n + 4) = false →
+                            a (n + 6) = false →
+                              a (n + 7) = true →
+                                1 ≤ d →
+                                  d + r = 2 * n + 17 →
+                                    reconLeft a d r = diag17Wave1001010011 (d + if a (n + 5) = true then 0 else 64)) ∧
+    ∀ (a : Nat → Bool) (n : Nat),
+      (∀ (i : Nat), i < n → a i = false) →
+        a n = true →
+          a (n + 1) = false →
+            (a (n + 2) && a (n + 3)) = false →
+              (a (n + 3) && a (n + 4)) = false →
+                (a (n + 4) && a (n + 5)) = false →
+                  (a (n + 5) && a (n + 6)) = false →
+                    (a (n + 6) && a (n + 7)) = false →
+                      (∀ (s : Nat), s ≤ 4 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) →
+                        n / 128 % 2 = 1 ∧
+                          n / 64 % 2 = 0 ∧
+                            (n % 128 = 22 ∨
+                                n % 128 = 36 ∨
+                                  n % 128 = 40 ∨ n % 128 = 43 ∨ n % 128 = 48 ∨ n % 128 = 52 ∨ n % 128 = 54) ∧
+                              (n % 256 = 150 ∨
+                                n % 256 = 164 ∨
+                                  n % 256 = 168 ∨ n % 256 = 171 ∨ n % 256 = 176 ∨ n % 256 = 180 ∨ n % 256 = 182)
+hXorRec : ∀ (u c l nw : Bool), recoverLeftBit (u ^^ c) l nw = (u ^^ recoverLeftBit c l nw)
+hMod128OneZero : ∀ (x r : Nat), x % 128 = r % 128 → diag12Wave100100 x = diag12Wave100100 r
+hMod256_14OneZero : ∀ (x r : Nat), x % 256 = r % 256 → diag14Wave1001001 x = diag14Wave1001001 r
+x r : Nat
+hxr : x % 128 = r % 128
+h64 : x % 64 = r % 64
+hD64 : x / 64 % 2 = r / 64 % 2
+⊢ (if x / 128 % 2 = 0 then
+      if r / 64 % 2 = 0 then
+        decide
+          (r % 64 ∈
+            [1, 3, 5, 6, 7, 10, 12, 16, 17, 20, 21, 22, 23, 25, 27, 28, 29, 31, 33, 35, 36, 37, 39, 42, 43, 45, 47, 49,
+              51, 53, 56, 58, 59, 62, 63])
+      else
+        decide
+          (r % 64 ∈
+            [4, 5, 7, 9, 10, 11, 14, 16, 18, 21, 23, 24, 28, 30, 32, 36, 38, 40, 43, 44, 49, 51, 55, 56, 59, 60, 62])
+    else if r / 64 % 2 = 0 then diag14B2_1000100 x else diag14B3_1000100 x) =
+    if r / 128 % 2 = 0 then
+      if r / 64 % 2 = 0 then
+        decide
+          (r % 64 ∈
+            [1, 3, 5, 6, 7, 10, 12, 16, 17, 20, 21, 22, 23, 25, 27, 28, 29, 31, 33, 35, 36, 37, 39, 42, 43, 45, 47, 49,
+              51, 53, 56, 58, 59, 62, 63])
+      else
+        decide
+          (r % 64 ∈
+            [4, 5, 7, 9, 10, 11, 14, 16, 18, 21, 23, 24, 28, 30, 32, 36, 38, 40, 43, 44, 49, 51, 55, 56, 59, 60, 62])
+    else if r / 64 % 2 = 0 then diag14B2_1000100 r else diag14B3_1000100 r
+Rule30BitCollapseTransfer.lean:28998:41: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  m + 1 + sh
+in the target expression
+  (recoverLeftBit (a (n + 8) ^^ diag18Wave10010100110 (m + sh + 2)) (diag17Wave1001010011 (m + sh + 2))
+      !diag16Wave100101000 (m + sh + 1)) =
+    (a (n + 8) ^^ diag18Wave10010100110 (m + 1 + 2 + sh))
+
+case succ
+hT159 :
+  ((∀ (d : Nat), diag11Wave10000 (d + 64) = diag11Wave10000 d) ∧
+      ∀ (a : Nat → Bool) (n d r : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              a (n + 3) = false →
+                a (n + 4) = false →
+                  1 ≤ d →
+                    d + r = 2 * n + 11 → reconLeft a d r = diag11Wave10000 (d + if a (n + 2) = true then 8 else 0)) ∧
+    (∀ (a : Nat → Bool) (n : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              (a (n + 2) && a (n + 3)) = false →
+                (a (n + 3) && a (n + 4)) = false →
+                  (∀ (s : Nat), s ≤ 2 → subDiag a (2 * n + 7) 0 s = true ∧ subDiag a (2 * n + 7) 1 s = true) →
+                    n % 32 = 4 ∨ n % 32 = 9 ∨ n % 32 = 10 ∨ n % 32 = 13 ∨ n % 32 = 14 ∨ n % 32 = 17) ∧
+      (∀ (a : Nat → Bool) (n : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                (a (n + 2) && a (n + 3)) = false →
+                  (a (n + 3) && a (n + 4)) = false →
+                    (∀ (s : Nat), s ≤ 1 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) →
+                      (n % 32 = 1 ∨
+                          n % 32 = 4 ∨
+                            n % 32 = 7 ∨
+                              n % 32 = 8 ∨ n % 32 = 11 ∨ n % 32 = 16 ∨ n % 32 = 20 ∨ n % 32 = 22 ∨ n % 32 = 29) ∧
+                        (n % 32 = 1 ∨ n % 32 = 22 ∨ n % 32 = 29 →
+                            a (n + 2) = false ∧ a (n + 3) = true ∧ a (n + 4) = false) ∧
+                          (n % 32 = 4 ∨ n % 32 = 7 → a (n + 2) = true ∧ a (n + 3) = false ∧ a (n + 4) = false) ∧
+                            (n % 32 = 8 ∨ n % 32 = 11 → a (n + 2) = false ∧ a (n + 3) = false ∧ a (n + 4) = false) ∧
+                              (n % 32 = 16 → a (n + 2) = true ∧ a (n + 3) = false ∧ a (n + 4) = true) ∧
+                                (n % 32 = 20 → a (n + 2) = false ∧ a (n + 3) = false ∧ a (n + 4) = true)) ∧
+        ∀ (a : Nat → Bool) (n M : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            (∀ (k : Nat), k ≤ 6 → (a (n + k) && a (n + k + 1)) = false) →
+              1 ≤ M →
+                ¬(n % 32 = 1 ∨
+                      n % 32 = 4 ∨
+                        n % 32 = 7 ∨ n % 32 = 8 ∨ n % 32 = 11 ∨ n % 32 = 16 ∨ n % 32 = 20 ∨ n % 32 = 22 ∨ n % 32 = 29) →
+                  (¬∀ (s : Nat), s ≤ 4 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) ∧
+                    (M % 2 = 0 →
+                      (∀ (s : Nat), s ≤ 4 → subDiag a M 0 s = true ∧ subDiag a M 1 s = true) → 2 * n + 10 ≤ M)
+hT160 :
+  ((∀ (d : Nat), diag12Wave100000 (d + 64) = !diag12Wave100000 d ∧ diag12Wave100000 (d + 128) = diag12Wave100000 d) ∧
+      ∀ (a : Nat → Bool) (n d r : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              a (n + 3) = false →
+                a (n + 4) = false →
+                  1 ≤ d →
+                    d + r = 2 * n + 12 →
+                      reconLeft a d r = (a (n + 5) ^^ diag12Wave100000 (d + if a (n + 2) = true then 8 else 0))) ∧
+    ((∀ (d : Nat), diag12Wave100010 (d + 64) = !diag12Wave100010 d ∧ diag12Wave100010 (d + 128) = diag12Wave100010 d) ∧
+        ∀ (a : Nat → Bool) (n d r : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                a (n + 3) = false →
+                  a (n + 4) = true →
+                    1 ≤ d →
+                      d + r = 2 * n + 12 →
+                        reconLeft a d r = (a (n + 5) ^^ diag12Wave100010 (d + if a (n + 2) = true then 8 else 0))) ∧
+      ((∀ (d : Nat),
+            diag12Wave100100 (d + 64) = !diag12Wave100100 d ∧ diag12Wave100100 (d + 128) = diag12Wave100100 d) ∧
+          ∀ (a : Nat → Bool) (n d r : Nat),
+            (∀ (i : Nat), i < n → a i = false) →
+              a n = true →
+                a (n + 1) = false →
+                  a (n + 2) = false →
+                    a (n + 3) = true →
+                      a (n + 4) = false →
+                        1 ≤ d → d + r = 2 * n + 12 → reconLeft a d r = (a (n + 5) ^^ diag12Wave100100 d)) ∧
+        (∀ (a : Nat → Bool) (n : Nat),
+            (∀ (i : Nat), i < n → a i = false) →
+              a n = true →
+                a (n + 1) = false →
+                  (a (n + 2) && a (n + 3)) = false →
+                    (∀ (s : Nat), s ≤ 3 → subDiag a (2 * n + 5) 0 s = true ∧ subDiag a (2 * n + 5) 1 s = true) →
+                      (n % 64 = 2 ∨ n % 64 = 6 ∨ n % 64 = 39 ∨ n % 64 = 53 ∨ n % 64 = 57 → a (n + 5) = true) ∧
+                        (n % 64 = 7 ∨ n % 64 = 21 ∨ n % 64 = 25 ∨ n % 64 = 34 ∨ n % 64 = 38 → a (n + 5) = false)) ∧
+          (∀ (a : Nat → Bool) (n : Nat),
+              (∀ (i : Nat), i < n → a i = false) →
+                a n = true →
+                  a (n + 1) = false →
+                    (a (n + 2) && a (n + 3)) = false →
+                      (a (n + 3) && a (n + 4)) = false →
+                        (a (n + 4) && a (n + 5)) = false →
+                          (∀ (s : Nat), s ≤ 2 → subDiag a (2 * n + 7) 0 s = true ∧ subDiag a (2 * n + 7) 1 s = true) →
+                            n % 64 = 4 ∨
+                              n % 64 = 10 ∨
+                                n % 64 = 14 ∨
+                                  n % 64 = 36 ∨ n % 64 = 41 ∨ n % 64 = 42 ∨ n % 64 = 45 ∨ n % 64 = 46 ∨ n % 64 = 49) ∧
+            (∀ (a : Nat → Bool) (n : Nat),
+                (∀ (i : Nat), i < n → a i = false) →
+                  a n = true →
+                    a (n + 1) = false →
+                      (a (n + 2) && a (n + 3)) = false →
+                        (a (n + 3) && a (n + 4)) = false →
+                          (a (n + 4) && a (n + 5)) = false →
+                            (∀ (s : Nat), s ≤ 2 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) →
+                              n % 64 = 1 ∨
+                                n % 64 = 4 ∨
+                                  n % 64 = 7 ∨
+                                    n % 64 = 8 ∨
+                                      n % 64 = 11 ∨
+                                        n % 64 = 22 ∨
+                                          n % 64 = 29 ∨
+                                            n % 64 = 33 ∨
+                                              n % 64 = 36 ∨
+                                                n % 64 = 39 ∨
+                                                  n % 64 = 40 ∨
+                                                    n % 64 = 43 ∨
+                                                      n % 64 = 48 ∨ n % 64 = 52 ∨ n % 64 = 54 ∨ n % 64 = 61) ∧
+              ∀ (a : Nat → Bool) (n M : Nat),
+                (∀ (i : Nat), i < n → a i = false) →
+                  a n = true →
+                    (∀ (k : Nat), k ≤ 6 → (a (n + k) && a (n + k + 1)) = false) →
+                      1 ≤ M →
+                        n % 32 = 0 ∨
+                            n % 32 = 3 ∨
+                              n % 32 = 5 ∨
+                                n % 32 = 12 ∨
+                                  n % 32 = 15 ∨
+                                    n % 32 = 18 ∨
+                                      n % 32 = 19 ∨
+                                        n % 32 = 23 ∨
+                                          n % 32 = 24 ∨
+                                            n % 32 = 26 ∨ n % 32 = 27 ∨ n % 32 = 28 ∨ n % 32 = 30 ∨ n % 32 = 31 →
+                          (∀ (s : Nat), s ≤ 4 → subDiag a M 0 s = true ∧ subDiag a M 1 s = true) → 2 * n + 9 ≤ M
+hT164 :
+  ((∀ (a : Nat → Bool) (n d r : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              a (n + 3) = false →
+                a (n + 4) = false →
+                  a (n + 5) = false →
+                    1 ≤ d →
+                      d + r = 2 * n + 14 →
+                        reconLeft a d r =
+                          (!a (n + 6) ^^ diag14Wave1000001 (d + 64 + if a (n + 2) = true then 8 else 0))) ∧
+      ∀ (a : Nat → Bool) (n d r : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              a (n + 2) = false →
+                a (n + 3) = true →
+                  a (n + 4) = false →
+                    a (n + 5) = false →
+                      1 ≤ d → d + r = 2 * n + 14 → reconLeft a d r = (a (n + 6) ^^ diag14Wave1001001 (d + 64))) ∧
+    ((∀ (d : Nat),
+          diag15Wave10000010 (d + 256) = !diag15Wave10000010 d ∧ diag15Wave10000010 (d + 512) = diag15Wave10000010 d) ∧
+        (∀ (a : Nat → Bool) (n d r : Nat),
+            (∀ (i : Nat), i < n → a i = false) →
+              a n = true →
+                a (n + 1) = false →
+                  a (n + 3) = false →
+                    a (n + 4) = false →
+                      (a (n + 5) ^^ a (n + 6)) = true →
+                        1 ≤ d →
+                          d + r = 2 * n + 15 →
+                            reconLeft a d r =
+                              (!a (n + 5) ^^
+                                diag15Wave10000010
+                                  ((d + if a (n + 5) = true then 0 else 64) + if a (n + 2) = true then 8 else 0))) ∧
+          (∀ (d : Nat), diag15Wave10010001 (d + 256) = diag15Wave10010001 d) ∧
+            ∀ (a : Nat → Bool) (n d r : Nat),
+              (∀ (i : Nat), i < n → a i = false) →
+                a n = true →
+                  a (n + 1) = false →
+                    a (n + 2) = false →
+                      a (n + 3) = true →
+                        a (n + 4) = false →
+                          a (n + 5) = false →
+                            a (n + 6) = true → 1 ≤ d → d + r = 2 * n + 15 → reconLeft a d r = diag15Wave10010001 d) ∧
+      (∀ (a : Nat → Bool) (n : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                (a (n + 2) && a (n + 3)) = false →
+                  (a (n + 3) && a (n + 4)) = false →
+                    (a (n + 4) && a (n + 5)) = false →
+                      (a (n + 5) && a (n + 6)) = false →
+                        (∀ (s : Nat), s ≤ 4 → subDiag a (2 * n + 7) 0 s = true ∧ subDiag a (2 * n + 7) 1 s = true) →
+                          (n % 128 = 10 ∨
+                              n % 128 = 14 ∨
+                                n % 128 = 42 ∨
+                                  n % 128 = 45 ∨ n % 128 = 46 ∨ n % 128 = 49 ∨ n % 128 = 105 ∨ n % 128 = 109) ∧
+                            n % 256 ≠ 10 ∧ n % 256 ≠ 14 ∧ n % 256 ≠ 170 ∧ n % 256 ≠ 174) ∧
+        ∀ (a : Nat → Bool) (n : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                (a (n + 2) && a (n + 3)) = false →
+                  (a (n + 3) && a (n + 4)) = false →
+                    (a (n + 4) && a (n + 5)) = false →
+                      (a (n + 5) && a (n + 6)) = false →
+                        (∀ (s : Nat), s ≤ 3 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) →
+                          n % 256 ≠ 36 ∧
+                            n % 256 ≠ 39 ∧
+                              n % 256 ≠ 40 ∧
+                                n % 256 ≠ 43 ∧ n % 256 ≠ 132 ∧ n % 256 ≠ 135 ∧ n % 256 ≠ 136 ∧ n % 256 ≠ 139
+hT165 :
+  ((∀ (d : Nat), diag14Wave1000100 (d + 256) = diag14Wave1000100 d) ∧
+      (∀ (a : Nat → Bool) (n d r : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                a (n + 3) = false →
+                  a (n + 4) = true →
+                    a (n + 5) = false →
+                      1 ≤ d →
+                        d + r = 2 * n + 14 →
+                          reconLeft a d r =
+                            (a (n + 6) ^^ a (n + 2) ^^ diag14Wave1000100 (d + if a (n + 2) = true then 8 else 0))) ∧
+        (∀ (d : Nat), diag15Wave10001000 (d + 256) = diag15Wave10001000 d) ∧
+          ∀ (a : Nat → Bool) (n d r : Nat),
+            (∀ (i : Nat), i < n → a i = false) →
+              a n = true →
+                a (n + 1) = false →
+                  a (n + 3) = false →
+                    a (n + 4) = true →
+                      a (n + 5) = false →
+                        a (n + 6) = a (n + 2) →
+                          1 ≤ d →
+                            d + r = 2 * n + 15 →
+                              reconLeft a d r = diag15Wave10001000 (d + if a (n + 2) = true then 8 else 0)) ∧
+    (∀ (a : Nat → Bool) (n : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              (a (n + 2) && a (n + 3)) = false →
+                (a (n + 3) && a (n + 4)) = false →
+                  (a (n + 4) && a (n + 5)) = false →
+                    (a (n + 5) && a (n + 6)) = false →
+                      (∀ (s : Nat), s ≤ 4 → subDiag a (2 * n + 7) 0 s = true ∧ subDiag a (2 * n + 7) 1 s = true) →
+                        n / 64 % 2 = 0 ∧
+                          (n % 256 = 42 ∨
+                            n % 256 = 45 ∨
+                              n % 256 = 46 ∨
+                                n % 256 = 49 ∨ n % 256 = 138 ∨ n % 256 = 142 ∨ n % 256 = 173 ∨ n % 256 = 177)) ∧
+      ∀ (a : Nat → Bool) (n : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              (a (n + 2) && a (n + 3)) = false →
+                (a (n + 3) && a (n + 4)) = false →
+                  (a (n + 5) && a (n + 6)) = false →
+                    (∀ (s : Nat), s ≤ 5 → subDiag a (2 * n + 5) 0 s = true ∧ subDiag a (2 * n + 5) 1 s = true) →
+                      n % 256 ≠ 66 ∧ n % 256 ≠ 70 ∧ n % 256 ≠ 162 ∧ n % 256 ≠ 166
+hT166 :
+  ((∀ (d : Nat),
+        diag15Wave10000000 (d + 256) = !diag15Wave10000000 d ∧ diag15Wave10000000 (d + 512) = diag15Wave10000000 d) ∧
+      (∀ (a : Nat → Bool) (n d r : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                a (n + 3) = false →
+                  a (n + 4) = false →
+                    a (n + 5) = false →
+                      a (n + 6) = false →
+                        1 ≤ d →
+                          d + r = 2 * n + 15 →
+                            reconLeft a d r = diag15Wave10000000 (d + if a (n + 2) = true then 8 else 0)) ∧
+        (∀ (d : Nat), diag16Wave100100011 (d + 256) = diag16Wave100100011 d) ∧
+          (∀ (a : Nat → Bool) (n d r : Nat),
+              (∀ (i : Nat), i < n → a i = false) →
+                a n = true →
+                  a (n + 1) = false →
+                    a (n + 2) = false →
+                      a (n + 3) = true →
+                        a (n + 4) = false →
+                          a (n + 5) = false →
+                            a (n + 6) = true →
+                              1 ≤ d → d + r = 2 * n + 16 → reconLeft a d r = (a (n + 7) ^^ diag16Wave100100011 d)) ∧
+            (∀ (d : Nat), diag16Wave100010001 (d + 256) = diag16Wave100010001 d) ∧
+              ∀ (a : Nat → Bool) (n d r : Nat),
+                (∀ (i : Nat), i < n → a i = false) →
+                  a n = true →
+                    a (n + 1) = false →
+                      a (n + 3) = false →
+                        a (n + 4) = true →
+                          a (n + 5) = false →
+                            a (n + 6) = a (n + 2) →
+                              1 ≤ d →
+                                d + r = 2 * n + 16 →
+                                  reconLeft a d r =
+                                    (a (n + 7) ^^ diag16Wave100010001 (d + if a (n + 2) = true then 8 else 0))) ∧
+    (∀ (a : Nat → Bool) (n : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              (a (n + 2) && a (n + 3)) = false →
+                (a (n + 3) && a (n + 4)) = false →
+                  (a (n + 5) && a (n + 6)) = false →
+                    (∀ (s : Nat), s ≤ 5 → subDiag a (2 * n + 5) 0 s = true ∧ subDiag a (2 * n + 5) 1 s = true) →
+                      n % 256 = 7 ∨
+                        n % 256 = 34 ∨
+                          n % 256 = 38 ∨
+                            n % 256 = 135 ∨ n % 256 = 194 ∨ n % 256 = 198 ∨ n % 256 = 213 ∨ n % 256 = 217) ∧
+      (∀ (a : Nat → Bool) (n : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                (a (n + 2) && a (n + 3)) = false →
+                  (a (n + 3) && a (n + 4)) = false →
+                    (a (n + 4) && a (n + 5)) = false →
+                      (a (n + 5) && a (n + 6)) = false →
+                        (a (n + 6) && a (n + 7)) = false →
+                          (∀ (s : Nat), s ≤ 4 → subDiag a (2 * n + 7) 0 s = true ∧ subDiag a (2 * n + 7) 1 s = true) →
+                            n / 64 % 2 = 0 ∧
+                              (n % 256 = 42 ∨
+                                n % 256 = 46 ∨ n % 256 = 49 ∨ n % 256 = 138 ∨ n % 256 = 142 ∨ n % 256 = 177)) ∧
+        ∀ (a : Nat → Bool) (n : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                (a (n + 2) && a (n + 3)) = false →
+                  (a (n + 3) && a (n + 4)) = false →
+                    (a (n + 4) && a (n + 5)) = false →
+                      (a (n + 5) && a (n + 6)) = false →
+                        (a (n + 6) && a (n + 7)) = false →
+                          (∀ (s : Nat), s ≤ 4 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) →
+                            n / 64 % 2 = 0 ∧
+                              (n % 256 = 4 ∨
+                                n % 256 = 7 ∨
+                                  n % 256 = 8 ∨
+                                    n % 256 = 11 ∨
+                                      n % 256 = 22 ∨
+                                        n % 256 = 48 ∨
+                                          n % 256 = 52 ∨
+                                            n % 256 = 54 ∨
+                                              n % 256 = 150 ∨
+                                                n % 256 = 164 ∨
+                                                  n % 256 = 167 ∨
+                                                    n % 256 = 168 ∨
+                                                      n % 256 = 171 ∨ n % 256 = 176 ∨ n % 256 = 180 ∨ n % 256 = 182)
+hT169 :
+  ((∀ (d : Nat),
+        diag17Wave1000100011 (d + 256) = !diag17Wave1000100011 d ∧
+          diag17Wave1000100011 (d + 512) = diag17Wave1000100011 d) ∧
+      (∀ (a : Nat → Bool) (n d r : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                a (n + 3) = false →
+                  a (n + 4) = true →
+                    a (n + 5) = false →
+                      a (n + 6) = a (n + 2) →
+                        a (n + 7) = true →
+                          1 ≤ d →
+                            d + r = 2 * n + 17 →
+                              reconLeft a d r = diag17Wave1000100011 (d + if a (n + 2) = true then 8 else 0)) ∧
+        (∀ (d : Nat),
+            diag17Wave1000100010 (d + 256) = !diag17Wave1000100010 d ∧
+              diag17Wave1000100010 (d + 512) = diag17Wave1000100010 d) ∧
+          ∀ (a : Nat → Bool) (n d r : Nat),
+            (∀ (i : Nat), i < n → a i = false) →
+              a n = true →
+                a (n + 1) = false →
+                  a (n + 3) = false →
+                    a (n + 4) = true →
+                      a (n + 5) = false →
+                        a (n + 6) = a (n + 2) →
+                          a (n + 7) = false →
+                            1 ≤ d →
+                              d + r = 2 * n + 17 →
+                                reconLeft a d r = diag17Wave1000100010 (d + if a (n + 2) = true then 8 else 0)) ∧
+    (∀ (a : Nat → Bool) (n : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              (a (n + 2) && a (n + 3)) = false →
+                (a (n + 3) && a (n + 4)) = false →
+                  (a (n + 4) && a (n + 5)) = false →
+                    (a (n + 5) && a (n + 6)) = false →
+                      (a (n + 6) && a (n + 7)) = false →
+                        (∀ (s : Nat), s ≤ 5 → subDiag a (2 * n + 7) 0 s = true ∧ subDiag a (2 * n + 7) 1 s = true) →
+                          n / 64 % 2 = 0 ∧
+                            (n % 128 = 10 ∨ n % 128 = 14 ∨ n % 128 = 42 ∨ n % 128 = 49) ∧
+                              (n % 256 = 42 ∨ n % 256 = 138 ∨ n % 256 = 142 ∨ n % 256 = 177)) ∧
+      ∀ (a : Nat → Bool) (n : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              (a (n + 2) && a (n + 3)) = false →
+                (a (n + 3) && a (n + 4)) = false →
+                  (a (n + 4) && a (n + 5)) = false →
+                    (a (n + 5) && a (n + 6)) = false →
+                      (a (n + 6) && a (n + 7)) = false →
+                        (∀ (s : Nat), s ≤ 4 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) →
+                          n / 64 % 2 = 0 ∧
+                            (n % 128 = 22 ∨
+                                n % 128 = 36 ∨
+                                  n % 128 = 40 ∨ n % 128 = 43 ∨ n % 128 = 48 ∨ n % 128 = 52 ∨ n % 128 = 54) ∧
+                              (n % 256 = 22 ∨
+                                n % 256 = 54 ∨
+                                  n % 256 = 150 ∨
+                                    n % 256 = 164 ∨
+                                      n % 256 = 168 ∨ n % 256 = 171 ∨ n % 256 = 176 ∨ n % 256 = 180 ∨ n % 256 = 182)
+hT170 :
+  ((∀ (d : Nat), diag15Wave10010100 (d + 256) = diag15Wave10010100 d) ∧
+      (∀ (a : Nat → Bool) (n d r : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                a (n + 2) = false →
+                  a (n + 3) = true →
+                    a (n + 4) = false →
+                      a (n + 6) = false →
+                        1 ≤ d →
+                          d + r = 2 * n + 15 →
+                            reconLeft a d r = diag15Wave10010100 (d + if a (n + 5) = true then 0 else 64)) ∧
+        (∀ (d : Nat), diag16Wave100101000 (d + 256) = diag16Wave100101000 d) ∧
+          (∀ (a : Nat → Bool) (n d r : Nat),
+              (∀ (i : Nat), i < n → a i = false) →
+                a n = true →
+                  a (n + 1) = false →
+                    a (n + 2) = false →
+                      a (n + 3) = true →
+                        a (n + 4) = false →
+                          a (n + 6) = false →
+                            1 ≤ d →
+                              d + r = 2 * n + 16 →
+                                reconLeft a d r =
+                                  (a (n + 7) ^^ diag16Wave100101000 (d + if a (n + 5) = true then 0 else 64))) ∧
+            (∀ (d : Nat),
+                diag17Wave1001010011 (d + 256) = !diag17Wave1001010011 d ∧
+                  diag17Wave1001010011 (d + 512) = diag17Wave1001010011 d) ∧
+              ∀ (a : Nat → Bool) (n d r : Nat),
+                (∀ (i : Nat), i < n → a i = false) →
+                  a n = true →
+                    a (n + 1) = false →
+                      a (n + 2) = false →
+                        a (n + 3) = true →
+                          a (n + 4) = false →
+                            a (n + 6) = false →
+                              a (n + 7) = true →
+                                1 ≤ d →
+                                  d + r = 2 * n + 17 →
+                                    reconLeft a d r = diag17Wave1001010011 (d + if a (n + 5) = true then 0 else 64)) ∧
+    ∀ (a : Nat → Bool) (n : Nat),
+      (∀ (i : Nat), i < n → a i = false) →
+        a n = true →
+          a (n + 1) = false →
+            (a (n + 2) && a (n + 3)) = false →
+              (a (n + 3) && a (n + 4)) = false →
+                (a (n + 4) && a (n + 5)) = false →
+                  (a (n + 5) && a (n + 6)) = false →
+                    (a (n + 6) && a (n + 7)) = false →
+                      (∀ (s : Nat), s ≤ 4 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) →
+                        n / 128 % 2 = 1 ∧
+                          n / 64 % 2 = 0 ∧
+                            (n % 128 = 22 ∨
+                                n % 128 = 36 ∨
+                                  n % 128 = 40 ∨ n % 128 = 43 ∨ n % 128 = 48 ∨ n % 128 = 52 ∨ n % 128 = 54) ∧
+                              (n % 256 = 150 ∨
+                                n % 256 = 164 ∨
+                                  n % 256 = 168 ∨ n % 256 = 171 ∨ n % 256 = 176 ∨ n % 256 = 180 ∨ n % 256 = 182)
+hXorRec : ∀ (u c l nw : Bool), recoverLeftBit (u ^^ c) l nw = (u ^^ recoverLeftBit c l nw)
+hMod128OneZero : ∀ (x r : Nat), x % 128 = r % 128 → diag12Wave100100 x = diag12Wave100100 r
+hMod256_14OneZero : ∀ (x r : Nat), x % 256 = r % 256 → diag14Wave1001001 x = diag14Wave1001001 r
+hMod128_14ZeroOne : ∀ (x r : Nat), x % 128 = r % 128 → diag14Wave1000100 x = diag14Wave1000100 r
+hMod256_16OneZero : ∀ (x r : Nat), x % 256 = r % 256 → diag16Wave100101000 x = diag16Wave100101000 r
+hMod256_16ZeroOne : ∀ (x r : Nat), x % 256 = r % 256 → diag16Wave100010001 x = diag16Wave100010001 r
+hMod512_17OneZeroT : ∀ (x r : Nat), x % 512 = r % 512 → diag17Wave1001010011 x = diag17Wave1001010011 r
+hMod512_17ZeroOneF : ∀ (x r : Nat), x % 512 = r % 512 → diag17Wave1000100010 x = diag17Wave1000100010 r
+hMod512_18OneZeroT : ∀ (x r : Nat), x % 512 = r % 512 → diag18Wave10010100110 x = diag18Wave10010100110 r
+hMod512_18ZeroOneF : ∀ (x r : Nat), x % 512 = r % 512 → diag18Wave10001000100 x = diag18Wave10001000100 r
+hExpand64 :
+  ∀ (P : Nat → Prop),
+    P 0 ∧
+        P 1 ∧
+          P 2 ∧
+            P 3 ∧
+              P 4 ∧
+                P 5 ∧
+                  P 6 ∧
+                    P 7 ∧
+                      P 8 ∧
+                        P 9 ∧
+                          P 10 ∧
+                            P 11 ∧
+                              P 12 ∧
+                                P 13 ∧
+                                  P 14 ∧
+                                    P 15 ∧
+                                      P 16 ∧
+                                        P 17 ∧
+                                          P 18 ∧
+                                            P 19 ∧
+                                              P 20 ∧
+                                                P 21 ∧
+                                                  P 22 ∧
+                                                    P 23 ∧
+                                                      P 24 ∧
+                                                        P 25 ∧
+                                                          P 26 ∧
+                                                            P 27 ∧
+                                                              P 28 ∧
+                                                                P 29 ∧
+                                                                  P 30 ∧
+                                                                    P 31 ∧
+                                                                      P 32 ∧
+                                                                        P 33 ∧
+                                                                          P 34 ∧
+                                                                            P 35 ∧
+                                                                              P 36 ∧
+                                                                                P 37 ∧
+                                                                                  P 38 ∧
+                                                                                    P 39 ∧
+                                                                                      P 40 ∧
+                                                                                        P 41 ∧
+                                                                                          P 42 ∧
+                                                                                            P 43 ∧
+                                                                                              P 44 ∧
+                                                                                                P 45 ∧
+                                                                                                  P 46 ∧
+                                                                                                    P 47 ∧ P 48 ∧ ⋯ →
+      ∀ (k : Nat), k < 64 → P k
+hStep18OneZeroTWave :
+  ∀ (m : Nat),
+    (recoverLeftBit (diag18Wave10010100110 (m + 2)) (diag17Wave1001010011 (m + 2)) !diag16Wave100101000 (m + 1)) =
+      diag18Wave10010100110 (m + 3)
+hStep18ZeroOneFWave :
+  ∀ (m : Nat),
+    recoverLeftBit (diag18Wave10001000100 (m + 2)) (diag17Wave1000100010 (m + 2)) (diag16Wave100010001 (m + 1)) =
+      diag18Wave10001000100 (m + 3)
+a : Nat → Bool
+n d r : Nat
+hZero : ∀ (i : Nat), i < n → a i = false
+han : a n = true
+han1 : a (n + 1) = false
+han2 : a (n + 2) = false
+han3 : a (n + 3) = true
+han4 : a (n + 4) = false
+han6 : a (n + 6) = false
+han7 : a (n + 7) = true
+hd : 1 ≤ d
+hSum : d + r = 2 * n + 18
+sh : Nat := if a (n + 5) = true then 0 else 64
+m : Nat
+ih :
+  (∀ (r0 : Nat), m + 1 + r0 = 2 * n + 18 → reconLeft a (m + 1) r0 = (a (n + 8) ^^ diag18Wave10010100110 (m + 1 + sh))) ∧
+    ∀ (r0 : Nat), m + 2 + r0 = 2 * n + 18 → reconLeft a (m + 2) r0 = (a (n + 8) ^^ diag18Wave10010100110 (m + 2 + sh))
+r0 : Nat
+hr0 : m + 1 + 2 + r0 = 2 * n + 18
+hNext : reconLeft a (m + 2) (r0 + 1) = (a (n + 8) ^^ diag18Wave10010100110 (m + 2 + sh))
+hCurr : reconLeft a (m + 2) r0 = diag17Wave1001010011 (m + 2 + sh)
+hRight : reconLeft a (m + 1) r0 = !diag16Wave100101000 (m + sh + 1)
+hNot16 : (true ^^ diag16Wave100101000 (m + 1 + sh)) = !diag16Wave100101000 (m + sh + 1)
+hAdd2 : m + 2 + sh = m + sh + 2
+hAdd1 : m + 1 + sh = m + sh + 1
+hAdd3 : m + 1 + 2 + sh = m + sh + 3
+⊢ (recoverLeftBit (a (n + 8) ^^ diag18Wave10010100110 (m + sh + 2)) (diag17Wave1001010011 (m + sh + 2))
+      !diag16Wave100101000 (m + sh + 1)) =
+    (a (n + 8) ^^ diag18Wave10010100110 (m + 1 + 2 + sh))
+Rule30BitCollapseTransfer.lean:30048:40: error: Application type mismatch: The argument
+  a
+has type
+  Nat → Bool
+but is expected to have type
+  Nat
+in the application
+  hT168.left.right.right.right.right.left a
+Rule30BitCollapseTransfer.lean:30112:22: error: Function expected at
+  hT168.left.right.right.right.right.right
+but this term has type
+  (∀ (a : Nat → Bool) (n d r : Nat),
+      (∀ (i : Nat), i < n → a i = false) →
+        a n = true →
+          a (n + 1) = false →
+            a (n + 3) = false →
+              a (n + 4) = false →
+                a (n + 5) = false →
+                  a (n + 6) = true →
+                    a (n + 7) = false →
+                      1 ≤ d →
+                        d + r = 2 * n + 17 →
+                          reconLeft a d r = diag17Wave1000000100 (d + if a (n + 2) = true then 8 else 0)) ∧
+    ∀ (a : Nat → Bool) (n d r : Nat),
+      (∀ (i : Nat), i < n → a i = false) →
+        a n = true →
+          a (n + 1) = false →
+            a (n + 3) = false →
+              a (n + 4) = false →
+                a (n + 5) = true →
+                  a (n + 6) = false →
+                    a (n + 7) = !a (n + 2) →
+                      1 ≤ d →
+                        d + r = 2 * n + 17 →
+                          reconLeft a d r =
+                            (a (n + 7) ^^ diag17Wave1000000100 (d + 192 + if a (n + 2) = true then 8 else 0))
+
+Note: Expected a function because this term is being applied to the argument
+  a
+Rule30BitCollapseTransfer.lean:30148:44: error: Tactic `rfl` failed: The left-hand side
+  false
+is not definitionally equal to the right-hand side
+  true
+
+case false.true.refl
+hT158 :
+  (∀ (a : Nat → Bool) (n : Nat),
+      (∀ (i : Nat), i < n → a i = false) →
+        a n = true → a (n + 1) = false → n % 4 = 0 → subDiag a (2 * n + 5) 0 0 = false) ∧
+    (∀ (a : Nat → Bool) (n : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              (a (n + 2) && a (n + 3)) = false →
+                (∀ (s : Nat), s ≤ 2 → subDiag a (2 * n + 5) 0 s = true ∧ subDiag a (2 * n + 5) 1 s = true) →
+                  (n % 32 = 2 ∨ n % 32 = 6 ∨ n % 32 = 7 ∨ n % 32 = 21 ∨ n % 32 = 25) ∧
+                    a (n + 4) = false ∧
+                      (n % 32 = 2 ∨ n % 32 = 21 → a (n + 2) = true ∧ a (n + 3) = false ∧ a (n + 4) = false) ∧
+                        (n % 32 = 6 ∨ n % 32 = 25 → a (n + 2) = false ∧ a (n + 3) = false ∧ a (n + 4) = false) ∧
+                          (n % 32 = 7 → a (n + 2) = false ∧ a (n + 3) = true ∧ a (n + 4) = false)) ∧
+      ∀ (a : Nat → Bool) (n M : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          (∀ (k : Nat), k ≤ 5 → (a (n + k) && a (n + k + 1)) = false) →
+            1 ≤ M →
+              ¬(n % 32 = 2 ∨ n % 32 = 6 ∨ n % 32 = 7 ∨ n % 32 = 21 ∨ n % 32 = 25) →
+                (∀ (s : Nat), s ≤ 4 → subDiag a M 0 s = true ∧ subDiag a M 1 s = true) → 2 * n + 7 ≤ M
+hT159 :
+  ((∀ (d : Nat), diag11Wave10000 (d + 64) = diag11Wave10000 d) ∧
+      ∀ (a : Nat → Bool) (n d r : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              a (n + 3) = false →
+                a (n + 4) = false →
+                  1 ≤ d →
+                    d + r = 2 * n + 11 → reconLeft a d r = diag11Wave10000 (d + if a (n + 2) = true then 8 else 0)) ∧
+    (∀ (a : Nat → Bool) (n : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              (a (n + 2) && a (n + 3)) = false →
+                (a (n + 3) && a (n + 4)) = false →
+                  (∀ (s : Nat), s ≤ 2 → subDiag a (2 * n + 7) 0 s = true ∧ subDiag a (2 * n + 7) 1 s = true) →
+                    n % 32 = 4 ∨ n % 32 = 9 ∨ n % 32 = 10 ∨ n % 32 = 13 ∨ n % 32 = 14 ∨ n % 32 = 17) ∧
+      (∀ (a : Nat → Bool) (n : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                (a (n + 2) && a (n + 3)) = false →
+                  (a (n + 3) && a (n + 4)) = false →
+                    (∀ (s : Nat), s ≤ 1 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) →
+                      (n % 32 = 1 ∨
+                          n % 32 = 4 ∨
+                            n % 32 = 7 ∨
+                              n % 32 = 8 ∨ n % 32 = 11 ∨ n % 32 = 16 ∨ n % 32 = 20 ∨ n % 32 = 22 ∨ n % 32 = 29) ∧
+                        (n % 32 = 1 ∨ n % 32 = 22 ∨ n % 32 = 29 →
+                            a (n + 2) = false ∧ a (n + 3) = true ∧ a (n + 4) = false) ∧
+                          (n % 32 = 4 ∨ n % 32 = 7 → a (n + 2) = true ∧ a (n + 3) = false ∧ a (n + 4) = false) ∧
+                            (n % 32 = 8 ∨ n % 32 = 11 → a (n + 2) = false ∧ a (n + 3) = false ∧ a (n + 4) = false) ∧
+                              (n % 32 = 16 → a (n + 2) = true ∧ a (n + 3) = false ∧ a (n + 4) = true) ∧
+                                (n % 32 = 20 → a (n + 2) = false ∧ a (n + 3) = false ∧ a (n + 4) = true)) ∧
+        ∀ (a : Nat → Bool) (n M : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            (∀ (k : Nat), k ≤ 6 → (a (n + k) && a (n + k + 1)) = false) →
+              1 ≤ M →
+                ¬(n % 32 = 1 ∨
+                      n % 32 = 4 ∨
+                        n % 32 = 7 ∨ n % 32 = 8 ∨ n % 32 = 11 ∨ n % 32 = 16 ∨ n % 32 = 20 ∨ n % 32 = 22 ∨ n % 32 = 29) →
+                  (¬∀ (s : Nat), s ≤ 4 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) ∧
+                    (M % 2 = 0 →
+                      (∀ (s : Nat), s ≤ 4 → subDiag a M 0 s = true ∧ subDiag a M 1 s = true) → 2 * n + 10 ≤ M)
+hT160 :
+  ((∀ (d : Nat), diag12Wave100000 (d + 64) = !diag12Wave100000 d ∧ diag12Wave100000 (d + 128) = diag12Wave100000 d) ∧
+      ∀ (a : Nat → Bool) (n d r : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              a (n + 3) = false →
+                a (n + 4) = false →
+                  1 ≤ d →
+                    d + r = 2 * n + 12 →
+                      reconLeft a d r = (a (n + 5) ^^ diag12Wave100000 (d + if a (n + 2) = true then 8 else 0))) ∧
+    ((∀ (d : Nat), diag12Wave100010 (d + 64) = !diag12Wave100010 d ∧ diag12Wave100010 (d + 128) = diag12Wave100010 d) ∧
+        ∀ (a : Nat → Bool) (n d r : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                a (n + 3) = false →
+                  a (n + 4) = true →
+                    1 ≤ d →
+                      d + r = 2 * n + 12 →
+                        reconLeft a d r = (a (n + 5) ^^ diag12Wave100010 (d + if a (n + 2) = true then 8 else 0))) ∧
+      ((∀ (d : Nat),
+            diag12Wave100100 (d + 64) = !diag12Wave100100 d ∧ diag12Wave100100 (d + 128) = diag12Wave100100 d) ∧
+          ∀ (a : Nat → Bool) (n d r : Nat),
+            (∀ (i : Nat), i < n → a i = false) →
+              a n = true →
+                a (n + 1) = false →
+                  a (n + 2) = false →
+                    a (n + 3) = true →
+                      a (n + 4) = false →
+                        1 ≤ d → d + r = 2 * n + 12 → reconLeft a d r = (a (n + 5) ^^ diag12Wave100100 d)) ∧
+        (∀ (a : Nat → Bool) (n : Nat),
+            (∀ (i : Nat), i < n → a i = false) →
+              a n = true →
+                a (n + 1) = false →
+                  (a (n + 2) && a (n + 3)) = false →
+                    (∀ (s : Nat), s ≤ 3 → subDiag a (2 * n + 5) 0 s = true ∧ subDiag a (2 * n + 5) 1 s = true) →
+                      (n % 64 = 2 ∨ n % 64 = 6 ∨ n % 64 = 39 ∨ n % 64 = 53 ∨ n % 64 = 57 → a (n + 5) = true) ∧
+                        (n % 64 = 7 ∨ n % 64 = 21 ∨ n % 64 = 25 ∨ n % 64 = 34 ∨ n % 64 = 38 → a (n + 5) = false)) ∧
+          (∀ (a : Nat → Bool) (n : Nat),
+              (∀ (i : Nat), i < n → a i = false) →
+                a n = true →
+                  a (n + 1) = false →
+                    (a (n + 2) && a (n + 3)) = false →
+                      (a (n + 3) && a (n + 4)) = false →
+                        (a (n + 4) && a (n + 5)) = false →
+                          (∀ (s : Nat), s ≤ 2 → subDiag a (2 * n + 7) 0 s = true ∧ subDiag a (2 * n + 7) 1 s = true) →
+                            n % 64 = 4 ∨
+                              n % 64 = 10 ∨
+                                n % 64 = 14 ∨
+                                  n % 64 = 36 ∨ n % 64 = 41 ∨ n % 64 = 42 ∨ n % 64 = 45 ∨ n % 64 = 46 ∨ n % 64 = 49) ∧
+            (∀ (a : Nat → Bool) (n : Nat),
+                (∀ (i : Nat), i < n → a i = false) →
+                  a n = true →
+                    a (n + 1) = false →
+                      (a (n + 2) && a (n + 3)) = false →
+                        (a (n + 3) && a (n + 4)) = false →
+                          (a (n + 4) && a (n + 5)) = false →
+                            (∀ (s : Nat), s ≤ 2 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) →
+                              n % 64 = 1 ∨
+                                n % 64 = 4 ∨
+                                  n % 64 = 7 ∨
+                                    n % 64 = 8 ∨
+                                      n % 64 = 11 ∨
+                                        n % 64 = 22 ∨
+                                          n % 64 = 29 ∨
+                                            n % 64 = 33 ∨
+                                              n % 64 = 36 ∨
+                                                n % 64 = 39 ∨
+                                                  n % 64 = 40 ∨
+                                                    n % 64 = 43 ∨
+                                                      n % 64 = 48 ∨ n % 64 = 52 ∨ n % 64 = 54 ∨ n % 64 = 61) ∧
+              ∀ (a : Nat → Bool) (n M : Nat),
+                (∀ (i : Nat), i < n → a i = false) →
+                  a n = true →
+                    (∀ (k : Nat), k ≤ 6 → (a (n + k) && a (n + k + 1)) = false) →
+                      1 ≤ M →
+                        n % 32 = 0 ∨
+                            n % 32 = 3 ∨
+                              n % 32 = 5 ∨
+                                n % 32 = 12 ∨
+                                  n % 32 = 15 ∨
+                                    n % 32 = 18 ∨
+                                      n % 32 = 19 ∨
+                                        n % 32 = 23 ∨
+                                          n % 32 = 24 ∨
+                                            n % 32 = 26 ∨ n % 32 = 27 ∨ n % 32 = 28 ∨ n % 32 = 30 ∨ n % 32 = 31 →
+                          (∀ (s : Nat), s ≤ 4 → subDiag a M 0 s = true ∧ subDiag a M 1 s = true) → 2 * n + 9 ≤ M
+hT164 :
+  ((∀ (a : Nat → Bool) (n d r : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              a (n + 3) = false →
+                a (n + 4) = false →
+                  a (n + 5) = false →
+                    1 ≤ d →
+                      d + r = 2 * n + 14 →
+                        reconLeft a d r =
+                          (!a (n + 6) ^^ diag14Wave1000001 (d + 64 + if a (n + 2) = true then 8 else 0))) ∧
+      ∀ (a : Nat → Bool) (n d r : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              a (n + 2) = false →
+                a (n + 3) = true →
+                  a (n + 4) = false →
+                    a (n + 5) = false →
+                      1 ≤ d → d + r = 2 * n + 14 → reconLeft a d r = (a (n + 6) ^^ diag14Wave1001001 (d + 64))) ∧
+    ((∀ (d : Nat),
+          diag15Wave10000010 (d + 256) = !diag15Wave10000010 d ∧ diag15Wave10000010 (d + 512) = diag15Wave10000010 d) ∧
+        (∀ (a : Nat → Bool) (n d r : Nat),
+            (∀ (i : Nat), i < n → a i = false) →
+              a n = true →
+                a (n + 1) = false →
+                  a (n + 3) = false →
+                    a (n + 4) = false →
+                      (a (n + 5) ^^ a (n + 6)) = true →
+                        1 ≤ d →
+                          d + r = 2 * n + 15 →
+                            reconLeft a d r =
+                              (!a (n + 5) ^^
+                                diag15Wave10000010
+                                  ((d + if a (n + 5) = true then 0 else 64) + if a (n + 2) = true then 8 else 0))) ∧
+          (∀ (d : Nat), diag15Wave10010001 (d + 256) = diag15Wave10010001 d) ∧
+            ∀ (a : Nat → Bool) (n d r : Nat),
+              (∀ (i : Nat), i < n → a i = false) →
+                a n = true →
+                  a (n + 1) = false →
+                    a (n + 2) = false →
+                      a (n + 3) = true →
+                        a (n + 4) = false →
+                          a (n + 5) = false →
+                            a (n + 6) = true → 1 ≤ d → d + r = 2 * n + 15 → reconLeft a d r = diag15Wave10010001 d) ∧
+      (∀ (a : Nat → Bool) (n : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                (a (n + 2) && a (n + 3)) = false →
+                  (a (n + 3) && a (n + 4)) = false →
+                    (a (n + 4) && a (n + 5)) = false →
+                      (a (n + 5) && a (n + 6)) = false →
+                        (∀ (s : Nat), s ≤ 4 → subDiag a (2 * n + 7) 0 s = true ∧ subDiag a (2 * n + 7) 1 s = true) →
+                          (n % 128 = 10 ∨
+                              n % 128 = 14 ∨
+                                n % 128 = 42 ∨
+                                  n % 128 = 45 ∨ n % 128 = 46 ∨ n % 128 = 49 ∨ n % 128 = 105 ∨ n % 128 = 109) ∧
+                            n % 256 ≠ 10 ∧ n % 256 ≠ 14 ∧ n % 256 ≠ 170 ∧ n % 256 ≠ 174) ∧
+        ∀ (a : Nat → Bool) (n : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                (a (n + 2) && a (n + 3)) = false →
+                  (a (n + 3) && a (n + 4)) = false →
+                    (a (n + 4) && a (n + 5)) = false →
+                      (a (n + 5) && a (n + 6)) = false →
+                        (∀ (s : Nat), s ≤ 3 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) →
+                          n % 256 ≠ 36 ∧
+                            n % 256 ≠ 39 ∧
+                              n % 256 ≠ 40 ∧
+                                n % 256 ≠ 43 ∧ n % 256 ≠ 132 ∧ n % 256 ≠ 135 ∧ n % 256 ≠ 136 ∧ n % 256 ≠ 139
+hT167 :
+  ((∀ (d : Nat), diag16Wave100000010 (d + 512) = diag16Wave100000010 d) ∧
+      (∀ (a : Nat → Bool) (n d r : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                a (n + 3) = false →
+                  a (n + 4) = false →
+                    a (n + 5) = false →
+                      a (n + 6) = true →
+                        1 ≤ d →
+                          d + r = 2 * n + 16 →
+                            reconLeft a d r =
+                              (a (n + 7) ^^ diag16Wave100000010 (d + if a (n + 2) = true then 8 else 0))) ∧
+        ∀ (a : Nat → Bool) (n d r : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                a (n + 3) = false →
+                  a (n + 4) = false →
+                    a (n + 5) = true →
+                      a (n + 6) = false →
+                        1 ≤ d →
+                          d + r = 2 * n + 16 →
+                            reconLeft a d r =
+                              (a (n + 7) ^^ !a (n + 2) ^^
+                                diag16Wave100000010 (d + 192 + if a (n + 2) = true then 8 else 0))) ∧
+    (∀ (a : Nat → Bool) (n : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              (a (n + 2) && a (n + 3)) = false →
+                (a (n + 3) && a (n + 4)) = false →
+                  (a (n + 5) && a (n + 6)) = false →
+                    (a (n + 6) && a (n + 7)) = false →
+                      (∀ (s : Nat), s ≤ 5 → subDiag a (2 * n + 5) 0 s = true ∧ subDiag a (2 * n + 5) 1 s = true) →
+                        (n % 128 = 7 ∨ n % 128 = 66 ∨ n % 128 = 70 ∨ n % 128 = 85 ∨ n % 128 = 89) ∧
+                          (n % 256 = 7 ∨
+                            n % 256 = 135 ∨ n % 256 = 194 ∨ n % 256 = 198 ∨ n % 256 = 213 ∨ n % 256 = 217)) ∧
+      ∀ (a : Nat → Bool) (n : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              (a (n + 2) && a (n + 3)) = false →
+                (a (n + 3) && a (n + 4)) = false →
+                  (a (n + 4) && a (n + 5)) = false →
+                    (a (n + 5) && a (n + 6)) = false →
+                      (a (n + 6) && a (n + 7)) = false →
+                        (∀ (s : Nat), s ≤ 4 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) →
+                          n / 64 % 2 = 0 ∧
+                            (n % 128 = 7 ∨
+                                n % 128 = 11 ∨
+                                  n % 128 = 22 ∨
+                                    n % 128 = 36 ∨
+                                      n % 128 = 39 ∨
+                                        n % 128 = 40 ∨ n % 128 = 43 ∨ n % 128 = 48 ∨ n % 128 = 52 ∨ n % 128 = 54) ∧
+                              (n % 256 = 7 ∨
+                                n % 256 = 11 ∨
+                                  n % 256 = 22 ∨
+                                    n % 256 = 48 ∨
+                                      n % 256 = 52 ∨
+                                        n % 256 = 54 ∨
+                                          n % 256 = 150 ∨
+                                            n % 256 = 164 ∨
+                                              n % 256 = 167 ∨
+                                                n % 256 = 168 ∨
+                                                  n % 256 = 171 ∨ n % 256 = 176 ∨ n % 256 = 180 ∨ n % 256 = 182)
+hT168 :
+  ((∀ (d : Nat), diag16Wave100000000 (d + 512) = diag16Wave100000000 d) ∧
+      (∀ (a : Nat → Bool) (n d r : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                a (n + 3) = false →
+                  a (n + 4) = false →
+                    a (n + 5) = false →
+                      a (n + 6) = false →
+                        1 ≤ d →
+                          d + r = 2 * n + 16 →
+                            reconLeft a d r =
+                              (a (n + 7) ^^ diag16Wave100000000 (d + if a (n + 2) = true then 8 else 0))) ∧
+        (∀ (d : Nat), diag17Wave1000000000 (d + 512) = diag17Wave1000000000 d) ∧
+          (∀ (a : Nat → Bool) (n d r : Nat),
+              (∀ (i : Nat), i < n → a i = false) →
+                a n = true →
+                  a (n + 1) = false →
+                    a (n + 3) = false →
+                      a (n + 4) = false →
+                        a (n + 5) = false →
+                          a (n + 6) = false →
+                            a (n + 7) = false →
+                              1 ≤ d →
+                                d + r = 2 * n + 17 →
+                                  reconLeft a d r = diag17Wave1000000000 (d + if a (n + 2) = true then 8 else 0)) ∧
+            (∀ (d : Nat), diag17Wave1000000100 (d + 512) = diag17Wave1000000100 d) ∧
+              (∀ (a : Nat → Bool) (n d r : Nat),
+                  (∀ (i : Nat), i < n → a i = false) →
+                    a n = true →
+                      a (n + 1) = false →
+                        a (n + 3) = false →
+                          a (n + 4) = false →
+                            a (n + 5) = false →
+                              a (n + 6) = true →
+                                a (n + 7) = false →
+                                  1 ≤ d →
+                                    d + r = 2 * n + 17 →
+                                      reconLeft a d r = diag17Wave1000000100 (d + if a (n + 2) = true then 8 else 0)) ∧
+                ∀ (a : Nat → Bool) (n d r : Nat),
+                  (∀ (i : Nat), i < n → a i = false) →
+                    a n = true →
+                      a (n + 1) = false →
+                        a (n + 3) = false →
+                          a (n + 4) = false →
+                            a (n + 5) = true →
+                              a (n + 6) = false →
+                                a (n + 7) = !a (n + 2) →
+                                  1 ≤ d →
+                                    d + r = 2 * n + 17 →
+                                      reconLeft a d r =
+                                        (a (n + 7) ^^
+                                          diag17Wave1000000100 (d + 192 + if a (n + 2) = true then 8 else 0))) ∧
+    (∀ (a : Nat → Bool) (n : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              (a (n + 2) && a (n + 3)) = false →
+                (a (n + 3) && a (n + 4)) = false →
+                  (a (n + 5) && a (n + 6)) = false →
+                    (a (n + 6) && a (n + 7)) = false →
+                      (∀ (s : Nat), s ≤ 6 → subDiag a (2 * n + 5) 0 s = true ∧ subDiag a (2 * n + 5) 1 s = true) →
+                        (n % 128 = 7 ∨ n % 128 = 66 ∨ n % 128 = 70) ∧
+                          (n % 256 = 7 ∨ n % 256 = 135 ∨ n % 256 = 194 ∨ n % 256 = 198)) ∧
+      (∀ (a : Nat → Bool) (n : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                (a (n + 2) && a (n + 3)) = false →
+                  (a (n + 3) && a (n + 4)) = false →
+                    (a (n + 4) && a (n + 5)) = false →
+                      (a (n + 5) && a (n + 6)) = false →
+                        (a (n + 6) && a (n + 7)) = false →
+                          (∀ (s : Nat), s ≤ 5 → subDiag a (2 * n + 7) 0 s = true ∧ subDiag a (2 * n + 7) 1 s = true) →
+                            n / 64 % 2 = 0 ∧
+                              (n % 256 = 42 ∨ n % 256 = 49 ∨ n % 256 = 138 ∨ n % 256 = 142 ∨ n % 256 = 177)) ∧
+        ∀ (a : Nat → Bool) (n : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                (a (n + 2) && a (n + 3)) = false →
+                  (a (n + 3) && a (n + 4)) = false →
+                    (a (n + 4) && a (n + 5)) = false →
+                      (a (n + 5) && a (n + 6)) = false →
+                        (a (n + 6) && a (n + 7)) = false →
+                          (∀ (s : Nat), s ≤ 4 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) →
+                            n / 64 % 2 = 0 ∧
+                              (n % 128 = 22 ∨
+                                  n % 128 = 36 ∨
+                                    n % 128 = 39 ∨
+                                      n % 128 = 40 ∨ n % 128 = 43 ∨ n % 128 = 48 ∨ n % 128 = 52 ∨ n % 128 = 54) ∧
+                                (n % 256 = 22 ∨
+                                  n % 256 = 48 ∨
+                                    n % 256 = 52 ∨
+                                      n % 256 = 54 ∨
+                                        n % 256 = 150 ∨
+                                          n % 256 = 164 ∨
+                                            n % 256 = 168 ∨
+                                              n % 256 = 171 ∨ n % 256 = 176 ∨ n % 256 = 180 ∨ n % 256 = 182)
+hXorRec : ∀ (u c l nw : Bool), recoverLeftBit (u ^^ c) l nw = (u ^^ recoverLeftBit c l nw)
+hMod128ZeroZero : ∀ (x r : Nat), x % 128 = r % 128 → diag12Wave100000 x = diag12Wave100000 r
+hMod512_15ZeroZero : ∀ (x r : Nat), x % 512 = r % 512 → diag15Wave10000010 x = diag15Wave10000010 r
+hMod512_16ZeroZeroOne : ∀ (x r : Nat), x % 512 = r % 512 → diag16Wave100000010 x = diag16Wave100000010 r
+hMod512_17ZeroZeroOneZero : ∀ (x r : Nat), x % 512 = r % 512 → diag17Wave1000000100 x = diag17Wave1000000100 r
+hMod512_17EF : ∀ (x r : Nat), x % 512 = r % 512 → diag17Wave100001010 x = diag17Wave100001010 r
+hMod1024_18EF : ∀ (x r : Nat), x % 1024 = r % 1024 → diag18Wave1000010100 x = diag18Wave1000010100 r
+hPer18EF :
+  ∀ (d : Nat),
+    diag18Wave1000010100 (d + 512) = !diag18Wave1000010100 d ∧ diag18Wave1000010100 (d + 1024) = diag18Wave1000010100 d
+hMod1024_18ABH : ∀ (x r : Nat), x % 1024 = r % 1024 → diag18Wave10000001000 x = diag18Wave10000001000 r
+hPer18ABH :
+  ∀ (d : Nat),
+    diag18Wave10000001000 (d + 512) = !diag18Wave10000001000 d ∧
+      diag18Wave10000001000 (d + 1024) = diag18Wave10000001000 d
+hExpand64 :
+  ∀ (P : Nat → Prop),
+    P 0 ∧
+        P 1 ∧
+          P 2 ∧
+            P 3 ∧
+              P 4 ∧
+                P 5 ∧
+                  P 6 ∧
+                    P 7 ∧
+                      P 8 ∧
+                        P 9 ∧
+                          P 10 ∧
+                            P 11 ∧
+                              P 12 ∧
+                                P 13 ∧
+                                  P 14 ∧
+                                    P 15 ∧
+                                      P 16 ∧
+                                        P 17 ∧
+                                          P 18 ∧
+                                            P 19 ∧
+                                              P 20 ∧
+                                                P 21 ∧
+                                                  P 22 ∧
+                                                    P 23 ∧
+                                                      P 24 ∧
+                                                        P 25 ∧
+                                                          P 26 ∧
+                                                            P 27 ∧
+                                                              P 28 ∧
+                                                                P 29 ∧
+                                                                  P 30 ∧
+                                                                    P 31 ∧
+                                                                      P 32 ∧
+                                                                        P 33 ∧
+                                                                          P 34 ∧
+                                                                            P 35 ∧
+                                                                              P 36 ∧
+                                                                                P 37 ∧
+                                                                                  P 38 ∧
+                                                                                    P 39 ∧
+                                                                                      P 40 ∧
+                                                                                        P 41 ∧
+                                                                                          P 42 ∧
+                                                                                            P 43 ∧
+                                                                                              P 44 ∧
+                                                                                                P 45 ∧
+                                                                                                  P 46 ∧
+                                                                                                    P 47 ∧ P 48 ∧ ⋯ →
+      ∀ (k : Nat), k < 64 → P k
+hStep17EFWave :
+  ∀ (m : Nat),
+    recoverLeftBit (diag17Wave100001010 (m + 2)) (!diag16Wave100000010 (m + 194)) (diag15Wave10000010 (m + 1)) =
+      diag17Wave100001010 (m + 3)
+hStep18EFWave :
+  ∀ (m : Nat),
+    (recoverLeftBit (diag18Wave1000010100 (m + 2)) (diag17Wave100001010 (m + 2)) !diag16Wave100000010 (m + 193)) =
+      diag18Wave1000010100 (m + 3)
+hStep18ABHWave :
+  ∀ (m : Nat),
+    recoverLeftBit (diag18Wave10000001000 (m + 2)) (diag17Wave1000000100 (m + 2)) (diag16Wave100000010 (m + 1)) =
+      diag18Wave10000001000 (m + 3)
+hDiag17EF :
+  ∀ (a : Nat → Bool) (n d r : Nat),
+    (∀ (i : Nat), i < n → a i = false) →
+      a n = true →
+        a (n + 1) = false →
+          a (n + 3) = false →
+            a (n + 4) = false →
+              a (n + 5) = true →
+                a (n + 6) = false →
+                  a (n + 7) = a (n + 2) →
+                    1 ≤ d →
+                      d + r = 2 * n + 17 → reconLeft a d r = diag17Wave100001010 (d + if a (n + 2) = true then 8 else 0)
+hDiag18EF :
+  ∀ (a : Nat → Bool) (n d r : Nat),
+    (∀ (i : Nat), i < n → a i = false) →
+      a n = true →
+        a (n + 1) = false →
+          a (n + 3) = false →
+            a (n + 4) = false →
+              a (n + 5) = true →
+                a (n + 6) = false →
+                  a (n + 7) = a (n + 2) →
+                    1 ≤ d →
+                      d + r = 2 * n + 18 →
+                        reconLeft a d r = (a (n + 8) ^^ diag18Wave1000010100 (d + if a (n + 2) = true then 8 else 0))
+hDiag18AB :
+  ∀ (a : Nat → Bool) (n d r : Nat),
+    (∀ (i : Nat), i < n → a i = false) →
+      a n = true →
+        a (n + 1) = false →
+          a (n + 3) = false →
+            a (n + 4) = false →
+              a (n + 5) = false →
+                a (n + 6) = true →
+                  a (n + 7) = false →
+                    1 ≤ d →
+                      d + r = 2 * n + 18 →
+                        reconLeft a d r =
+                          (a (n + 8) ^^ a (n + 2) ^^ diag18Wave10000001000 (d + if a (n + 2) = true then 8 else 0))
+hDiag18H :
+  ∀ (a : Nat → Bool) (n d r : Nat),
+    (∀ (i : Nat), i < n → a i = false) →
+      a n = true →
+        a (n + 1) = false →
+          a (n + 2) = true →
+            a (n + 3) = false →
+              a (n + 4) = false →
+                a (n + 5) = true →
+                  a (n + 6) = false →
+                    a (n + 7) = false →
+                      1 ≤ d → d + r = 2 * n + 18 → reconLeft a d r = (a (n + 8) ^^ diag18Wave10000001000 (d + 200))
+hForce12ZeroZeroT :
+  ∀ (u5 : Bool) (d12 r128 : Nat),
+    d12 % 128 = r128 % 128 → (u5 ^^ diag12Wave100000 d12) = true → diag12Wave100000 r128 = false → u5 = true
+d16 r512 : Nat
+hm16 : d16 % 512 = r512 % 512
+hw : diag16Wave100000010 r512 = true
+⊢ false = true
+Rule30BitCollapseTransfer.lean:30148:44: error: Tactic `rfl` failed: The left-hand side
+  true
+is not definitionally equal to the right-hand side
+  false
+
+case true.false.refl
+hT158 :
+  (∀ (a : Nat → Bool) (n : Nat),
+      (∀ (i : Nat), i < n → a i = false) →
+        a n = true → a (n + 1) = false → n % 4 = 0 → subDiag a (2 * n + 5) 0 0 = false) ∧
+    (∀ (a : Nat → Bool) (n : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              (a (n + 2) && a (n + 3)) = false →
+                (∀ (s : Nat), s ≤ 2 → subDiag a (2 * n + 5) 0 s = true ∧ subDiag a (2 * n + 5) 1 s = true) →
+                  (n % 32 = 2 ∨ n % 32 = 6 ∨ n % 32 = 7 ∨ n % 32 = 21 ∨ n % 32 = 25) ∧
+                    a (n + 4) = false ∧
+                      (n % 32 = 2 ∨ n % 32 = 21 → a (n + 2) = true ∧ a (n + 3) = false ∧ a (n + 4) = false) ∧
+                        (n % 32 = 6 ∨ n % 32 = 25 → a (n + 2) = false ∧ a (n + 3) = false ∧ a (n + 4) = false) ∧
+                          (n % 32 = 7 → a (n + 2) = false ∧ a (n + 3) = true ∧ a (n + 4) = false)) ∧
+      ∀ (a : Nat → Bool) (n M : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          (∀ (k : Nat), k ≤ 5 → (a (n + k) && a (n + k + 1)) = false) →
+            1 ≤ M →
+              ¬(n % 32 = 2 ∨ n % 32 = 6 ∨ n % 32 = 7 ∨ n % 32 = 21 ∨ n % 32 = 25) →
+                (∀ (s : Nat), s ≤ 4 → subDiag a M 0 s = true ∧ subDiag a M 1 s = true) → 2 * n + 7 ≤ M
+hT159 :
+  ((∀ (d : Nat), diag11Wave10000 (d + 64) = diag11Wave10000 d) ∧
+      ∀ (a : Nat → Bool) (n d r : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              a (n + 3) = false →
+                a (n + 4) = false →
+                  1 ≤ d →
+                    d + r = 2 * n + 11 → reconLeft a d r = diag11Wave10000 (d + if a (n + 2) = true then 8 else 0)) ∧
+    (∀ (a : Nat → Bool) (n : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              (a (n + 2) && a (n + 3)) = false →
+                (a (n + 3) && a (n + 4)) = false →
+                  (∀ (s : Nat), s ≤ 2 → subDiag a (2 * n + 7) 0 s = true ∧ subDiag a (2 * n + 7) 1 s = true) →
+                    n % 32 = 4 ∨ n % 32 = 9 ∨ n % 32 = 10 ∨ n % 32 = 13 ∨ n % 32 = 14 ∨ n % 32 = 17) ∧
+      (∀ (a : Nat → Bool) (n : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                (a (n + 2) && a (n + 3)) = false →
+                  (a (n + 3) && a (n + 4)) = false →
+                    (∀ (s : Nat), s ≤ 1 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) →
+                      (n % 32 = 1 ∨
+                          n % 32 = 4 ∨
+                            n % 32 = 7 ∨
+                              n % 32 = 8 ∨ n % 32 = 11 ∨ n % 32 = 16 ∨ n % 32 = 20 ∨ n % 32 = 22 ∨ n % 32 = 29) ∧
+                        (n % 32 = 1 ∨ n % 32 = 22 ∨ n % 32 = 29 →
+                            a (n + 2) = false ∧ a (n + 3) = true ∧ a (n + 4) = false) ∧
+                          (n % 32 = 4 ∨ n % 32 = 7 → a (n + 2) = true ∧ a (n + 3) = false ∧ a (n + 4) = false) ∧
+                            (n % 32 = 8 ∨ n % 32 = 11 → a (n + 2) = false ∧ a (n + 3) = false ∧ a (n + 4) = false) ∧
+                              (n % 32 = 16 → a (n + 2) = true ∧ a (n + 3) = false ∧ a (n + 4) = true) ∧
+                                (n % 32 = 20 → a (n + 2) = false ∧ a (n + 3) = false ∧ a (n + 4) = true)) ∧
+        ∀ (a : Nat → Bool) (n M : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            (∀ (k : Nat), k ≤ 6 → (a (n + k) && a (n + k + 1)) = false) →
+              1 ≤ M →
+                ¬(n % 32 = 1 ∨
+                      n % 32 = 4 ∨
+                        n % 32 = 7 ∨ n % 32 = 8 ∨ n % 32 = 11 ∨ n % 32 = 16 ∨ n % 32 = 20 ∨ n % 32 = 22 ∨ n % 32 = 29) →
+                  (¬∀ (s : Nat), s ≤ 4 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) ∧
+                    (M % 2 = 0 →
+                      (∀ (s : Nat), s ≤ 4 → subDiag a M 0 s = true ∧ subDiag a M 1 s = true) → 2 * n + 10 ≤ M)
+hT160 :
+  ((∀ (d : Nat), diag12Wave100000 (d + 64) = !diag12Wave100000 d ∧ diag12Wave100000 (d + 128) = diag12Wave100000 d) ∧
+      ∀ (a : Nat → Bool) (n d r : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              a (n + 3) = false →
+                a (n + 4) = false →
+                  1 ≤ d →
+                    d + r = 2 * n + 12 →
+                      reconLeft a d r = (a (n + 5) ^^ diag12Wave100000 (d + if a (n + 2) = true then 8 else 0))) ∧
+    ((∀ (d : Nat), diag12Wave100010 (d + 64) = !diag12Wave100010 d ∧ diag12Wave100010 (d + 128) = diag12Wave100010 d) ∧
+        ∀ (a : Nat → Bool) (n d r : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                a (n + 3) = false →
+                  a (n + 4) = true →
+                    1 ≤ d →
+                      d + r = 2 * n + 12 →
+                        reconLeft a d r = (a (n + 5) ^^ diag12Wave100010 (d + if a (n + 2) = true then 8 else 0))) ∧
+      ((∀ (d : Nat),
+            diag12Wave100100 (d + 64) = !diag12Wave100100 d ∧ diag12Wave100100 (d + 128) = diag12Wave100100 d) ∧
+          ∀ (a : Nat → Bool) (n d r : Nat),
+            (∀ (i : Nat), i < n → a i = false) →
+              a n = true →
+                a (n + 1) = false →
+                  a (n + 2) = false →
+                    a (n + 3) = true →
+                      a (n + 4) = false →
+                        1 ≤ d → d + r = 2 * n + 12 → reconLeft a d r = (a (n + 5) ^^ diag12Wave100100 d)) ∧
+        (∀ (a : Nat → Bool) (n : Nat),
+            (∀ (i : Nat), i < n → a i = false) →
+              a n = true →
+                a (n + 1) = false →
+                  (a (n + 2) && a (n + 3)) = false →
+                    (∀ (s : Nat), s ≤ 3 → subDiag a (2 * n + 5) 0 s = true ∧ subDiag a (2 * n + 5) 1 s = true) →
+                      (n % 64 = 2 ∨ n % 64 = 6 ∨ n % 64 = 39 ∨ n % 64 = 53 ∨ n % 64 = 57 → a (n + 5) = true) ∧
+                        (n % 64 = 7 ∨ n % 64 = 21 ∨ n % 64 = 25 ∨ n % 64 = 34 ∨ n % 64 = 38 → a (n + 5) = false)) ∧
+          (∀ (a : Nat → Bool) (n : Nat),
+              (∀ (i : Nat), i < n → a i = false) →
+                a n = true →
+                  a (n + 1) = false →
+                    (a (n + 2) && a (n + 3)) = false →
+                      (a (n + 3) && a (n + 4)) = false →
+                        (a (n + 4) && a (n + 5)) = false →
+                          (∀ (s : Nat), s ≤ 2 → subDiag a (2 * n + 7) 0 s = true ∧ subDiag a (2 * n + 7) 1 s = true) →
+                            n % 64 = 4 ∨
+                              n % 64 = 10 ∨
+                                n % 64 = 14 ∨
+                                  n % 64 = 36 ∨ n % 64 = 41 ∨ n % 64 = 42 ∨ n % 64 = 45 ∨ n % 64 = 46 ∨ n % 64 = 49) ∧
+            (∀ (a : Nat → Bool) (n : Nat),
+                (∀ (i : Nat), i < n → a i = false) →
+                  a n = true →
+                    a (n + 1) = false →
+                      (a (n + 2) && a (n + 3)) = false →
+                        (a (n + 3) && a (n + 4)) = false →
+                          (a (n + 4) && a (n + 5)) = false →
+                            (∀ (s : Nat), s ≤ 2 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) →
+                              n % 64 = 1 ∨
+                                n % 64 = 4 ∨
+                                  n % 64 = 7 ∨
+                                    n % 64 = 8 ∨
+                                      n % 64 = 11 ∨
+                                        n % 64 = 22 ∨
+                                          n % 64 = 29 ∨
+                                            n % 64 = 33 ∨
+                                              n % 64 = 36 ∨
+                                                n % 64 = 39 ∨
+                                                  n % 64 = 40 ∨
+                                                    n % 64 = 43 ∨
+                                                      n % 64 = 48 ∨ n % 64 = 52 ∨ n % 64 = 54 ∨ n % 64 = 61) ∧
+              ∀ (a : Nat → Bool) (n M : Nat),
+                (∀ (i : Nat), i < n → a i = false) →
+                  a n = true →
+                    (∀ (k : Nat), k ≤ 6 → (a (n + k) && a (n + k + 1)) = false) →
+                      1 ≤ M →
+                        n % 32 = 0 ∨
+                            n % 32 = 3 ∨
+                              n % 32 = 5 ∨
+                                n % 32 = 12 ∨
+                                  n % 32 = 15 ∨
+                                    n % 32 = 18 ∨
+                                      n % 32 = 19 ∨
+                                        n % 32 = 23 ∨
+                                          n % 32 = 24 ∨
+                                            n % 32 = 26 ∨ n % 32 = 27 ∨ n % 32 = 28 ∨ n % 32 = 30 ∨ n % 32 = 31 →
+                          (∀ (s : Nat), s ≤ 4 → subDiag a M 0 s = true ∧ subDiag a M 1 s = true) → 2 * n + 9 ≤ M
+hT164 :
+  ((∀ (a : Nat → Bool) (n d r : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              a (n + 3) = false →
+                a (n + 4) = false →
+                  a (n + 5) = false →
+                    1 ≤ d →
+                      d + r = 2 * n + 14 →
+                        reconLeft a d r =
+                          (!a (n + 6) ^^ diag14Wave1000001 (d + 64 + if a (n + 2) = true then 8 else 0))) ∧
+      ∀ (a : Nat → Bool) (n d r : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              a (n + 2) = false →
+                a (n + 3) = true →
+                  a (n + 4) = false →
+                    a (n + 5) = false →
+                      1 ≤ d → d + r = 2 * n + 14 → reconLeft a d r = (a (n + 6) ^^ diag14Wave1001001 (d + 64))) ∧
+    ((∀ (d : Nat),
+          diag15Wave10000010 (d + 256) = !diag15Wave10000010 d ∧ diag15Wave10000010 (d + 512) = diag15Wave10000010 d) ∧
+        (∀ (a : Nat → Bool) (n d r : Nat),
+            (∀ (i : Nat), i < n → a i = false) →
+              a n = true →
+                a (n + 1) = false →
+                  a (n + 3) = false →
+                    a (n + 4) = false →
+                      (a (n + 5) ^^ a (n + 6)) = true →
+                        1 ≤ d →
+                          d + r = 2 * n + 15 →
+                            reconLeft a d r =
+                              (!a (n + 5) ^^
+                                diag15Wave10000010
+                                  ((d + if a (n + 5) = true then 0 else 64) + if a (n + 2) = true then 8 else 0))) ∧
+          (∀ (d : Nat), diag15Wave10010001 (d + 256) = diag15Wave10010001 d) ∧
+            ∀ (a : Nat → Bool) (n d r : Nat),
+              (∀ (i : Nat), i < n → a i = false) →
+                a n = true →
+                  a (n + 1) = false →
+                    a (n + 2) = false →
+                      a (n + 3) = true →
+                        a (n + 4) = false →
+                          a (n + 5) = false →
+                            a (n + 6) = true → 1 ≤ d → d + r = 2 * n + 15 → reconLeft a d r = diag15Wave10010001 d) ∧
+      (∀ (a : Nat → Bool) (n : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                (a (n + 2) && a (n + 3)) = false →
+                  (a (n + 3) && a (n + 4)) = false →
+                    (a (n + 4) && a (n + 5)) = false →
+                      (a (n + 5) && a (n + 6)) = false →
+                        (∀ (s : Nat), s ≤ 4 → subDiag a (2 * n + 7) 0 s = true ∧ subDiag a (2 * n + 7) 1 s = true) →
+                          (n % 128 = 10 ∨
+                              n % 128 = 14 ∨
+                                n % 128 = 42 ∨
+                                  n % 128 = 45 ∨ n % 128 = 46 ∨ n % 128 = 49 ∨ n % 128 = 105 ∨ n % 128 = 109) ∧
+                            n % 256 ≠ 10 ∧ n % 256 ≠ 14 ∧ n % 256 ≠ 170 ∧ n % 256 ≠ 174) ∧
+        ∀ (a : Nat → Bool) (n : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                (a (n + 2) && a (n + 3)) = false →
+                  (a (n + 3) && a (n + 4)) = false →
+                    (a (n + 4) && a (n + 5)) = false →
+                      (a (n + 5) && a (n + 6)) = false →
+                        (∀ (s : Nat), s ≤ 3 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) →
+                          n % 256 ≠ 36 ∧
+                            n % 256 ≠ 39 ∧
+                              n % 256 ≠ 40 ∧
+                                n % 256 ≠ 43 ∧ n % 256 ≠ 132 ∧ n % 256 ≠ 135 ∧ n % 256 ≠ 136 ∧ n % 256 ≠ 139
+hT167 :
+  ((∀ (d : Nat), diag16Wave100000010 (d + 512) = diag16Wave100000010 d) ∧
+      (∀ (a : Nat → Bool) (n d r : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                a (n + 3) = false →
+                  a (n + 4) = false →
+                    a (n + 5) = false →
+                      a (n + 6) = true →
+                        1 ≤ d →
+                          d + r = 2 * n + 16 →
+                            reconLeft a d r =
+                              (a (n + 7) ^^ diag16Wave100000010 (d + if a (n + 2) = true then 8 else 0))) ∧
+        ∀ (a : Nat → Bool) (n d r : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                a (n + 3) = false →
+                  a (n + 4) = false →
+                    a (n + 5) = true →
+                      a (n + 6) = false →
+                        1 ≤ d →
+                          d + r = 2 * n + 16 →
+                            reconLeft a d r =
+                              (a (n + 7) ^^ !a (n + 2) ^^
+                                diag16Wave100000010 (d + 192 + if a (n + 2) = true then 8 else 0))) ∧
+    (∀ (a : Nat → Bool) (n : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              (a (n + 2) && a (n + 3)) = false →
+                (a (n + 3) && a (n + 4)) = false →
+                  (a (n + 5) && a (n + 6)) = false →
+                    (a (n + 6) && a (n + 7)) = false →
+                      (∀ (s : Nat), s ≤ 5 → subDiag a (2 * n + 5) 0 s = true ∧ subDiag a (2 * n + 5) 1 s = true) →
+                        (n % 128 = 7 ∨ n % 128 = 66 ∨ n % 128 = 70 ∨ n % 128 = 85 ∨ n % 128 = 89) ∧
+                          (n % 256 = 7 ∨
+                            n % 256 = 135 ∨ n % 256 = 194 ∨ n % 256 = 198 ∨ n % 256 = 213 ∨ n % 256 = 217)) ∧
+      ∀ (a : Nat → Bool) (n : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              (a (n + 2) && a (n + 3)) = false →
+                (a (n + 3) && a (n + 4)) = false →
+                  (a (n + 4) && a (n + 5)) = false →
+                    (a (n + 5) && a (n + 6)) = false →
+                      (a (n + 6) && a (n + 7)) = false →
+                        (∀ (s : Nat), s ≤ 4 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) →
+                          n / 64 % 2 = 0 ∧
+                            (n % 128 = 7 ∨
+                                n % 128 = 11 ∨
+                                  n % 128 = 22 ∨
+                                    n % 128 = 36 ∨
+                                      n % 128 = 39 ∨
+                                        n % 128 = 40 ∨ n % 128 = 43 ∨ n % 128 = 48 ∨ n % 128 = 52 ∨ n % 128 = 54) ∧
+                              (n % 256 = 7 ∨
+                                n % 256 = 11 ∨
+                                  n % 256 = 22 ∨
+                                    n % 256 = 48 ∨
+                                      n % 256 = 52 ∨
+                                        n % 256 = 54 ∨
+                                          n % 256 = 150 ∨
+                                            n % 256 = 164 ∨
+                                              n % 256 = 167 ∨
+                                                n % 256 = 168 ∨
+                                                  n % 256 = 171 ∨ n % 256 = 176 ∨ n % 256 = 180 ∨ n % 256 = 182)
+hT168 :
+  ((∀ (d : Nat), diag16Wave100000000 (d + 512) = diag16Wave100000000 d) ∧
+      (∀ (a : Nat → Bool) (n d r : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                a (n + 3) = false →
+                  a (n + 4) = false →
+                    a (n + 5) = false →
+                      a (n + 6) = false →
+                        1 ≤ d →
+                          d + r = 2 * n + 16 →
+                            reconLeft a d r =
+                              (a (n + 7) ^^ diag16Wave100000000 (d + if a (n + 2) = true then 8 else 0))) ∧
+        (∀ (d : Nat), diag17Wave1000000000 (d + 512) = diag17Wave1000000000 d) ∧
+          (∀ (a : Nat → Bool) (n d r : Nat),
+              (∀ (i : Nat), i < n → a i = false) →
+                a n = true →
+                  a (n + 1) = false →
+                    a (n + 3) = false →
+                      a (n + 4) = false →
+                        a (n + 5) = false →
+                          a (n + 6) = false →
+                            a (n + 7) = false →
+                              1 ≤ d →
+                                d + r = 2 * n + 17 →
+                                  reconLeft a d r = diag17Wave1000000000 (d + if a (n + 2) = true then 8 else 0)) ∧
+            (∀ (d : Nat), diag17Wave1000000100 (d + 512) = diag17Wave1000000100 d) ∧
+              (∀ (a : Nat → Bool) (n d r : Nat),
+                  (∀ (i : Nat), i < n → a i = false) →
+                    a n = true →
+                      a (n + 1) = false →
+                        a (n + 3) = false →
+                          a (n + 4) = false →
+                            a (n + 5) = false →
+                              a (n + 6) = true →
+                                a (n + 7) = false →
+                                  1 ≤ d →
+                                    d + r = 2 * n + 17 →
+                                      reconLeft a d r = diag17Wave1000000100 (d + if a (n + 2) = true then 8 else 0)) ∧
+                ∀ (a : Nat → Bool) (n d r : Nat),
+                  (∀ (i : Nat), i < n → a i = false) →
+                    a n = true →
+                      a (n + 1) = false →
+                        a (n + 3) = false →
+                          a (n + 4) = false →
+                            a (n + 5) = true →
+                              a (n + 6) = false →
+                                a (n + 7) = !a (n + 2) →
+                                  1 ≤ d →
+                                    d + r = 2 * n + 17 →
+                                      reconLeft a d r =
+                                        (a (n + 7) ^^
+                                          diag17Wave1000000100 (d + 192 + if a (n + 2) = true then 8 else 0))) ∧
+    (∀ (a : Nat → Bool) (n : Nat),
+        (∀ (i : Nat), i < n → a i = false) →
+          a n = true →
+            a (n + 1) = false →
+              (a (n + 2) && a (n + 3)) = false →
+                (a (n + 3) && a (n + 4)) = false →
+                  (a (n + 5) && a (n + 6)) = false →
+                    (a (n + 6) && a (n + 7)) = false →
+                      (∀ (s : Nat), s ≤ 6 → subDiag a (2 * n + 5) 0 s = true ∧ subDiag a (2 * n + 5) 1 s = true) →
+                        (n % 128 = 7 ∨ n % 128 = 66 ∨ n % 128 = 70) ∧
+                          (n % 256 = 7 ∨ n % 256 = 135 ∨ n % 256 = 194 ∨ n % 256 = 198)) ∧
+      (∀ (a : Nat → Bool) (n : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                (a (n + 2) && a (n + 3)) = false →
+                  (a (n + 3) && a (n + 4)) = false →
+                    (a (n + 4) && a (n + 5)) = false →
+                      (a (n + 5) && a (n + 6)) = false →
+                        (a (n + 6) && a (n + 7)) = false →
+                          (∀ (s : Nat), s ≤ 5 → subDiag a (2 * n + 7) 0 s = true ∧ subDiag a (2 * n + 7) 1 s = true) →
+                            n / 64 % 2 = 0 ∧
+                              (n % 256 = 42 ∨ n % 256 = 49 ∨ n % 256 = 138 ∨ n % 256 = 142 ∨ n % 256 = 177)) ∧
+        ∀ (a : Nat → Bool) (n : Nat),
+          (∀ (i : Nat), i < n → a i = false) →
+            a n = true →
+              a (n + 1) = false →
+                (a (n + 2) && a (n + 3)) = false →
+                  (a (n + 3) && a (n + 4)) = false →
+                    (a (n + 4) && a (n + 5)) = false →
+                      (a (n + 5) && a (n + 6)) = false →
+                        (a (n + 6) && a (n + 7)) = false →
+                          (∀ (s : Nat), s ≤ 4 → subDiag a (2 * n + 8) 0 s = true ∧ subDiag a (2 * n + 8) 1 s = true) →
+                            n / 64 % 2 = 0 ∧
+                              (n % 128 = 22 ∨
+                                  n % 128 = 36 ∨
+                                    n % 128 = 39 ∨
+                                      n % 128 = 40 ∨ n % 128 = 43 ∨ n % 128 = 48 ∨ n % 128 = 52 ∨ n % 128 = 54) ∧
+                                (n % 256 = 22 ∨
+                                  n % 256 = 48 ∨
+                                    n % 256 = 52 ∨
+                                      n % 256 = 54 ∨
+                                        n % 256 = 150 ∨
+                                          n % 256 = 164 ∨
+                                            n % 256 = 168 ∨
+                                              n % 256 = 171 ∨ n % 256 = 176 ∨ n % 256 = 180 ∨ n % 256 = 182)
+hXorRec : ∀ (u c l nw : Bool), recoverLeftBit (u ^^ c) l nw = (u ^^ recoverLeftBit c l nw)
+hMod128ZeroZero : ∀ (x r : Nat), x % 128 = r % 128 → diag12Wave100000 x = diag12Wave100000 r
+hMod512_15ZeroZero : ∀ (x r : Nat), x % 512 = r % 512 → diag15Wave10000010 x = diag15Wave10000010 r
+hMod512_16ZeroZeroOne : ∀ (x r : Nat), x % 512 = r % 512 → diag16Wave100000010 x = diag16Wave100000010 r
+hMod512_17ZeroZeroOneZero : ∀ (x r : Nat), x % 512 = r % 512 → diag17Wave1000000100 x = diag17Wave1000000100 r
+hMod512_17EF : ∀ (x r : Nat), x % 512 = r % 512 → diag17Wave100001010 x = diag17Wave100001010 r
+hMod1024_18EF : ∀ (x r : Nat), x % 1024 = r % 1024 → diag18Wave1000010100 x = diag18Wave1000010100 r
+hPer18EF :
+  ∀ (d : Nat),
+    diag18Wave1000010100 (d + 512) = !diag18Wave1000010100 d ∧ diag18Wave1000010100 (d + 1024) = diag18Wave1000010100 d
+hMod1024_18ABH : ∀ (x r : Nat), x % 1024 = r % 1024 → diag18Wave10000001000 x = diag18Wave10000001000 r
+hPer18ABH :
+  ∀ (d : Nat),
+    diag18Wave10000001000 (d + 512) = !diag18Wave10000001000 d ∧
+      diag18Wave10000001000 (d + 1024) = diag18Wave10000001000 d
+hExpand64 :
+  ∀ (P : Nat → Prop),
+    P 0 ∧
+        P 1 ∧
+          P 2 ∧
+            P 3 ∧
+              P 4 ∧
+                P 5 ∧
+                  P 6 ∧
+                    P 7 ∧
+                      P 8 ∧
+                        P 9 ∧
+                          P 10 ∧
+                            P 11 ∧
+                              P 12 ∧
+                                P 13 ∧
+                                  P 14 ∧
+                                    P 15 ∧
+                                      P 16 ∧
+                                        P 17 ∧
+                                          P 18 ∧
+                                            P 19 ∧
+                                              P 20 ∧
+                                                P 21 ∧
+                                                  P 22 ∧
+                                                    P 23 ∧
+                                                      P 24 ∧
+                                                        P 25 ∧
+                                                          P 26 ∧
+                                                            P 27 ∧
+                                                              P 28 ∧
+                                                                P 29 ∧
+                                                                  P 30 ∧
+                                                                    P 31 ∧
+                                                                      P 32 ∧
+                                                                        P 33 ∧
+                                                                          P 34 ∧
+                                                                            P 35 ∧
+                                                                              P 36 ∧
+                                                                                P 37 ∧
+                                                                                  P 38 ∧
+                                                                                    P 39 ∧
+                                                                                      P 40 ∧
+                                                                                        P 41 ∧
+                                                                                          P 42 ∧
+                                                                                            P 43 ∧
+                                                                                              P 44 ∧
+                                                                                                P 45 ∧
+                                                                                                  P 46 ∧
+                                                                                                    P 47 ∧ P 48 ∧ ⋯ →
+      ∀ (k : Nat), k < 64 → P k
+hStep17EFWave :
+  ∀ (m : Nat),
+    recoverLeftBit (diag17Wave100001010 (m + 2)) (!diag16Wave100000010 (m + 194)) (diag15Wave10000010 (m + 1)) =
+      diag17Wave100001010 (m + 3)
+hStep18EFWave :
+  ∀ (m : Nat),
+    (recoverLeftBit (diag18Wave1000010100 (m + 2)) (diag17Wave100001010 (m + 2)) !diag16Wave100000010 (m + 193)) =
+      diag18Wave1000010100 (m + 3)
+hStep18ABHWave :
+  ∀ (m : Nat),
+    recoverLeftBit (diag18Wave10000001000 (m + 2)) (diag17Wave1000000100 (m + 2)) (diag16Wave100000010 (m + 1)) =
+      diag18Wave10000001000 (m + 3)
+hDiag17EF :
+  ∀ (a : Nat → Bool) (n d r : Nat),
+    (∀ (i : Nat), i < n → a i = false) →
+      a n = true →
+        a (n + 1) = false →
+          a (n + 3) = false →
+            a (n + 4) = false →
+              a (n + 5) = true →
+                a (n + 6) = false →
+                  a (n + 7) = a (n + 2) →
+                    1 ≤ d →
+                      d + r = 2 * n + 17 → reconLeft a d r = diag17Wave100001010 (d + if a (n + 2) = true then 8 else 0)
+hDiag18EF :
+  ∀ (a : Nat → Bool) (n d r : Nat),
+    (∀ (i : Nat), i < n → a i = false) →
+      a n = true →
+        a (n + 1) = false →
+          a (n + 3) = false →
+            a (n + 4) = false →
+              a (n + 5) = true →
+                a (n + 6) = false →
+                  a (n + 7) = a (n + 2) →
+                    1 ≤ d →
+                      d + r = 2 * n + 18 →
+                        reconLeft a d r = (a (n + 8) ^^ diag18Wave1000010100 (d + if a (n + 2) = true then 8 else 0))
+hDiag18AB :
+  ∀ (a : Nat → Bool) (n d r : Nat),
+    (∀ (i : Nat), i < n → a i = false) →
+      a n = true →
+        a (n + 1) = false →
+          a (n + 3) = false →
+            a (n + 4) = false →
+              a (n + 5) = false →
+                a (n + 6) = true →
+                  a (n + 7) = false →
+                    1 ≤ d →
+                      d + r = 2 * n + 18 →
+                        reconLeft a d r =
+                          (a (n + 8) ^^ a (n + 2) ^^ diag18Wave10000001000 (d + if a (n + 2) = true then 8 else 0))
+hDiag18H :
+  ∀ (a : Nat → Bool) (n d r : Nat),
+    (∀ (i : Nat), i < n → a i = false) →
+      a n = true →
+        a (n + 1) = false →
+          a (n + 2) = true →
+            a (n + 3) = false →
+              a (n + 4) = false →
+                a (n + 5) = true →
+                  a (n + 6) = false →
+                    a (n + 7) = false →
+                      1 ≤ d → d + r = 2 * n + 18 → reconLeft a d r = (a (n + 8) ^^ diag18Wave10000001000 (d + 200))
+hForce12ZeroZeroT :
+  ∀ (u5 : Bool) (d12 r128 : Nat),
+    d12 % 128 = r128 % 128 → (u5 ^^ diag12Wave100000 d12) = true → diag12Wave100000 r128 = false → u5 = true
+d16 r512 : Nat
+hm16 : d16 % 512 = r512 % 512
+hw : diag16Wave100000010 r512 = true
+⊢ true = false
+Rule30BitCollapseTransfer.lean:30186:68: error(lean.unknownIdentifier): Unknown identifier `han3`
+Rule30BitCollapseTransfer.lean:30188:130: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.12994 = ?m.12994
+but is expected to have type
+  diag16Wave100000010 86 = true
+in the application
+  hForce16ZeroZeroTF (a (n + 7)) (a (n + 2)) (2 * n + 5 + 5 + 192 + 8) 86
+    (Decidable.byContradiction fun a =>
+      branch_a_diag17_18Wave100001010_diag18Wave10000001000_and_delta5_delta8_mod512_sieves._proof_1_90 n h194 a)
+    h15 rfl
+Rule30BitCollapseTransfer.lean:30213:126: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.13427 = ?m.13427
+but is expected to have type
+  diag16Wave100000010 28 = true
+in the application
+  hForce16ZeroZeroTF (a (n + 7)) (a (n + 2)) (2 DIRECT_LEAN_173_EXIT=1 TIME_SEC=1129.75 HASH=D97D9413B18EDBE9DB1FAA9177DE8A09CCF8C419AF8D5666C233ADB89BEC69B0

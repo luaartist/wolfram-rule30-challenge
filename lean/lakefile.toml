@@ -74,6 +74,26 @@ name = "Rule30FadedMemoryReservoir"
 [[lean_lib]]
 name = "QuantumInfinityHarness"
 
+# Pure Lean 4 Core Prelude Bit-Collapse, Wavefront Sieve & Carrier Reduction.
+[[lean_lib]]
+name = "Rule30BitCollapseTransfer"
+
+# Standalone Verified Checkpoint Artifact for Theorems 1-170.
+[[lean_lib]]
+name = "Rule30BitCollapseTransfer170"
+
+# Preserved Baseline Artifact for Theorems 1-148 (Separator Localization & Bare-Separator Reduction).
+[[lean_lib]]
+name = "Rule30BitCollapseTransfer148"
+
+# Standalone Diagonal Composition & Sub-Diagonal Extraction Laws.
+[[lean_lib]]
+name = "Rule30DiagonalComposition"
+
+# Single-Column Audit & Diagonal Equivalence Module.
+[[lean_lib]]
+name = "Rule30SingleColumnAudit"
+
 # The official targets with `sorry`, for maintainers running Lean's comparator. Never import it.
 [[lean_lib]]
 name = "Rule30Challenge"

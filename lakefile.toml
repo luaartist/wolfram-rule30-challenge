@@ -1,0 +1,35 @@
+name = "wolfram-rule30-challenge-minimal"
+version = "1.0.0"
+defaultTargets = ["Rule30BitCollapseTransfer", "Rule30BitCollapseTransfer170", "Rule30BitCollapseTransfer148", "Rule30DiagonalComposition"]
+
+# Minimal zero-dependency build package for standalone Core-Prelude modules in `lean/`.
+# Builds immediately under `leanprover/lean4:v4.35.0` without downloading Mathlib.
+# (For the full PrizeKit + Mathlib package, run `lake build` inside `lean/`.)
+
+[[lean_lib]]
+name = "Rule30BitCollapseTransfer"
+srcDir = "lean"
+
+[[lean_lib]]
+name = "Rule30BitCollapseTransfer170"
+srcDir = "lean"
+
+[[lean_lib]]
+name = "Rule30BitCollapseTransfer148"
+srcDir = "lean"
+
+[[lean_lib]]
+name = "Rule30DiagonalComposition"
+srcDir = "lean"
+
+[[lean_lib]]
+name = "Rule30"
+srcDir = "lean"
+
+[[lean_lib]]
+name = "Rule30TernaryPreimage"
+srcDir = "lean"
+
+[[lean_lib]]
+name = "Rule30EtherTorusCheck"
+srcDir = "lean"
