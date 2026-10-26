@@ -1,0 +1,4 @@
+n_residue,n_modulus,stage,delta_odd,tail_prefix,probe_depth,odd_probe,state_start_depth,depth_period_tested,complete_two_depth_state_returns
+1222,8192,11,27,1000010010101,2460,0,28,16384,True
+5318,8192,12,29,10000100101001,10653,0,30,16384,True
+1031,8192,13,31,100100100010101,2080,0,32,16384,True
