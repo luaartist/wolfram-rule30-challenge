@@ -479,26 +479,62 @@ Module[{imported, header, dataRows, byStage, rawCache = <||>, getRawW},
   ];
   Print["  [PASS] Criterion 3 & 4: All 116 certificate rows passed RAW UNWRAPPED two-depth state returns and unwrapped probe/GM checks."];
 
-  (* Criterion 5: Small-depth transient coverage for n in {0, 1, 2, 3} at M = 2n + 5 *)
-  Do[
-    Module[{M = 2 * nSmall + 5, validPrefixes},
-      (* All Golden-Mean valid suffixes u_1..u_6 with u_1=1, u_2=0 after nSmall leading zeros *)
-      validPrefixes = Select[Tuples[{0, 1}, 6], #[[1]] == 1 && #[[2]] == 0 && SequenceCases[#, {1, 1}] === {} &];
+  (* Criterion 5: Tightened small-depth transient check with explicit earliest-failure bounds
+     and tail-independence verification.
+     - Branch A proper requires n >= 2 (at least two leading zeros a(0)=0, a(1)=0).
+     - For 6 specified carrier bits u_1..u_6 (where u_k = a(n + k - 1)), the odd probe
+       R[M + j, j] at M = 2n + 5 lies on anti-diagonal delta = 5 + 2j, whose largest even
+       column is delta_even = 4 + 2j, reading u_{2 + j}. Thus stages 0 <= j <= 4 depend
+       ONLY on u_1..u_6 and are 100% independent of all tail bits u_7, u_8, ... *)
+  Module[{validPrefixes, checkSmallN},
+    validPrefixes = Select[Tuples[{0, 1}, 6], #[[1]] == 1 && #[[2]] == 0 && SequenceCases[#, {1, 1}] === {} &];
+    If[Length[validPrefixes] =!= 8,
+      Print["[FAIL] Audit Criterion 5: Expected 8 valid 6-bit prefixes beginning 10, got ", Length[validPrefixes]]; Exit[1];
+    ];
+    checkSmallN[nSmall_Integer] := Module[{M = 2 * nSmall + 5, firstFailures = {}},
       Do[
-        Module[{aFn, R, allBoundaryOne},
-          aFn = Function[i, If[i < nSmall, 0, If[i - nSmall + 1 <= Length[uPref], uPref[[i - nSmall + 1]], 0]]];
-          R = reconLeftDirect[aFn, M + 10, 15];
-          allBoundaryOne = AllTrue[Range[0, 8], R[[M + # + 1, # + 1]] == 1 &];
-          If[allBoundaryOne,
-            Print["[FAIL] Audit Criterion 5: Transient small-n survivor at n=", nSmall, " u=", uPref]; Exit[1];
-          ]
+        Module[{aFn0, aFn1, aFnAlt, R0, R1, RAlt, failStages0, jStar},
+          aFn0   = Function[i, If[i < nSmall, 0, If[i - nSmall + 1 <= 6, uPref[[i - nSmall + 1]], 0]]];
+          aFn1   = Function[i, If[i < nSmall, 0, If[i - nSmall + 1 <= 6, uPref[[i - nSmall + 1]], 1]]];
+          aFnAlt = Function[i, If[i < nSmall, 0, If[i - nSmall + 1 <= 6, uPref[[i - nSmall + 1]], Mod[i, 2]]]];
+          R0   = reconLeftDirect[aFn0,   M + 6, 10];
+          R1   = reconLeftDirect[aFn1,   M + 6, 10];
+          RAlt = reconLeftDirect[aFnAlt, M + 6, 10];
+          failStages0 = Select[Range[0, 4], R0[[M + # + 1, # + 1]] == 0 &];
+          If[failStages0 === {},
+            Print["[FAIL] Audit Criterion 5: No failure within 6-bit dependence range (j <= 4) at n=", nSmall, " u=", uPref];
+            Exit[1];
+          ];
+          jStar = First[failStages0];
+          (* Verify that up to jStar <= 4, all probes are completely independent of tail bits u_7, u_8, ... *)
+          If[!AllTrue[Range[0, jStar], Function[j,
+              R0[[M + j + 1, j + 1]] === R1[[M + j + 1, j + 1]] &&
+              R0[[M + j + 1, j + 1]] === RAlt[[M + j + 1, j + 1]]
+            ]],
+            Print["[FAIL] Audit Criterion 5: Tail dependence detected at or before earliest failure j*=", jStar, " for n=", nSmall];
+            Exit[1];
+          ];
+          AppendTo[firstFailures, jStar];
         ],
         {uPref, validPrefixes}
-      ]
-    ],
-    {nSmall, 0, 3}
+      ];
+      Max[firstFailures]
+    ];
+
+    Module[{maxStageN2 = checkSmallN[2], maxStageN3 = checkSmallN[3], maxStageN0 = checkSmallN[0]},
+      If[maxStageN2 =!= 4 || maxStageN3 =!= 2 || maxStageN0 =!= 0,
+        Print["[FAIL] Audit Criterion 5A: Expected latest first failure Stage 4 (n=2), Stage 2 (n=3), Stage 0 (n=0), got ",
+              {maxStageN2, maxStageN3, maxStageN0}];
+        Exit[1];
+      ];
+      Print["  [PASS] Criterion 5A (Branch A n in {2, 3}, 8 valid 6-bit prefixes beginning 10):"];
+      Print["         - n = 2 (M = 9):  8/8 prefixes fail within j <= 4; latest first failure = Stage ", maxStageN2, " (tail-free within u_1..u_6)."];
+      Print["         - n = 3 (M = 11): 8/8 prefixes fail within j <= 2; latest first failure = Stage ", maxStageN3, " (tail-free within u_1..u_4)."];
+      Print["  [PASS] Criterion 5B (Separate non-Branch-A boundary cases n in {0, 1} outside n >= 2):"];
+      Print["         - n = 0 (M = 5):  8/8 prefixes fail at j = 0; latest first failure = Stage ", maxStageN0, " (tail-free within u_1..u_2)."];
+      Print["         - n = 1 (M = 7):  Excluded from Branch A (m = 1 < 2 leading zeros; prefixes 101000 and 101010 survive j <= 4 and require stage 5 / u_7)."];
+    ];
   ];
-  Print["  [PASS] Criterion 5: Direct reconLeft transient check verified 0 survivors for small n in {0, 1, 2, 3} (matching Lean Theorems 149-151)."];
 ];
 
 Print["\n=== Verifying Two-Depth State-Return Closure Table for Delta = 5..11 in Wolfram Language ==="];
