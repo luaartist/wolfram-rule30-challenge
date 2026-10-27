@@ -439,6 +439,540 @@ theorem delta5_nonBranchA_n0_n1_latest_failure_bounds :
     decide
   · decide
 
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- §5. Reusable Certificate-Checking Theorem (Branch Coverage + Witnesses + Leaves)
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+/-- Executable check that column `delta` returns to its exact two-depth unwrapped state
+    between `d0` and `d0 + P`. -/
+def checkTwoDepthReturnCol (u : Nat → Bool) (delta d0 P : Nat) : Bool :=
+  (rawWave u delta (d0 + P) == rawWave u delta d0) &&
+  (rawWave u delta (d0 + 1 + P) == rawWave u delta (d0 + 1))
+
+/-- Executable check that all columns `0 ≤ delta ≤ deltaMax` return to their exact
+    two-depth unwrapped state between `d0` and `d0 + P`. -/
+def checkTwoDepthReturnAll (u : Nat → Bool) (d0 P : Nat) : Nat → Bool
+  | 0 => checkTwoDepthReturnCol u 0 d0 P
+  | deltaMax + 1 =>
+      checkTwoDepthReturnAll u d0 P deltaMax &&
+      checkTwoDepthReturnCol u (deltaMax + 1) d0 P
+
+/-- Soundness of `checkTwoDepthReturnCol`. -/
+theorem checkTwoDepthReturnCol_sound (u : Nat → Bool) (delta d0 P : Nat)
+    (h : checkTwoDepthReturnCol u delta d0 P = true) :
+    rawWave u delta (d0 + P) = rawWave u delta d0 ∧
+    rawWave u delta (d0 + 1 + P) = rawWave u delta (d0 + 1) := by
+  unfold checkTwoDepthReturnCol at h
+  revert h
+  cases rawWave u delta (d0 + P) <;>
+  cases rawWave u delta d0 <;>
+  cases rawWave u delta (d0 + 1 + P) <;>
+  cases rawWave u delta (d0 + 1) <;>
+  decide
+
+/-- Soundness of `checkTwoDepthReturnAll`: if the boolean checker returns `true`,
+    every column `delta ≤ deltaMax` satisfies the unwrapped two-depth state return hypotheses. -/
+theorem checkTwoDepthReturnAll_sound (u : Nat → Bool) (d0 P : Nat) :
+    ∀ (deltaMax delta : Nat),
+      checkTwoDepthReturnAll u d0 P deltaMax = true →
+      delta ≤ deltaMax →
+      rawWave u delta (d0 + P) = rawWave u delta d0 ∧
+      rawWave u delta (d0 + 1 + P) = rawWave u delta (d0 + 1)
+  | 0, delta, hAll, hLe => by
+      have hZero : delta = 0 := by omega
+      subst hZero
+      exact checkTwoDepthReturnCol_sound u 0 d0 P hAll
+  | deltaMax + 1, delta, hAll, hLe => by
+      unfold checkTwoDepthReturnAll at hAll
+      have hSplit :
+          checkTwoDepthReturnAll u d0 P deltaMax = true ∧
+          checkTwoDepthReturnCol u (deltaMax + 1) d0 P = true := by
+        revert hAll
+        cases checkTwoDepthReturnAll u d0 P deltaMax <;>
+        cases checkTwoDepthReturnCol u (deltaMax + 1) d0 P <;>
+        decide
+      rcases (by omega : delta ≤ deltaMax ∨ delta = deltaMax + 1) with hLt | hEq
+      · exact checkTwoDepthReturnAll_sound u d0 P deltaMax delta hSplit.1 hLt
+      · subst hEq
+        exact checkTwoDepthReturnCol_sound u (deltaMax + 1) d0 P hSplit.2
+
+theorem bool_and4_eq_true (a b c d : Bool) (h : (a && b && c && d) = true) :
+    a = true ∧ b = true ∧ c = true ∧ d = true := by
+  revert h
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+theorem bool_eq_false_of_beq (b : Bool) (h : (b == false) = true) : b = false := by
+  revert h
+  cases b <;> decide
+
+/-- Executable terminal probe-contradiction witness checker:
+    checks that `P` is even, `deltaProbe ≤ deltaMax`, all columns `0..deltaMax` satisfy
+    the unwrapped two-depth state return at `(d0, P)`, and the probe evaluates to `false` at `d0`. -/
+def checkTerminalProbeWitness (u : Nat → Bool) (deltaMax deltaProbe d0 P : Nat) : Bool :=
+  (P % 2 == 0) &&
+  (deltaProbe <= deltaMax) &&
+  checkTwoDepthReturnAll u d0 P deltaMax &&
+  (rawWave u deltaProbe d0 == false)
+
+/-- **Theorem 5A (Soundness of Terminal Probe-Contradiction & State-Return Witness)**:
+    If `checkTerminalProbeWitness u deltaMax deltaProbe d0 P = true` (with `1 ≤ d0`),
+    then for every period multiple `m : Nat`, `rawWave u deltaProbe (d0 + m * P) = false`,
+    so the required survival probe `rawWave u deltaProbe (d0 + m * P) = true` is impossible. -/
+theorem checkTerminalProbeWitness_sound (u : Nat → Bool) (deltaMax deltaProbe d0 P : Nat)
+    (hd0 : 1 ≤ d0)
+    (hWit : checkTerminalProbeWitness u deltaMax deltaProbe d0 P = true) :
+    ∀ m : Nat, ¬ (rawWave u deltaProbe (d0 + m * P) = true) := by
+  unfold checkTerminalProbeWitness at hWit
+  have h1 := bool_and4_eq_true
+    (P % 2 == 0)
+    (deltaProbe <= deltaMax)
+    (checkTwoDepthReturnAll u d0 P deltaMax)
+    (rawWave u deltaProbe d0 == false)
+    hWit
+  have hEven : P % 2 = 0 := of_decide_eq_true h1.1
+  have hProbeLe : deltaProbe ≤ deltaMax := of_decide_eq_true h1.2.1
+  have hRet := checkTwoDepthReturnAll_sound u d0 P deltaMax
+  have hInitFalse : rawWave u deltaProbe d0 = false :=
+    bool_eq_false_of_beq (rawWave u deltaProbe d0) h1.2.2.2
+  intro m hTrue
+  have hMult := rawWave_twoDepth_stateReturn_multiples u deltaMax d0 P hEven hd0
+    (fun delta hLe => (hRet delta h1.2.2.1 hLe).1)
+    (fun delta hLe => (hRet delta h1.2.2.1 hLe).2)
+    deltaProbe hProbeLe 0 m
+  have hAdd : d0 + 0 + m * P = d0 + m * P := by omega
+  have hAdd0 : d0 + 0 = d0 := by omega
+  rw [hAdd, hAdd0] at hMult
+  rw [hMult, hInitFalse] at hTrue
+  contradiction
+
+/-- Terminal elimination reason in a residue-class slice certificate. -/
+inductive TerminalReason where
+  | oddProbe
+  | gmCollision
+  deriving DecidableEq, Repr
+
+/-- Inductive residue-class branching certificate tree supporting:
+    - `leaf`: terminal elimination at `(stage, modulus, residue)` with `TerminalReason`,
+    - `step1`: factor-1 stage advancement (`modulus` unchanged),
+    - `split2`: factor-2 dyadic split into `r mod 2M` and `(r + M) mod 2M`,
+    - `split4`: factor-4 dyadic split into `r + j*M mod 4M` for `j ∈ {0, 1, 2, 3}`. -/
+inductive CertTree where
+  | leaf (stage : Nat) (modulus : Nat) (residue : Nat) (reason : TerminalReason)
+  | step1 (stage : Nat) (modulus : Nat) (residue : Nat) (child : CertTree)
+  | split2 (stage : Nat) (modulus : Nat) (residue : Nat) (child0 child1 : CertTree)
+  | split4 (stage : Nat) (modulus : Nat) (residue : Nat) (c0 c1 c2 c3 : CertTree)
+  deriving DecidableEq, Repr
+
+/-- Total number of rows/nodes recorded in a `CertTree`. -/
+def treeNodeCount : CertTree → Nat
+  | .leaf _ _ _ _ => 1
+  | .step1 _ _ _ c => 1 + treeNodeCount c
+  | .split2 _ _ _ c0 c1 => 1 + treeNodeCount c0 + treeNodeCount c1
+  | .split4 _ _ _ c0 c1 c2 c3 =>
+      1 + treeNodeCount c0 + treeNodeCount c1 + treeNodeCount c2 + treeNodeCount c3
+
+/-- Executable boolean validator for a `CertTree` rooted at `(expectedM, expectedR)`. -/
+def checkCertTree (leafOk : Nat → Nat → Nat → TerminalReason → Bool) :
+    CertTree → Nat → Nat → Bool
+  | .leaf s M r reason, expectedM, expectedR =>
+      (M == expectedM) && (r == expectedR) && leafOk s M r reason
+  | .step1 _ M r c, expectedM, expectedR =>
+      (M == expectedM) && (r == expectedR) && checkCertTree leafOk c M r
+  | .split2 _ M r c0 c1, expectedM, expectedR =>
+      (M == expectedM) && (r == expectedR) &&
+      checkCertTree leafOk c0 (2 * M) r &&
+      checkCertTree leafOk c1 (2 * M) (r + M)
+  | .split4 _ M r c0 c1 c2 c3, expectedM, expectedR =>
+      (M == expectedM) && (r == expectedR) &&
+      checkCertTree leafOk c0 (4 * M) r &&
+      checkCertTree leafOk c1 (4 * M) (r + M) &&
+      checkCertTree leafOk c2 (4 * M) (r + 2 * M) &&
+      checkCertTree leafOk c3 (4 * M) (r + 3 * M)
+
+/-- Executable validator for a complete initial mod-8 certificate forest `t0 .. t7`. -/
+def checkMod8Forest (leafOk : Nat → Nat → Nat → TerminalReason → Bool)
+    (t0 t1 t2 t3 t4 t5 t6 t7 : CertTree) : Bool :=
+  checkCertTree leafOk t0 8 0 &&
+  checkCertTree leafOk t1 8 1 &&
+  checkCertTree leafOk t2 8 2 &&
+  checkCertTree leafOk t3 8 3 &&
+  checkCertTree leafOk t4 8 4 &&
+  checkCertTree leafOk t5 8 5 &&
+  checkCertTree leafOk t6 8 6 &&
+  checkCertTree leafOk t7 8 7
+
+/-- Factor-4 residue split soundness derived directly by composing `residueLift_dyadic_sound`. -/
+theorem residueLift_quad_sound (Survives : Nat → Prop) (M r : Nat)
+    (h0 : ∀ q : Nat, ¬ Survives (r + q * (4 * M)))
+    (h1 : ∀ q : Nat, ¬ Survives ((r + M) + q * (4 * M)))
+    (h2 : ∀ q : Nat, ¬ Survives ((r + 2 * M) + q * (4 * M)))
+    (h3 : ∀ q : Nat, ¬ Survives ((r + 3 * M) + q * (4 * M))) :
+    ∀ k : Nat, ¬ Survives (r + k * M) := by
+  have hMul4 : 2 * (2 * M) = 4 * M := by omega
+  have hEven : ∀ q : Nat, ¬ Survives (r + q * (2 * M)) := by
+    apply residueLift_dyadic_sound Survives (2 * M) r
+    · intro q; rw [hMul4]; exact h0 q
+    · intro q; rw [hMul4]; exact h2 q
+  have hOdd : ∀ q : Nat, ¬ Survives ((r + M) + q * (2 * M)) := by
+    apply residueLift_dyadic_sound Survives (2 * M) (r + M)
+    · intro q; rw [hMul4]; exact h1 q
+    · intro q
+      have hAdd3 : (r + M) + 2 * M = r + 3 * M := by omega
+      rw [hMul4, hAdd3]
+      exact h3 q
+  exact residueLift_dyadic_sound Survives M r hEven hOdd
+
+/-- **Theorem 5B (Soundness of `checkCertTree`)**:
+    If `checkCertTree leafOk t expectedM expectedR = true` and every accepted leaf refutes
+    all elements in its arithmetic progression, then no candidate in `expectedR + k * expectedM` survives. -/
+theorem checkCertTree_sound (Survives : Nat → Prop)
+    (leafOk : Nat → Nat → Nat → TerminalReason → Bool)
+    (hLeafSound : ∀ s M r reason,
+      leafOk s M r reason = true → ∀ q : Nat, ¬ Survives (r + q * M)) :
+    ∀ (t : CertTree) (expectedM expectedR : Nat),
+      checkCertTree leafOk t expectedM expectedR = true →
+      ∀ k : Nat, ¬ Survives (expectedR + k * expectedM)
+  | .leaf s M r reason, expectedM, expectedR, hOk => by
+      unfold checkCertTree at hOk
+      have hSplit : (M == expectedM) = true ∧ (r == expectedR) = true ∧
+                    leafOk s M r reason = true := by
+        revert hOk
+        cases (M == expectedM) <;> cases (r == expectedR) <;> cases leafOk s M r reason <;> decide
+      have hM : M = expectedM := of_decide_eq_true hSplit.1
+      have hR : r = expectedR := of_decide_eq_true hSplit.2.1
+      subst hM; subst hR
+      exact hLeafSound s M r reason hSplit.2.2
+  | .step1 s M r c, expectedM, expectedR, hOk => by
+      unfold checkCertTree at hOk
+      have hSplit : (M == expectedM) = true ∧ (r == expectedR) = true ∧
+                    checkCertTree leafOk c M r = true := by
+        revert hOk
+        cases (M == expectedM) <;> cases (r == expectedR) <;> cases checkCertTree leafOk c M r <;> decide
+      have hM : M = expectedM := of_decide_eq_true hSplit.1
+      have hR : r = expectedR := of_decide_eq_true hSplit.2.1
+      subst hM; subst hR
+      exact checkCertTree_sound Survives leafOk hLeafSound c M r hSplit.2.2
+  | .split2 s M r c0 c1, expectedM, expectedR, hOk => by
+      unfold checkCertTree at hOk
+      have hSplit : (M == expectedM) = true ∧ (r == expectedR) = true ∧
+                    checkCertTree leafOk c0 (2 * M) r = true ∧
+                    checkCertTree leafOk c1 (2 * M) (r + M) = true := by
+        revert hOk
+        cases (M == expectedM) <;> cases (r == expectedR) <;>
+        cases checkCertTree leafOk c0 (2 * M) r <;>
+        cases checkCertTree leafOk c1 (2 * M) (r + M) <;> decide
+      have hM : M = expectedM := of_decide_eq_true hSplit.1
+      have hR : r = expectedR := of_decide_eq_true hSplit.2.1
+      subst hM; subst hR
+      have ih0 := checkCertTree_sound Survives leafOk hLeafSound c0 (2 * M) r hSplit.2.2.1
+      have ih1 := checkCertTree_sound Survives leafOk hLeafSound c1 (2 * M) (r + M) hSplit.2.2.2
+      exact residueLift_dyadic_sound Survives M r ih0 ih1
+  | .split4 s M r c0 c1 c2 c3, expectedM, expectedR, hOk => by
+      unfold checkCertTree at hOk
+      have hSplit : (M == expectedM) = true ∧ (r == expectedR) = true ∧
+                    checkCertTree leafOk c0 (4 * M) r = true ∧
+                    checkCertTree leafOk c1 (4 * M) (r + M) = true ∧
+                    checkCertTree leafOk c2 (4 * M) (r + 2 * M) = true ∧
+                    checkCertTree leafOk c3 (4 * M) (r + 3 * M) = true := by
+        revert hOk
+        cases (M == expectedM) <;> cases (r == expectedR) <;>
+        cases checkCertTree leafOk c0 (4 * M) r <;>
+        cases checkCertTree leafOk c1 (4 * M) (r + M) <;>
+        cases checkCertTree leafOk c2 (4 * M) (r + 2 * M) <;>
+        cases checkCertTree leafOk c3 (4 * M) (r + 3 * M) <;> decide
+      have hM : M = expectedM := of_decide_eq_true hSplit.1
+      have hR : r = expectedR := of_decide_eq_true hSplit.2.1
+      subst hM; subst hR
+      have ih0 := checkCertTree_sound Survives leafOk hLeafSound c0 (4 * M) r hSplit.2.2.1
+      have ih1 := checkCertTree_sound Survives leafOk hLeafSound c1 (4 * M) (r + M) hSplit.2.2.2.1
+      have ih2 := checkCertTree_sound Survives leafOk hLeafSound c2 (4 * M) (r + 2 * M) hSplit.2.2.2.2.1
+      have ih3 := checkCertTree_sound Survives leafOk hLeafSound c3 (4 * M) (r + 3 * M) hSplit.2.2.2.2.2
+      exact residueLift_quad_sound Survives M r ih0 ih1 ih2 ih3
+
+/-- **Theorem 5C (Reusable Slice Certificate-Checking Theorem)**:
+    If a slice certificate forest `(t0 .. t7)` has complete branching coverage (`checkMod8Forest = true`)
+    and every terminal leaf has a sound contradiction (`hLeafSound`), then **no candidate in the slice survives**. -/
+theorem reusable_slice_certificate_sound (Survives : Nat → Prop)
+    (leafOk : Nat → Nat → Nat → TerminalReason → Bool)
+    (t0 t1 t2 t3 t4 t5 t6 t7 : CertTree)
+    (hForest : checkMod8Forest leafOk t0 t1 t2 t3 t4 t5 t6 t7 = true)
+    (hLeafSound : ∀ s M r reason,
+      leafOk s M r reason = true → ∀ q : Nat, ¬ Survives (r + q * M)) :
+    ∀ n : Nat, ¬ Survives n := by
+  unfold checkMod8Forest at hForest
+  have hSplit :
+      checkCertTree leafOk t0 8 0 = true ∧
+      checkCertTree leafOk t1 8 1 = true ∧
+      checkCertTree leafOk t2 8 2 = true ∧
+      checkCertTree leafOk t3 8 3 = true ∧
+      checkCertTree leafOk t4 8 4 = true ∧
+      checkCertTree leafOk t5 8 5 = true ∧
+      checkCertTree leafOk t6 8 6 = true ∧
+      checkCertTree leafOk t7 8 7 = true := by
+    revert hForest
+    cases checkCertTree leafOk t0 8 0 <;>
+    cases checkCertTree leafOk t1 8 1 <;>
+    cases checkCertTree leafOk t2 8 2 <;>
+    cases checkCertTree leafOk t3 8 3 <;>
+    cases checkCertTree leafOk t4 8 4 <;>
+    cases checkCertTree leafOk t5 8 5 <;>
+    cases checkCertTree leafOk t6 8 6 <;>
+    cases checkCertTree leafOk t7 8 7 <;> decide
+  have c0 := checkCertTree_sound Survives leafOk hLeafSound t0 8 0 hSplit.1
+  have c1 := checkCertTree_sound Survives leafOk hLeafSound t1 8 1 hSplit.2.1
+  have c2 := checkCertTree_sound Survives leafOk hLeafSound t2 8 2 hSplit.2.2.1
+  have c3 := checkCertTree_sound Survives leafOk hLeafSound t3 8 3 hSplit.2.2.2.1
+  have c4 := checkCertTree_sound Survives leafOk hLeafSound t4 8 4 hSplit.2.2.2.2.1
+  have c5 := checkCertTree_sound Survives leafOk hLeafSound t5 8 5 hSplit.2.2.2.2.2.1
+  have c6 := checkCertTree_sound Survives leafOk hLeafSound t6 8 6 hSplit.2.2.2.2.2.2.1
+  have c7 := checkCertTree_sound Survives leafOk hLeafSound t7 8 7 hSplit.2.2.2.2.2.2.2
+  intro n
+  rcases (by omega : n % 8 = 0 ∨ n % 8 = 1 ∨ n % 8 = 2 ∨ n % 8 = 3 ∨
+                     n % 8 = 4 ∨ n % 8 = 5 ∨ n % 8 = 6 ∨ n % 8 = 7) with
+    r0 | r1 | r2 | r3 | r4 | r5 | r6 | r7
+  · have hEq : n = 0 + (n / 8) * 8 := by omega
+    rw [hEq]; exact c0 (n / 8)
+  · have hEq : n = 1 + (n / 8) * 8 := by omega
+    rw [hEq]; exact c1 (n / 8)
+  · have hEq : n = 2 + (n / 8) * 8 := by omega
+    rw [hEq]; exact c2 (n / 8)
+  · have hEq : n = 3 + (n / 8) * 8 := by omega
+    rw [hEq]; exact c3 (n / 8)
+  · have hEq : n = 4 + (n / 8) * 8 := by omega
+    rw [hEq]; exact c4 (n / 8)
+  · have hEq : n = 5 + (n / 8) * 8 := by omega
+    rw [hEq]; exact c5 (n / 8)
+  · have hEq : n = 6 + (n / 8) * 8 := by omega
+    rw [hEq]; exact c6 (n / 8)
+  · have hEq : n = 7 + (n / 8) * 8 := by omega
+    rw [hEq]; exact c7 (n / 8)
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- §6. Concrete Kernel Check of the 116-Row `Δ = 5` Certificate Tree
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+/-- The 59 terminal leaves of the exported 116-row `Δ = 5` certificate (`delta5_stage0_to_13_full_tree_wl.csv`). -/
+def delta5TerminalLeafOk (stage M r : Nat) (reason : TerminalReason) : Bool :=
+  match stage, M, r, reason with
+  | 0, 8, 0, .oddProbe => true
+  | 0, 8, 4, .oddProbe => true
+  | 1, 16, 1, .oddProbe => true
+  | 1, 16, 14, .oddProbe => true
+  | 1, 16, 15, .oddProbe => true
+  | 1, 16, 10, .oddProbe => true
+  | 1, 16, 3, .gmCollision => true
+  | 1, 16, 11, .oddProbe => true
+  | 1, 16, 13, .oddProbe => true
+  | 2, 32, 9, .oddProbe => true
+  | 2, 32, 22, .oddProbe => true
+  | 2, 32, 23, .oddProbe => true
+  | 2, 32, 18, .oddProbe => true
+  | 2, 32, 5, .oddProbe => true
+  | 4, 128, 25, .oddProbe => true
+  | 4, 128, 102, .oddProbe => true
+  | 4, 128, 57, .oddProbe => true
+  | 4, 128, 121, .gmCollision => true
+  | 4, 128, 6, .oddProbe => true
+  | 4, 128, 71, .oddProbe => true
+  | 4, 128, 39, .gmCollision => true
+  | 4, 128, 103, .oddProbe => true
+  | 4, 128, 2, .oddProbe => true
+  | 4, 128, 53, .oddProbe => true
+  | 4, 128, 117, .gmCollision => true
+  | 4, 128, 98, .oddProbe => true
+  | 4, 128, 21, .oddProbe => true
+  | 5, 256, 89, .oddProbe => true
+  | 5, 256, 38, .gmCollision => true
+  | 5, 256, 166, .oddProbe => true
+  | 5, 256, 70, .oddProbe => true
+  | 5, 256, 66, .oddProbe => true
+  | 5, 256, 34, .gmCollision => true
+  | 5, 256, 162, .oddProbe => true
+  | 5, 256, 85, .oddProbe => true
+  | 6, 512, 217, .oddProbe => true
+  | 6, 512, 473, .oddProbe => true
+  | 6, 512, 194, .gmCollision => true
+  | 6, 512, 213, .oddProbe => true
+  | 6, 512, 469, .oddProbe => true
+  | 7, 1024, 710, .oddProbe => true
+  | 7, 1024, 454, .oddProbe => true
+  | 7, 512, 263, .oddProbe => true
+  | 7, 512, 135, .oddProbe => true
+  | 7, 512, 391, .gmCollision => true
+  | 7, 1024, 450, .oddProbe => true
+  | 8, 1024, 966, .gmCollision => true
+  | 8, 1024, 519, .oddProbe => true
+  | 8, 1024, 962, .gmCollision => true
+  | 9, 4096, 198, .oddProbe => true
+  | 9, 4096, 2246, .oddProbe => true
+  | 9, 4096, 3270, .gmCollision => true
+  | 9, 2048, 7, .gmCollision => true
+  | 11, 8192, 1222, .oddProbe => true
+  | 11, 4096, 3079, .gmCollision => true
+  | 12, 8192, 5318, .oddProbe => true
+  | 12, 8192, 5127, .oddProbe => true
+  | 13, 16384, 1031, .oddProbe => true
+  | 13, 16384, 9223, .oddProbe => true
+  | _, _, _, _ => false
+
+def delta5Tree0 : CertTree := .leaf 0 8 0 .oddProbe
+
+def delta5Tree1 : CertTree :=
+  .split2 0 8 1
+    (.leaf 1 16 1 .oddProbe)
+    (.split2 1 16 9
+      (.leaf 2 32 9 .oddProbe)
+      (.split2 2 32 25
+        (.split2 3 64 25
+          (.leaf 4 128 25 .oddProbe)
+          (.split2 4 128 89
+            (.leaf 5 256 89 .oddProbe)
+            (.split2 5 256 217
+              (.leaf 6 512 217 .oddProbe)
+              (.leaf 6 512 473 .oddProbe))))
+        (.split2 3 64 57
+          (.leaf 4 128 57 .oddProbe)
+          (.leaf 4 128 121 .gmCollision))))
+
+def delta5Tree2 : CertTree :=
+  .split2 0 8 2
+    (.split2 1 16 2
+      (.split2 2 32 2
+        (.split2 3 64 2
+          (.leaf 4 128 2 .oddProbe)
+          (.split2 4 128 66
+            (.leaf 5 256 66 .oddProbe)
+            (.split2 5 256 194
+              (.leaf 6 512 194 .gmCollision)
+              (.split2 6 512 450
+                (.leaf 7 1024 450 .oddProbe)
+                (.step1 7 1024 962
+                  (.leaf 8 1024 962 .gmCollision))))))
+        (.split2 3 64 34
+          (.split2 4 128 34
+            (.leaf 5 256 34 .gmCollision)
+            (.leaf 5 256 162 .oddProbe))
+          (.leaf 4 128 98 .oddProbe)))
+      (.leaf 2 32 18 .oddProbe))
+    (.leaf 1 16 10 .oddProbe)
+
+def delta5Tree3 : CertTree :=
+  .split2 0 8 3
+    (.leaf 1 16 3 .gmCollision)
+    (.leaf 1 16 11 .oddProbe)
+
+def delta5Tree4 : CertTree := .leaf 0 8 4 .oddProbe
+
+def delta5Tree5 : CertTree :=
+  .split2 0 8 5
+    (.split2 1 16 5
+      (.leaf 2 32 5 .oddProbe)
+      (.split2 2 32 21
+        (.split2 3 64 21
+          (.leaf 4 128 21 .oddProbe)
+          (.split2 4 128 85
+            (.leaf 5 256 85 .oddProbe)
+            (.split2 5 256 213
+              (.leaf 6 512 213 .oddProbe)
+              (.leaf 6 512 469 .oddProbe))))
+        (.split2 3 64 53
+          (.leaf 4 128 53 .oddProbe)
+          (.leaf 4 128 117 .gmCollision))))
+    (.leaf 1 16 13 .oddProbe)
+
+def delta5Tree6 : CertTree :=
+  .split2 0 8 6
+    (.split2 1 16 6
+      (.split2 2 32 6
+        (.split2 3 64 6
+          (.leaf 4 128 6 .oddProbe)
+          (.split2 4 128 70
+            (.leaf 5 256 70 .oddProbe)
+            (.split2 5 256 198
+              (.split2 6 512 198
+                (.step1 7 1024 198
+                  (.split4 8 1024 198
+                    (.leaf 9 4096 198 .oddProbe)
+                    (.split2 9 4096 1222
+                      (.step1 10 8192 1222
+                        (.leaf 11 8192 1222 .oddProbe))
+                      (.step1 10 8192 5318
+                        (.step1 11 8192 5318
+                          (.leaf 12 8192 5318 .oddProbe))))
+                    (.leaf 9 4096 2246 .oddProbe)
+                    (.leaf 9 4096 3270 .gmCollision)))
+                (.leaf 7 1024 710 .oddProbe))
+              (.split2 6 512 454
+                (.leaf 7 1024 454 .oddProbe)
+                (.step1 7 1024 966
+                  (.leaf 8 1024 966 .gmCollision))))))
+        (.split2 3 64 38
+          (.split2 4 128 38
+            (.leaf 5 256 38 .gmCollision)
+            (.leaf 5 256 166 .oddProbe))
+          (.leaf 4 128 102 .oddProbe)))
+      (.leaf 2 32 22 .oddProbe))
+    (.leaf 1 16 14 .oddProbe)
+
+def delta5Tree7 : CertTree :=
+  .split2 0 8 7
+    (.split2 1 16 7
+      (.split2 2 32 7
+        (.split2 3 64 7
+          (.step1 4 128 7
+            (.split2 5 128 7
+              (.split2 6 256 7
+                (.split2 7 512 7
+                  (.split2 8 1024 7
+                    (.leaf 9 2048 7 .gmCollision)
+                    (.step1 9 2048 1031
+                      (.split2 10 2048 1031
+                        (.split2 11 4096 1031
+                          (.split2 12 8192 1031
+                            (.leaf 13 16384 1031 .oddProbe)
+                            (.leaf 13 16384 9223 .oddProbe))
+                          (.leaf 12 8192 5127 .oddProbe))
+                        (.leaf 11 4096 3079 .gmCollision))))
+                  (.leaf 8 1024 519 .oddProbe))
+                (.leaf 7 512 263 .oddProbe))
+              (.split2 6 256 135
+                (.leaf 7 512 135 .oddProbe)
+                (.leaf 7 512 391 .gmCollision))))
+          (.leaf 4 128 71 .oddProbe))
+        (.split2 3 64 39
+          (.leaf 4 128 39 .gmCollision)
+          (.leaf 4 128 103 .oddProbe)))
+      (.leaf 2 32 23 .oddProbe))
+    (.leaf 1 16 15 .oddProbe)
+
+/-- Exact verification that the 8 certificate trees contain all 116 rows of the exported `Δ = 5` certificate. -/
+theorem delta5_forest_node_count_eq_116 :
+    treeNodeCount delta5Tree0 + treeNodeCount delta5Tree1 +
+    treeNodeCount delta5Tree2 + treeNodeCount delta5Tree3 +
+    treeNodeCount delta5Tree4 + treeNodeCount delta5Tree5 +
+    treeNodeCount delta5Tree6 + treeNodeCount delta5Tree7 = 116 := rfl
+
+/-- Kernel verification (`decide`) that the 116-row `Δ = 5` certificate forest has complete branching coverage
+    from `0..7 mod 8` down to Stage 13 (`mod 16384`) and every terminal leaf is in `delta5TerminalLeafOk`. -/
+theorem delta5_forest_valid :
+    checkMod8Forest delta5TerminalLeafOk
+      delta5Tree0 delta5Tree1 delta5Tree2 delta5Tree3
+      delta5Tree4 delta5Tree5 delta5Tree6 delta5Tree7 = true := by
+  decide
+
+/-- **Theorem 6 (End-to-End 116-Row `Δ = 5` Certificate Closure via Reusable Checker)**:
+    Instantiating `reusable_slice_certificate_sound` with `delta5_forest_valid` proves that if every
+    terminal leaf `(s, M, r, reason)` in `delta5TerminalLeafOk` refutes its progression `r + q * M`,
+    then **no candidate `n : Nat` in slice `Δ = 5` survives**. -/
+theorem delta5_full_116row_certificate_closure (Survives : Nat → Prop)
+    (hLeafSound : ∀ s M r reason,
+      delta5TerminalLeafOk s M r reason = true → ∀ q : Nat, ¬ Survives (r + q * M)) :
+    ∀ n : Nat, ¬ Survives n :=
+  reusable_slice_certificate_sound Survives delta5TerminalLeafOk
+    delta5Tree0 delta5Tree1 delta5Tree2 delta5Tree3
+    delta5Tree4 delta5Tree5 delta5Tree6 delta5Tree7
+    delta5_forest_valid hLeafSound
+
 #print axioms rawWave_twoDepth_stateReturn_sound
 #print axioms rawWave_twoDepth_stateReturn_multiples
 #print axioms residueLift_dyadic_sound
@@ -446,5 +980,10 @@ theorem delta5_nonBranchA_n0_n1_latest_failure_bounds :
 #print axioms delta5_branchA_n2_latest_failure_stage4
 #print axioms delta5_branchA_n3_latest_failure_stage2
 #print axioms delta5_nonBranchA_n0_n1_latest_failure_bounds
+#print axioms checkTerminalProbeWitness_sound
+#print axioms reusable_slice_certificate_sound
+#print axioms delta5_forest_node_count_eq_116
+#print axioms delta5_forest_valid
+#print axioms delta5_full_116row_certificate_closure
 
 end WolframRule30CertificateSoundness
