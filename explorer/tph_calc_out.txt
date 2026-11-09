@@ -1,0 +1,35 @@
+Loaded 6 TPH layers from D:\instances\instance_000
+
+=== A. FORENSICS ===
+  LayerNorm drift from identity: 0.001505
+  verdict hint: trained
+
+=== B. DYNAMICS (first 8 runs) ===
+  residual (DynamicFlux-like)  uniform_1/729    |x|: 39.778288536386576 -> 3724.87273809823 diverged@None
+  residual (DynamicFlux-like)  basis_0          |x|: 40.418212373179884 -> 3625.005736189413 diverged@None
+  residual (DynamicFlux-like)  basis_364        |x|: 41.28590291106608 -> 3659.9939954826896 diverged@None
+  residual (DynamicFlux-like)  random_0         |x|: 40.02200873292771 -> 3817.63214631834 diverged@None
+  residual (DynamicFlux-like)  random_1         |x|: 41.437755710950476 -> 3724.0436055089526 diverged@None
+  residual (DynamicFlux-like)  random_2         |x|: 41.055936913966306 -> 3589.98813039043 diverged@None
+  residual (DynamicFlux-like)  random_3         |x|: 40.21355331002879 -> 3803.064951239189 diverged@None
+  pure (no residual)           uniform_1/729    |x|: 17.123884599577064 -> 17.122886819167178 diverged@None
+
+=== C. RULE 30 SIDEWAYS-OPERATOR PROBE ===
+  task: mask p trit, predict p = p' xor (q|r) (Kleene)
+  inputs: 243
+  exact_matches: 51
+  exact_rate: 0.20987654320987653
+  ground_truth_determined: 108
+  correct_when_determined: 51
+  abstained_when_determined: 0
+  wrong_when_determined: 57
+  accuracy_when_determined: 0.4722222222222222
+  chance_baseline_determined: 0.3333333333333333
+
+=== D. ARITHMETIC PROBE (induced one-hot map) ===
+  induced_map_is_permutation: False
+  fixed_points: 7
+  agreement_counts_of_729: {'identity': 7, 'negation': 0, 'x_plus_1': 1, 'x_minus_1': 0, 'x_times_2': 2}
+  best_match: identity
+
+Saved report to C:\Users\walla\source\repos\wolfram-rule30-challenge\artifacts\tph_cpu_calculator_report.json
